@@ -3,309 +3,319 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#ea580c" />
-  <title>Al Fahad Food - Khangarh Delivery</title>
+  <title>⚡ Al Fahad Food — Neon 3D Delivery</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #1f1035 0%, #07070f 65%);
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .neon-card {
+      background: rgba(15, 17, 34, 0.88);
+      border: 1px solid rgba(255, 107, 0, 0.45);
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.16), inset 0 0 12px rgba(0, 240, 255, 0.06);
+      transform: perspective(800px) translateZ(0);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .neon-card:hover {
+      transform: perspective(800px) translateY(-3px) rotateX(1.5deg);
+      box-shadow: 0 0 24px rgba(255, 107, 0, 0.35), 0 0 14px rgba(0, 240, 255, 0.2);
+    }
+    .neon-btn {
+      background: linear-gradient(135deg, #ff6a00, #ff2a85);
+      box-shadow: 0 4px 16px rgba(255, 65, 108, 0.45);
+    }
+    .neon-cyan {
+      border-color: rgba(0, 240, 255, 0.5);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+    }
+    @keyframes rideAcross {
+      0% { transform: translateX(-120px) scaleX(1); }
+      48% { transform: translateX(calc(100vw + 40px)) scaleX(1); }
+      50% { transform: translateX(calc(100vw + 40px)) scaleX(-1); }
+      98% { transform: translateX(-120px) scaleX(-1); }
+      100% { transform: translateX(-120px) scaleX(1); }
+    }
+    .rider-runner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      animation: rideAcross 8s linear infinite;
+    }
+  </style>
 </head>
-<body class="bg-gray-950 text-white font-sans pb-28">
+<body class="pb-32">
 
-  <!-- Top Header -->
-  <header class="bg-orange-600 p-4 sticky top-0 z-20 shadow-lg flex justify-between items-center">
-    <div>
-      <h1 class="text-xl font-bold tracking-wide">🍔 AL FAHAD FOOD</h1>
-      <p class="text-xs text-orange-100">Fast Delivery • Khangarh</p>
+  <!-- TOP NEON HEADER -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-orange-500/40 px-3 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🏍️</span>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-500 to-cyan-400">
+            AL FAHAD FOOD ⚡
+          </h1>
+          <p class="text-[11px] text-cyan-300">3D Neon Delivery • Khangarh</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <a id="download-app-link" href="#download-app" onclick="handleDownloadApp(event)" class="bg-cyan-500/20 border border-cyan-400 text-cyan-300 px-2.5 py-1.5 rounded-lg font-bold">
+          📲 Download App
+        </a>
+        <button onclick="openAuthModal()" id="auth-status-btn" class="bg-purple-600/30 border border-purple-400 text-purple-200 px-2.5 py-1.5 rounded-lg font-bold">
+          🔐 Login / Sign Up
+        </button>
+      </div>
     </div>
-    <div class="flex gap-2">
-      <button onclick="switchTab('customer')" id="btn-tab-customer" class="bg-white text-orange-600 text-xs px-3 py-2 rounded-lg font-bold">
-        Shops
-      </button>
-      <button onclick="switchTab('orders')" id="btn-tab-orders" class="bg-gray-900 text-white text-xs px-3 py-2 rounded-lg font-semibold">
-        Orders
-      </button>
+
+    <!-- 4 PANELS SWITCHER -->
+    <div class="max-w-5xl mx-auto flex gap-1.5 mt-2.5 overflow-x-auto pb-1 text-xs">
+      <button onclick="showPanel('customer')" id="tab-customer" class="px-3 py-1.5 rounded-lg font-bold neon-btn">🛍️ Customer</button>
+      <button onclick="showPanel('shopkeeper')" id="tab-shopkeeper" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 border border-slate-700">🏪 Shopkeeper</button>
+      <button onclick="showPanel('rider')" id="tab-rider" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 border border-slate-700">🛵 Rider</button>
+      <button onclick="showPanel('admin')" id="tab-admin" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 border border-slate-700">👑 Admin Panel</button>
     </div>
   </header>
 
-  <!-- CUSTOMER VIEW -->
-  <main id="customer-view" class="p-4 max-w-md mx-auto">
-    <!-- Promo Banner -->
-    <div class="bg-gray-900 p-3.5 rounded-xl mb-4 border border-orange-500/30">
-      <p class="text-sm text-orange-400 font-bold">🔥 Ab Aapka Order Fingertip Par!</p>
-      <p class="text-xs text-gray-300 mt-1">Shop select karein, items add karein aur Cash on Delivery par order dein.</p>
+  <!-- ACTIVE USER STRIP -->
+  <div id="user-strip" class="max-w-5xl mx-auto px-3 pt-2 text-xs text-slate-300 flex justify-between items-center">
+    <span id="current-user-label">Guest Mode (Order ke waqt Mobile No lazmi hai)</span>
+    <span id="live-rates-label" class="text-orange-400 font-semibold">Commission: 15% • Delivery: Rs. 50</span>
+  </div>
+
+  <!-- ==================== 1. CUSTOMER PANEL ==================== -->
+  <main id="panel-customer" class="max-w-5xl mx-auto p-3 space-y-4">
+    <!-- Search Bar -->
+    <div class="neon-card p-3 rounded-2xl">
+      <input id="search-input" oninput="renderCustomerCatalog()" type="text" placeholder="🔍 Search shop ya dish (e.g. Zinger, Biryani, Shawarma)..."
+        class="w-full bg-slate-900/90 border border-cyan-500/40 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-orange-400" />
     </div>
 
-    <!-- Shops List -->
-    <div id="shops-section">
-      <h2 class="text-base font-bold mb-2.5 text-gray-200">Select Shop / Hotel</h2>
-      <div id="shops-list" class="space-y-2.5 mb-5">
-        <p class="text-gray-400 text-sm">Shops load ho rahi hain...</p>
+    <!-- Active Order Status Banner -->
+    <div id="customer-order-tracker" class="hidden neon-card neon-cyan p-3.5 rounded-2xl text-xs space-y-1">
+      <div class="flex justify-between font-bold text-cyan-300">
+        <span>📦 Aapka Live Order Status</span>
+        <span id="tracked-order-status" class="text-orange-400"></span>
       </div>
+      <p id="tracked-order-details" class="text-slate-300"></p>
+    </div>
+
+    <!-- Shops Grid -->
+    <div id="customer-shops-box">
+      <h2 class="font-bold text-base mb-2.5 text-orange-300">🏪 All Shops & Hotels</h2>
+      <div id="customer-shops-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
 
     <!-- Selected Shop Menu -->
-    <div id="menu-section" class="hidden">
-      <div class="flex justify-between items-center mb-3">
-        <div>
-          <span class="text-xs text-orange-400 font-semibold">Selected Shop</span>
-          <h2 id="active-shop-name" class="text-lg font-bold text-white"></h2>
-        </div>
-        <button onclick="backToShops()" class="bg-gray-800 hover:bg-gray-700 text-xs px-3 py-1.5 rounded-lg border border-gray-700">
+    <div id="customer-menu-box" class="hidden space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 id="selected-shop-heading" class="font-bold text-lg text-cyan-300"></h2>
+        <button onclick="backToAllShops()" class="bg-slate-800 border border-slate-600 px-3 py-1.5 rounded-xl text-xs font-bold">
           ← All Shops
         </button>
       </div>
-      <div id="menu-list" class="space-y-3">
-        <p class="text-gray-400 text-sm">Menu load ho raha hai...</p>
-      </div>
+      <div id="customer-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
   </main>
 
-  <!-- ADMIN / RIDER ORDERS VIEW -->
-  <section id="orders-view" class="hidden p-4 max-w-md mx-auto">
-    <div class="flex justify-between items-center mb-4">
-      <h2 class="text-lg font-bold text-orange-400">📦 Live Orders & Rider Status</h2>
-      <button onclick="loadOrders()" class="bg-orange-600 text-xs px-3 py-1.5 rounded-lg font-bold">
-        Refresh
-      </button>
+  <!-- ==================== 2. SHOPKEEPER PANEL ==================== -->
+  <section id="panel-shopkeeper" class="hidden max-w-5xl mx-auto p-3 space-y-4">
+    <div class="neon-card p-4 rounded-2xl space-y-3">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="font-bold text-lg text-orange-400">🏪 Shopkeeper Control Center</h2>
+          <p class="text-xs text-slate-400">Apni shop select karein, duty par On/Off karein, aur menu ya PDF upload karein</p>
+        </div>
+        <select id="sk-shop-select" onchange="loadShopkeeperDashboard()" class="bg-slate-900 border border-orange-500/50 rounded-xl px-3 py-2 text-xs font-bold"></select>
+      </div>
+
+      <div id="sk-shop-status-box" class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+        <span id="sk-status-text" class="text-sm font-bold"></span>
+        <button onclick="toggleShopkeeperOpen()" id="sk-toggle-btn" class="px-4 py-2 rounded-xl text-xs font-bold neon-btn">
+          Toggle Open / Closed
+        </button>
+      </div>
     </div>
-    <div id="orders-list" class="space-y-3">
-      <p class="text-gray-400 text-sm">Orders load ho rahe hain...</p>
+
+    <!-- Manual Product Add + PDF Menu Upload -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="neon-card p-4 rounded-2xl space-y-2.5">
+        <h3 class="font-bold text-sm text-cyan-300">➕ Add Product Manually</h3>
+        <input id="sk-item-name" type="text" placeholder="Item Name (e.g. Chicken Roll 🌯)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+        <input id="sk-item-price" type="number" placeholder="Price in Rs. (e.g. 250)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+        <input id="sk-item-img" type="text" placeholder="Image URL (optional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+        <input id="sk-item-desc" type="text" placeholder="Short Description" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+        <button onclick="addProduct('sk')" class="w-full py-2.5 rounded-xl text-xs font-bold neon-btn">Save Product</button>
+      </div>
+
+      <div class="neon-card p-4 rounded-2xl space-y-2.5">
+        <h3 class="font-bold text-sm text-orange-300">📄 Upload PDF Menu (Auto Extract Products)</h3>
+        <p class="text-[11px] text-slate-400">PDF ki har line mein naam aur price ho (maslan: <code>Zinger Burger - 350</code>) to auto add ho jayega.</p>
+        <input id="sk-pdf-file" type="file" accept="application/pdf" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs" />
+        <input id="sk-pdf-img" type="text" placeholder="Default Menu Image URL (optional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+        <button onclick="importMenuFromPDF('sk')" class="w-full py-2.5 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500">
+          ⚡ Auto Import Menu From PDF
+        </button>
+        <p id="sk-pdf-status" class="text-xs text-cyan-300"></p>
+      </div>
+    </div>
+
+    <!-- Shopkeeper Menu & Orders -->
+    <div class="neon-card p-4 rounded-2xl space-y-2">
+      <h3 class="font-bold text-sm text-orange-300">📋 Shop Menu Items</h3>
+      <div id="sk-menu-list" class="space-y-2 text-xs"></div>
+    </div>
+
+    <div class="neon-card p-4 rounded-2xl space-y-2">
+      <h3 class="font-bold text-sm text-cyan-300">📦 Incoming Shop Orders</h3>
+      <div id="sk-orders-list" class="space-y-2 text-xs"></div>
     </div>
   </section>
 
-  <!-- BOTTOM CART BAR -->
-  <div id="cart-bar" class="hidden fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-orange-600 p-4 z-20">
-    <div class="max-w-md mx-auto flex justify-between items-center">
-      <div>
-        <p class="text-xs text-gray-400"><span id="cart-count">0</span> items • Delivery: Rs. <span id="active-fee">50</span></p>
-        <p class="text-lg font-bold text-orange-400">Total: Rs. <span id="cart-total">0</span></p>
+  <!-- ==================== 3. RIDER PANEL ==================== -->
+  <section id="panel-rider" class="hidden max-w-5xl mx-auto p-3 space-y-4">
+    <!-- Rider Registration Form (Live Selfie + Documents) -->
+    <div class="neon-card p-4 rounded-2xl space-y-3">
+      <h2 class="font-bold text-lg text-cyan-300">🛵 Rider Registration & Verification Form</h2>
+      <p class="text-xs text-slate-400">Live selfie camera se capture hogi (gallery allow nahi). Admin approval ke baad duty start hogi.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <input id="r-name" type="text" placeholder="Full Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="r-father" type="text" placeholder="Father Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="r-mobile" type="tel" placeholder="Mobile Number (Lazmi) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="r-email" type="email" placeholder="Email Address *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="r-bike-no" type="text" placeholder="Bike Number (e.g. KGR-1234) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="r-address" type="text" placeholder="Full Home Address *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
       </div>
-      <button onclick="openCheckout()" class="bg-orange-600 hover:bg-orange-500 px-5 py-2.5 rounded-xl font-bold text-sm">
-        Order Now →
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
+          <span class="block text-slate-300 mb-1">Licence Front</span>
+          <input id="r-lic-f" type="file" accept="image/*" onchange="fileToBase64(this, 'lic_front')" class="w-full text-[11px]" />
+        </label>
+        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
+          <span class="block text-slate-300 mb-1">Licence Back</span>
+          <input id="r-lic-b" type="file" accept="image/*" onchange="fileToBase64(this, 'lic_back')" class="w-full text-[11px]" />
+        </label>
+        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
+          <span class="block text-slate-300 mb-1">ID Card Front</span>
+          <input id="r-cnic-f" type="file" accept="image/*" onchange="fileToBase64(this, 'cnic_front')" class="w-full text-[11px]" />
+        </label>
+        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
+          <span class="block text-slate-300 mb-1">ID Card Back</span>
+          <input id="r-cnic-b" type="file" accept="image/*" onchange="fileToBase64(this, 'cnic_back')" class="w-full text-[11px]" />
+        </label>
+        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
+          <span class="block text-slate-300 mb-1">Bike Photo (with No.)</span>
+          <input id="r-bike-img" type="file" accept="image/*" onchange="fileToBase64(this, 'bike_photo')" class="w-full text-[11px]" />
+        </label>
+        <div class="bg-slate-900 p-2.5 rounded-xl border border-orange-500/50 space-y-1.5">
+          <span class="block text-orange-300 font-semibold">📸 Live Selfie (Camera Only)</span>
+          <button type="button" onclick="startLiveSelfieCamera()" class="w-full bg-orange-600 py-1.5 rounded-lg font-bold text-[11px]">Open Camera</button>
+          <video id="selfie-video" autoplay playsinline class="hidden w-full rounded-lg border border-cyan-400"></video>
+          <button type="button" id="capture-selfie-btn" onclick="captureSelfiePhoto()" class="hidden w-full bg-cyan-600 py-1 rounded-lg font-bold text-[11px]">Capture Photo</button>
+          <img id="selfie-preview" class="hidden w-16 h-16 object-cover rounded-lg border border-green-400 mt-1" />
+        </div>
+      </div>
+
+      <button onclick="registerRider()" class="w-full py-2.5 rounded-xl text-xs font-bold neon-btn">
+        Submit Rider Application
       </button>
     </div>
-  </div>
 
-  <!-- CHECKOUT MODAL -->
-  <div id="checkout-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-30">
-    <div class="bg-gray-900 border border-gray-700 p-5 rounded-2xl w-full max-w-sm">
-      <h3 class="text-lg font-bold mb-1 text-orange-400">Complete Your Order</h3>
-      <p id="checkout-shop-label" class="text-xs text-gray-400 mb-3"></p>
-
-      <input id="cust-name" type="text" placeholder="Aapka Naam" class="w-full p-2.5 mb-2.5 rounded-lg bg-gray-800 border border-gray-700 text-sm" />
-      <input id="cust-phone" type="tel" placeholder="Mobile / WhatsApp Number (03xx...)" class="w-full p-2.5 mb-2.5 rounded-lg bg-gray-800 border border-gray-700 text-sm" />
-      <textarea id="cust-address" placeholder="Mukammal Address (Mohalla / Gali / Qareebi Landmark)" class="w-full p-2.5 mb-3 rounded-lg bg-gray-800 border border-gray-700 text-sm" rows="2"></textarea>
-
-      <div class="flex gap-2">
-        <button onclick="closeCheckout()" class="w-1/2 py-2.5 rounded-lg bg-gray-800 text-sm">Cancel</button>
-        <button onclick="submitOrder()" class="w-1/2 py-2.5 rounded-lg bg-orange-600 font-bold text-sm">Confirm Order</button>
+    <!-- Active Rider Duty & Hisab -->
+    <div class="neon-card neon-cyan p-4 rounded-2xl space-y-3">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h3 class="font-bold text-base text-cyan-300">⚡ Rider Duty, Cash Hisab & Assigned Orders</h3>
+        <select id="active-rider-select" onchange="loadRiderWorkspace()" class="bg-slate-900 border border-cyan-500/50 rounded-xl px-3 py-2 text-xs font-bold"></select>
       </div>
+
+      <div id="rider-summary-box" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="setRiderDuty(true)" class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded-xl text-xs font-bold">🟢 Live Duty</button>
+        <button onclick="setRiderDuty(false)" class="bg-red-600 hover:bg-red-500 px-4 py-2 rounded-xl text-xs font-bold">🔴 Off Duty</button>
+        <button onclick="submitCashToAdmin('Cash')" class="bg-orange-600 hover:bg-orange-500 px-4 py-2 rounded-xl text-xs font-bold">💵 Pay Admin (Cash)</button>
+        <button onclick="submitCashToAdmin('Account / JazzCash')" class="bg-purple-600 hover:bg-purple-500 px-4 py-2 rounded-xl text-xs font-bold">🏦 Pay Admin (Account)</button>
+      </div>
+
+      <div id="rider-orders-list" class="space-y-2 text-xs"></div>
     </div>
-  </div>
+  </section>
 
-  <script>
-    // 1. APNI SUPABASE KEYS AUR WHATSAPP NUMBER YAHAN DARJ KAREIN:
-    const SUPABASE_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
-    const WHATSAPP_NUMBER = '923117562049'; // Country code 92 ke saath apna WhatsApp number likhein
+  <!-- ==================== 4. ADMIN PANEL ==================== -->
+  <section id="panel-admin" class="hidden max-w-5xl mx-auto p-3 space-y-4">
+    <div id="admin-login-box" class="neon-card p-5 rounded-2xl max-w-sm mx-auto space-y-3 text-center">
+      <h2 class="font-bold text-lg text-orange-400">👑 Admin Login</h2>
+      <input id="admin-pass-input" type="password" placeholder="Enter Admin Password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+      <button onclick="adminLogin()" class="w-full py-2.5 rounded-xl text-xs font-bold neon-btn">Unlock Admin Panel</button>
+      <p class="text-[11px] text-slate-400">Default password code mein <code>ADMIN_PASS</code> se set hai.</p>
+    </div>
 
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    let shops = [];
-    let activeShop = null;
-    let cart = [];
-
-    function switchTab(tab) {
-      const custView = document.getElementById('customer-view');
-      const ordView = document.getElementById('orders-view');
-      const btnCust = document.getElementById('btn-tab-customer');
-      const btnOrd = document.getElementById('btn-tab-orders');
-
-      if (tab === 'customer') {
-        custView.classList.remove('hidden');
-        ordView.classList.add('hidden');
-        btnCust.className = 'bg-white text-orange-600 text-xs px-3 py-2 rounded-lg font-bold';
-        btnOrd.className = 'bg-gray-900 text-white text-xs px-3 py-2 rounded-lg font-semibold';
-      } else {
-        custView.classList.add('hidden');
-        ordView.classList.remove('hidden');
-        btnOrd.className = 'bg-white text-orange-600 text-xs px-3 py-2 rounded-lg font-bold';
-        btnCust.className = 'bg-gray-900 text-white text-xs px-3 py-2 rounded-lg font-semibold';
-        loadOrders();
-      }
-    }
-
-    async function loadShops() {
-      const { data, error } = await db.from('shops').select('*');
-      const container = document.getElementById('shops-list');
-      if (error || !data || data.length === 0) {
-        container.innerHTML = '<p class="text-red-400 text-sm">Shops load nahi huin. Supabase table aur keys check karein.</p>';
-        return;
-      }
-      shops = data;
-      container.innerHTML = data.map(shop => `
-        <div onclick="selectShop('${shop.id}')" class="bg-gray-900 hover:border-orange-500 p-4 rounded-xl border border-gray-800 flex justify-between items-center cursor-pointer transition">
-          <div>
-            <h3 class="font-bold text-base text-white">${shop.name}</h3>
-            <p class="text-xs text-gray-400 mt-0.5">${shop.category || 'Food & Grocery'} • ${shop.delivery_time || '25-35 mins'}</p>
-            <p class="text-xs text-orange-400 font-semibold mt-1.5">Delivery Fee: Rs. ${shop.delivery_fee || 50}</p>
-          </div>
-          <span class="bg-orange-600 text-white text-xs px-3 py-2 rounded-lg font-bold">Menu →</span>
+    <div id="admin-dashboard-box" class="hidden space-y-4">
+      <!-- Commission, Rider Fee & Payment Details -->
+      <div class="neon-card p-4 rounded-2xl space-y-3">
+        <h2 class="font-bold text-lg text-orange-400">⚙️ Commission, Rider Charges & Payment Settings</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+          <label class="space-y-1">
+            <span class="text-slate-400">Commission (%)</span>
+            <input id="set-commission" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">Rider Delivery Fee (Rs.)</span>
+            <input id="set-rider-fee" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">Admin WhatsApp (923...)</span>
+            <input id="set-wa" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">JazzCash Number</span>
+            <input id="set-jc" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">EasyPaisa Number</span>
+            <input id="set-ep" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">Till ID / QR URL</span>
+            <input id="set-till" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          </label>
         </div>
-      `).join('');
-    }
+        <button onclick="saveAdminSettings()" class="px-4 py-2 rounded-xl text-xs font-bold neon-btn">Save Settings</button>
+      </div>
 
-    async function selectShop(shopId) {
-      const shop = shops.find(s => s.id === shopId);
-      if (!shop) return;
-      activeShop = shop;
-      cart = [];
-      updateCartUI();
-
-      document.getElementById('shops-section').classList.add('hidden');
-      document.getElementById('menu-section').classList.remove('hidden');
-      document.getElementById('active-shop-name').innerText = shop.name;
-      document.getElementById('active-fee').innerText = shop.delivery_fee || 50;
-
-      const menuContainer = document.getElementById('menu-list');
-      menuContainer.innerHTML = '<p class="text-gray-400 text-sm">Menu load ho raha hai...</p>';
-
-      const { data, error } = await db.from('menu_items').select('*').eq('shop_id', shopId);
-      if (error || !data || data.length === 0) {
-        menuContainer.innerHTML = '<p class="text-gray-400 text-sm">Is shop ka menu abhi empty hai.</p>';
-        return;
-      }
-
-      menuContainer.innerHTML = data.map(item => `
-        <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 flex justify-between items-center">
-          <div class="pr-2">
-            <h3 class="font-bold text-base">${item.name}</h3>
-            <p class="text-xs text-gray-400 mt-0.5">${item.description || ''}</p>
-            <p class="text-orange-400 font-bold mt-2">Rs. ${item.price}</p>
-          </div>
-          <button onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})" class="bg-orange-600 hover:bg-orange-500 px-3.5 py-2 rounded-lg text-xs font-bold shrink-0">
-            + Add
-          </button>
+      <!-- Weekly / Selected Date Shop Hisab & Payout -->
+      <div class="neon-card neon-cyan p-4 rounded-2xl space-y-3">
+        <h3 class="font-bold text-base text-cyan-300">📊 Shop Hisab, Commission & Payout Report</h3>
+        <div class="flex flex-wrap gap-2 items-center text-xs">
+          <button onclick="setWeeklyRange()" class="bg-slate-800 border border-cyan-500/40 px-3 py-2 rounded-xl font-bold">📅 Last 7 Days (Weekly)</button>
+          <input id="report-from" type="date" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          <input id="report-to" type="date" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          <button onclick="generateShopLedger()" class="bg-cyan-600 px-4 py-2 rounded-xl font-bold">Generate Hisab</button>
         </div>
-      `).join('');
-    }
+        <div id="admin-shop-ledger" class="space-y-2 text-xs"></div>
+      </div>
 
-    function backToShops() {
-      activeShop = null;
-      cart = [];
-      updateCartUI();
-      document.getElementById('menu-section').classList.add('hidden');
-      document.getElementById('shops-section').classList.remove('hidden');
-    }
-
-    function addToCart(name, price) {
-      cart.push({ name, price });
-      updateCartUI();
-    }
-
-    function updateCartUI() {
-      const bar = document.getElementById('cart-bar');
-      if (cart.length === 0) {
-        bar.classList.add('hidden');
-        return;
-      }
-      const fee = activeShop ? (activeShop.delivery_fee || 50) : 50;
-      const itemsTotal = cart.reduce((sum, i) => sum + i.price, 0);
-      document.getElementById('cart-count').innerText = cart.length;
-      document.getElementById('cart-total').innerText = itemsTotal + fee;
-      bar.classList.remove('hidden');
-    }
-
-    function openCheckout() {
-      if (!activeShop || cart.length === 0) return;
-      document.getElementById('checkout-shop-label').innerText = 'Shop: ' + activeShop.name;
-      document.getElementById('checkout-modal').classList.remove('hidden');
-    }
-
-    function closeCheckout() {
-      document.getElementById('checkout-modal').classList.add('hidden');
-    }
-
-    async function submitOrder() {
-      const name = document.getElementById('cust-name').value.trim();
-      const phone = document.getElementById('cust-phone').value.trim();
-      const address = document.getElementById('cust-address').value.trim();
-      if (!name || !phone || !address) {
-        return alert('Barah-e-meharbani apna naam, phone aur mukammal address likhein.');
-      }
-
-      const fee = activeShop ? (activeShop.delivery_fee || 50) : 50;
-      const itemsSummary = cart.map(i => i.name).join(', ');
-      const totalAmount = cart.reduce((sum, i) => sum + i.price, 0) + fee;
-      const shopName = activeShop ? activeShop.name : 'Al Fahad Food';
-
-      const { error } = await db.from('orders').insert([{
-        customer_name: name,
-        customer_phone: phone,
-        delivery_address: address,
-        shop_name: shopName,
-        items_summary: itemsSummary,
-        total_amount: totalAmount,
-        status: 'Pending'
-      }]);
-
-      if (error) return alert('Order submit karne mein masla aaya: ' + error.message);
-
-      const waText = encodeURIComponent(
-        `🍔 *Naya Order - Al Fahad Food*\n` +
-        `🏪 *Shop:* ${shopName}\n` +
-        `👤 *Customer:* ${name} (${phone})\n` +
-        `📍 *Address:* ${address}\n` +
-        `🛒 *Items:* ${itemsSummary}\n` +
-        `💰 *Total Bill:* Rs. ${totalAmount}`
-      );
-
-      cart = [];
-      updateCartUI();
-      closeCheckout();
-      document.getElementById('cust-name').value = '';
-      document.getElementById('cust-phone').value = '';
-      document.getElementById('cust-address').value = '';
-
-      if (confirm('Aapka order save ho gaya hai! Kya aap order detail WhatsApp par bhejna chahte hain?')) {
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`, '_blank');
-      }
-    }
-
-    async function loadOrders() {
-      const { data, error } = await db.from('orders').select('*').order('created_at', { ascending: false });
-      const list = document.getElementById('orders-list');
-      if (error || !data || data.length === 0) {
-        list.innerHTML = '<p class="text-gray-400 text-sm">Abhi tak koi order maujood nahi hai.</p>';
-        return;
-      }
-
-      list.innerHTML = data.map(o => `
-        <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 text-xs space-y-1.5">
-          <div class="flex justify-between font-bold text-orange-400 text-sm">
-            <span>${o.customer_name}</span>
-            <span>Rs. ${o.total_amount}</span>
-          </div>
-          <p class="text-gray-300"><b>Phone:</b> ${o.customer_phone} • <b>Shop:</b> ${o.shop_name}</p>
-          <p class="text-gray-300"><b>Items:</b> ${o.items_summary}</p>
-          <p class="text-gray-400"><b>Address:</b> ${o.delivery_address}</p>
-          <p class="text-green-400 font-semibold"><b>Current Status:</b> ${o.status}</p>
-          <div class="flex flex-wrap gap-1.5 pt-2">
-            <button onclick="updateOrderStatus('${o.id}', 'Preparing')" class="bg-yellow-600/80 px-2.5 py-1 rounded font-semibold">Preparing</button>
-            <button onclick="updateOrderStatus('${o.id}', 'Out for Delivery')" class="bg-blue-600/80 px-2.5 py-1 rounded font-semibold">On The Way</button>
-            <button onclick="updateOrderStatus('${o.id}', 'Delivered')" class="bg-green-600/80 px-2.5 py-1 rounded font-semibold">Delivered</button>
-          </div>
+      <!-- Add Shop + Admin PDF Menu Upload -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="neon-card p-4 rounded-2xl space-y-2 text-xs">
+          <h3 class="font-bold text-sm text-orange-300">➕ Add New Shop</h3>
+          <input id="adm-shop-name" type="text" placeholder="Shop Name *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          <input id="adm-shop-phone" type="tel" placeholder="Shopkeeper Mobile *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          <input id="adm-shop-cat" type="text" placeholder="Category (e.g. Fast Food, Desi)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          <input id="adm-shop-img" type="text" placeholder="Shop Image URL" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          <button onclick="adminAddShop()" class="w-full py-2.5 rounded-xl font-bold neon-btn">Create Shop</button>
         </div>
-      `).join('');
-    }
 
-    async function updateOrderStatus(orderId, newStatus) {
-      const { error } = await db.from('orders').update({ status: newStatus }).eq('id', orderId);
-      if (error) return alert('Status update nahi ho saka: ' + error.message);
-      loadOrders();
-    }
-
-    loadShops();
-  </script>
-</body>
-  </html>
-  
+        <div class="neon-card p-4 rounded-2xl space-y-2 text-xs">
+          <h3 class="font-bold text-sm text-cyan-300">📄 Admin Upload PDF Menu For Any Shop</h3>
+          <select id="adm-pdf-shop" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2"></select>
+          <input id="adm-pdf-file" type="file" accept="application/pdf" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2" />
+          <input id="adm-pdf-img" type="text" placeholder="Product Image URL (optional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+          <button onclick="importMenuFromPDF('adm')" class="w-full py-2.5 rounded
