@@ -9,7 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body class="pb-28">
+<body class="bg-[#070709] text-white pb-28">
 
   <!-- SPLASH SCREEN -->
   <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07090d] px-6 text-center">
@@ -30,14 +30,15 @@
         <span>⌄</span>
       </button>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="toggleUrduMode()" id="urdu-toggle-btn" class="px-2.5 py-1 rounded-full border border-neutral-700 text-white font-bold">اردو</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleUrduMode()" id="urdu-toggle-btn" class="px-2 py-1 rounded-full border border-neutral-700 text-white font-bold">اردو</button>
         <button onclick="openWhatsAppAdmin()" class="text-green-400 text-base">💬</button>
         <a id="header-call-btn" href="tel:03000000000" class="text-blue-400 text-base">📞</a>
         <button onclick="switchBottomTab('cart')" class="relative text-gray-200 text-base">
           🛒 <span id="top-cart-badge" class="text-[10px] bg-orange-500 text-white px-1 rounded-full">0</span>
         </button>
         <button onclick="openNoticesModal()" class="text-gray-200 text-base">🔔</button>
+        <button onclick="switchBottomTab('admin')" class="px-2.5 py-1 rounded-full bg-orange-500 text-white font-extrabold">Admin</button>
         <button onclick="openDrawerMenu()" class="text-gray-200 text-lg font-bold">☰</button>
       </div>
     </div>
@@ -155,6 +156,10 @@
       <button onclick="showReferralAlert()" class="aff-card p-3 flex flex-col items-center gap-1 font-bold"><span>🎁</span><span>Refer & Earn</span></button>
     </div>
 
+    <button onclick="switchBottomTab('admin')" class="w-full py-2.5 rounded-xl bg-neutral-900 border border-orange-500/40 text-orange-400 font-bold text-xs">
+      🛠️ Open Admin Panel
+    </button>
+
     <div class="grid grid-cols-2 gap-2 text-xs font-bold">
       <button onclick="toggleProfileSection('orders')" id="prof-tab-orders" class="aff-card p-2.5 border-orange-500 text-orange-400">🛍️ Orders</button>
       <button onclick="toggleProfileSection('wallet')" id="prof-tab-wallet" class="aff-card p-2.5 text-gray-300">👛 Wallet</button>
@@ -173,7 +178,7 @@
     </div>
   </section>
 
-  <!-- ADMIN PANEL VIEW (ALL TABS FROM SCREENSHOTS) -->
+  <!-- ADMIN PANEL VIEW -->
   <section id="view-admin" class="hidden max-w-5xl mx-auto p-3 space-y-4">
     <div id="admin-lock-box" class="aff-card p-5 max-w-sm mx-auto space-y-3 text-center text-xs">
       <h2 class="text-lg font-extrabold text-orange-400">Admin Panel Unlock</h2>
@@ -187,7 +192,6 @@
         <p class="text-xs text-gray-400">Manage your entire platform</p>
       </div>
 
-      <!-- 6 STAT CARDS (MATCHING IMAGE) -->
       <div class="grid grid-cols-2 gap-3 text-center">
         <div class="aff-card p-4"><div class="text-orange-400 text-lg">🏪</div><p id="adm-stat-shops" class="text-xl font-black mt-1">0</p><p class="text-xs text-gray-400">Total Shops</p></div>
         <div class="aff-card p-4"><div class="text-blue-400 text-lg">🛵</div><p id="adm-stat-riders" class="text-xl font-black mt-1">0</p><p class="text-xs text-gray-400">Total Riders</p></div>
@@ -197,7 +201,6 @@
         <div class="aff-card p-4"><div class="text-orange-400 text-lg">$</div><p id="adm-stat-revenue" class="text-xl font-black mt-1">Rs. 0</p><p class="text-xs text-gray-400">Revenue</p></div>
       </div>
 
-      <!-- ALL ADMIN TABS -->
       <div id="admin-tabs-bar" class="aff-card p-3 flex flex-wrap gap-1.5">
         <button onclick="openAdminTab('orders')" data-admtab="orders" class="aff-subtab-btn active">Orders</button>
         <button onclick="openAdminTab('hotels')" data-admtab="hotels" class="aff-subtab-btn">Hotels</button>
@@ -255,11 +258,11 @@
   <div class="fixed bottom-14 left-0 right-0 z-20 bg-neutral-950/95 border-t border-orange-500/30 py-1.5 overflow-hidden">
     <div class="aff-ticker-run text-[11px] font-bold text-orange-300 whitespace-nowrap">
       <span>🏍️💨</span>
-      <span class="aff-ticker-urdu" dir="rtl">الفہد فوڈ رائیڈر آرڈر لے کر آ رہا ہے — خانگڑھ میں تیز ترین ڈیلیوری</span>
+      <span class="aff-ticker-urdu" dir="rtl">ال فہد فوڈ رائیڈر آرڈر لے کر واپس آ رہا ہے — کھنگڑھ میں تیز ترین ڈیلیوری</span>
     </div>
   </div>
 
-  <!-- FLOATING BOTTOM NAV (HOME / SEARCH / CART / ORDERS / PROFILE) -->
+  <!-- FLOATING BOTTOM NAV -->
   <nav class="aff-bottom-nav fixed bottom-0 left-0 right-0 z-30 px-2 py-1.5">
     <div class="max-w-5xl mx-auto grid grid-cols-5 items-center text-center text-[11px]">
       <button onclick="switchBottomTab('home')" id="bnav-home" class="text-orange-400 font-bold py-1">🏠<br/>Home</button>
@@ -278,4 +281,4 @@
   <script src="./app-admin.js"></script>
 </body>
         </html>
-        
+          
