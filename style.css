@@ -1,0 +1,101 @@
+:root {
+  --aff-orange: #ff6a00;
+  --aff-orange-dark: #d94e00;
+  --aff-green: #16a34a;
+  --aff-bg: #070709;
+  --aff-card: #121317;
+  --aff-border: #262932;
+  --aff-text: #ffffff;
+  --aff-muted: #9ca3af;
+}
+
+body {
+  background-color: var(--aff-bg);
+  color: var(--aff-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+.aff-card {
+  background-color: var(--aff-card);
+  border: 1px solid var(--aff-border);
+  border-radius: 18px;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.aff-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--aff-orange);
+}
+
+.aff-btn {
+  background-color: var(--aff-orange);
+  color: #ffffff;
+  font-weight: 700;
+  transition: background-color 0.16s ease;
+}
+
+.aff-btn:hover {
+  background-color: var(--aff-orange-dark);
+}
+
+.aff-hero-glow {
+  background: radial-gradient(circle at 70% 35%, rgba(255, 106, 0, 0.22), rgba(7, 7, 9, 0.96) 65%);
+}
+
+.aff-profile-banner {
+  background: linear-gradient(125deg, #f97316 0%, #ea580c 42%, #10b981 100%);
+  border-radius: 22px;
+}
+
+.aff-glass-pill {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+}
+
+.aff-bottom-nav {
+  background: rgba(12, 13, 17, 0.96);
+  border-top: 1px solid #23262f;
+}
+
+.aff-cart-fab {
+  background: var(--aff-orange);
+  box-shadow: 0 0 24px rgba(255, 106, 0, 0.65);
+}
+
+.aff-subtab-btn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #1a1d24;
+  color: #e5e7eb;
+  border: 1px solid #2b303c;
+  white-space: nowrap;
+}
+
+.aff-subtab-btn.active {
+  background: var(--aff-orange);
+  color: #ffffff;
+  border-color: var(--aff-orange);
+}
+
+@keyframes affSlowReturn {
+  0% { transform: translateX(-110%) scaleX(1); }
+  49% { transform: translateX(calc(100vw + 20px)) scaleX(1); }
+  50% { transform: translateX(calc(100vw + 20px)) scaleX(-1); }
+  99% { transform: translateX(-110%) scaleX(-1); }
+  100% { transform: translateX(-110%) scaleX(1); }
+}
+
+.aff-ticker-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: affSlowReturn 24s linear infinite;
+}
+
+.aff-ticker-run[style*="scaleX(-1)"] .aff-ticker-urdu {
+  transform: scaleX(-1);
+}
