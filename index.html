@@ -3,1136 +3,279 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>⚡ Al Fahad Food — Neon 3D Delivery</title>
+  <title>AL FAHAD FOOD — Khangarh</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <style>
-    body {
-      background: radial-gradient(circle at top, #1f1035 0%, #07070f 65%);
-      color: #fff;
-      font-family: system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-    }
-    .neon-card {
-      background: rgba(15, 17, 34, 0.88);
-      border: 1px solid rgba(255, 107, 0, 0.45);
-      box-shadow: 0 0 18px rgba(255, 107, 0, 0.16), inset 0 0 12px rgba(0, 240, 255, 0.06);
-      transform: perspective(800px) translateZ(0);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-    .neon-card:hover {
-      transform: perspective(800px) translateY(-3px) rotateX(1.5deg);
-      box-shadow: 0 0 24px rgba(255, 107, 0, 0.35), 0 0 14px rgba(0, 240, 255, 0.2);
-    }
-    .neon-btn {
-      background: linear-gradient(135deg, #ff6a00, #ff2a85);
-      box-shadow: 0 4px 16px rgba(255, 65, 108, 0.45);
-    }
-    .neon-cyan {
-      border-color: rgba(0, 240, 255, 0.5);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
-    }
-    @keyframes rideAcross {
-      0% { transform: translateX(-120px) scaleX(1); }
-      48% { transform: translateX(calc(100vw + 40px)) scaleX(1); }
-      50% { transform: translateX(calc(100vw + 40px)) scaleX(-1); }
-      98% { transform: translateX(-120px) scaleX(-1); }
-      100% { transform: translateX(-120px) scaleX(1); }
-    }
-    .rider-runner {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      animation: rideAcross 8s linear infinite;
-    }
-  </style>
+  <link rel="stylesheet" href="./style.css" />
 </head>
-<body class="pb-32">
+<body class="pb-28">
 
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-orange-500/40 px-3 py-3">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl">🏍️</span>
-        <div>
-          <h1 class="font-extrabold text-lg tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-500 to-cyan-400">
-            AL FAHAD FOOD ⚡
-          </h1>
-          <p class="text-[11px] text-cyan-300">3D Neon Delivery • Khangarh</p>
-        </div>
-      </div>
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07090d] px-6 text-center">
+    <img id="splash-logo" src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=140&h=140&fit=crop" class="w-16 h-16 rounded-2xl object-cover mb-4 border border-orange-500/50" />
+    <h1 class="text-2xl font-black tracking-[0.2em] text-orange-500">AL FAHAD FOOD</h1>
+    <p id="splash-city" class="text-sm text-gray-300 mt-1">Khangarh</p>
+    <div class="w-44 h-1 bg-neutral-800 rounded-full overflow-hidden mt-5">
+      <div id="splash-bar" class="h-full bg-orange-500 w-1/3 transition-all duration-700"></div>
+    </div>
+  </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 text-xs">
-        <a id="download-app-link" href="#download-app" onclick="handleDownloadApp(event)" class="bg-cyan-500/20 border border-cyan-400 text-cyan-300 px-2.5 py-1.5 rounded-lg font-bold">
-          📲 Download App
-        </a>
-        <button onclick="openAuthModal()" id="auth-status-btn" class="bg-purple-600/30 border border-purple-400 text-purple-200 px-2.5 py-1.5 rounded-lg font-bold">
-          🔐 Login / Sign Up
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-30 bg-[#070709]/95 backdrop-blur border-b border-neutral-900">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+      <button onclick="cycleCityArea()" class="flex items-center gap-1.5 text-orange-400 font-bold truncate">
+        <span>📍</span>
+        <span id="header-area-label" class="truncate">Khangarh</span>
+        <span>⌄</span>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleUrduMode()" id="urdu-toggle-btn" class="px-2.5 py-1 rounded-full border border-neutral-700 text-white font-bold">اردو</button>
+        <button onclick="openWhatsAppAdmin()" class="text-green-400 text-base">💬</button>
+        <a id="header-call-btn" href="tel:03000000000" class="text-blue-400 text-base">📞</a>
+        <button onclick="switchBottomTab('cart')" class="relative text-gray-200 text-base">
+          🛒 <span id="top-cart-badge" class="text-[10px] bg-orange-500 text-white px-1 rounded-full">0</span>
         </button>
+        <button onclick="openNoticesModal()" class="text-gray-200 text-base">🔔</button>
+        <button onclick="openDrawerMenu()" class="text-gray-200 text-lg font-bold">☰</button>
       </div>
     </div>
 
-    <div class="max-w-5xl mx-auto flex gap-1.5 mt-2.5 overflow-x-auto pb-1 text-xs">
-      <button onclick="showPanel('customer')" id="tab-customer" class="px-3 py-1.5 rounded-lg font-bold neon-btn">🛍️ Customer</button>
-      <button onclick="showPanel('shopkeeper')" id="tab-shopkeeper" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 border border-slate-700">🏪 Shopkeeper</button>
-      <button onclick="showPanel('rider')" id="tab-rider" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 border border-slate-700">🛵 Rider</button>
-      <button onclick="showPanel('admin')" id="tab-admin" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 border border-slate-700">👑 Admin Panel</button>
+    <!-- REWARD BANNER -->
+    <div id="reward-banner" class="bg-emerald-500 text-white px-3 py-2.5 flex items-center justify-between text-xs">
+      <div>
+        <p id="reward-title" class="font-extrabold text-sm">Get exclusive Reward</p>
+        <p id="reward-sub" class="text-emerald-50">Join and Make First Order Get Reward</p>
+      </div>
+      <button onclick="document.getElementById('reward-banner').classList.add('hidden')" class="text-base font-bold px-2">✕</button>
     </div>
   </header>
 
-  <div id="user-strip" class="max-w-5xl mx-auto px-3 pt-2 text-xs text-slate-300 flex justify-between items-center">
-    <span id="current-user-label">Guest Mode (Order ke waqt Mobile No lazmi hai)</span>
-    <span id="live-rates-label" class="text-orange-400 font-semibold">Commission: 15% • Delivery: Rs. 50</span>
-  </div>
-
-  <main id="panel-customer" class="max-w-5xl mx-auto p-3 space-y-4">
-    <div class="neon-card p-3 rounded-2xl">
-      <input id="search-input" oninput="renderCustomerCatalog()" type="text" placeholder="🔍 Search shop ya dish (e.g. Zinger, Biryani, Shawarma)..."
-        class="w-full bg-slate-900/90 border border-cyan-500/40 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-orange-400" />
-    </div>
-
-    <div id="customer-order-tracker" class="hidden neon-card neon-cyan p-3.5 rounded-2xl text-xs space-y-1">
-      <div class="flex justify-between font-bold text-cyan-300">
-        <span>📦 Aapka Live Order Status</span>
-        <span id="tracked-order-status" class="text-orange-400"></span>
-      </div>
-      <p id="tracked-order-details" class="text-slate-300"></p>
-    </div>
-
-    <div id="customer-shops-box">
-      <h2 class="font-bold text-base mb-2.5 text-orange-300">🏪 All Shops & Hotels</h2>
-      <div id="customer-shops-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-    </div>
-
-    <div id="customer-menu-box" class="hidden space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 id="selected-shop-heading" class="font-bold text-lg text-cyan-300"></h2>
-        <button onclick="backToAllShops()" class="bg-slate-800 border border-slate-600 px-3 py-1.5 rounded-xl text-xs font-bold">
-          ← All Shops
-        </button>
-      </div>
-      <div id="customer-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-    </div>
-  </main>
-    <section id="panel-shopkeeper" class="hidden max-w-5xl mx-auto p-3 space-y-4">
-    <div class="neon-card p-4 rounded-2xl space-y-3">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <div>
-          <h2 class="font-bold text-lg text-orange-400">🏪 Shopkeeper Control Center</h2>
-          <p class="text-xs text-slate-400">Apni shop select karein, duty par On/Off karein, aur menu ya PDF upload karein</p>
-        </div>
-        <select id="sk-shop-select" onchange="loadShopkeeperDashboard()" class="bg-slate-900 border border-orange-500/50 rounded-xl px-3 py-2 text-xs font-bold"></select>
-      </div>
-
-      <div id="sk-shop-status-box" class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-        <span id="sk-status-text" class="text-sm font-bold"></span>
-        <button onclick="toggleShopkeeperOpen()" id="sk-toggle-btn" class="px-4 py-2 rounded-xl text-xs font-bold neon-btn">
-          Toggle Open / Closed
-        </button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div class="neon-card p-4 rounded-2xl space-y-2.5">
-        <h3 class="font-bold text-sm text-cyan-300">➕ Add Product Manually</h3>
-        <input id="sk-item-name" type="text" placeholder="Item Name (e.g. Chicken Roll 🌯)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-        <input id="sk-item-price" type="number" placeholder="Price in Rs. (e.g. 250)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-        <input id="sk-item-img" type="text" placeholder="Image URL (optional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-        <input id="sk-item-desc" type="text" placeholder="Short Description" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-        <button onclick="addProduct('sk')" class="w-full py-2.5 rounded-xl text-xs font-bold neon-btn">Save Product</button>
-      </div>
-
-      <div class="neon-card p-4 rounded-2xl space-y-2.5">
-        <h3 class="font-bold text-sm text-orange-300">📄 Upload PDF Menu (Auto Extract Products)</h3>
-        <p class="text-[11px] text-slate-400">PDF ki har line mein naam aur price ho (maslan: <code>Zinger Burger - 350</code>) to auto add ho jayega.</p>
-        <input id="sk-pdf-file" type="file" accept="application/pdf" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs" />
-        <input id="sk-pdf-img" type="text" placeholder="Default Menu Image URL (optional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-        <button onclick="importMenuFromPDF('sk')" class="w-full py-2.5 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500">
-          ⚡ Auto Import Menu From PDF
-        </button>
-        <p id="sk-pdf-status" class="text-xs text-cyan-300"></p>
-      </div>
-    </div>
-
-    <div class="neon-card p-4 rounded-2xl space-y-2">
-      <h3 class="font-bold text-sm text-orange-300">📋 Shop Menu Items</h3>
-      <div id="sk-menu-list" class="space-y-2 text-xs"></div>
-    </div>
-
-    <div class="neon-card p-4 rounded-2xl space-y-2">
-      <h3 class="font-bold text-sm text-cyan-300">📦 Incoming Shop Orders</h3>
-      <div id="sk-orders-list" class="space-y-2 text-xs"></div>
-    </div>
-  </section>
-
-  <section id="panel-rider" class="hidden max-w-5xl mx-auto p-3 space-y-4">
-    <div class="neon-card p-4 rounded-2xl space-y-3">
-      <h2 class="font-bold text-lg text-cyan-300">🛵 Rider Registration & Verification Form</h2>
-      <p class="text-xs text-slate-400">Live selfie camera se capture hogi. Admin approval ke baad duty start hogi.</p>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-        <input id="r-name" type="text" placeholder="Full Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-        <input id="r-father" type="text" placeholder="Father Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-        <input id="r-mobile" type="tel" placeholder="Mobile Number (Lazmi) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-        <input id="r-email" type="email" placeholder="Email Address *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-        <input id="r-bike-no" type="text" placeholder="Bike Number (e.g. KGR-1234) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-        <input id="r-address" type="text" placeholder="Full Home Address *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
-          <span class="block text-slate-300 mb-1">Licence Front</span>
-          <input id="r-lic-f" type="file" accept="image/*" onchange="fileToBase64(this, 'lic_front')" class="w-full text-[11px]" />
-        </label>
-        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
-          <span class="block text-slate-300 mb-1">Licence Back</span>
-          <input id="r-lic-b" type="file" accept="image/*" onchange="fileToBase64(this, 'lic_back')" class="w-full text-[11px]" />
-        </label>
-        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
-          <span class="block text-slate-300 mb-1">ID Card Front</span>
-          <input id="r-cnic-f" type="file" accept="image/*" onchange="fileToBase64(this, 'cnic_front')" class="w-full text-[11px]" />
-        </label>
-        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
-          <span class="block text-slate-300 mb-1">ID Card Back</span>
-          <input id="r-cnic-b" type="file" accept="image/*" onchange="fileToBase64(this, 'cnic_back')" class="w-full text-[11px]" />
-        </label>
-        <label class="bg-slate-900 p-2.5 rounded-xl border border-slate-700">
-          <span class="block text-slate-300 mb-1">Bike Photo (with No.)</span>
-          <input id="r-bike-img" type="file" accept="image/*" onchange="fileToBase64(this, 'bike_photo')" class="w-full text-[11px]" />
-        </label>
-        <div class="bg-slate-900 p-2.5 rounded-xl border border-orange-500/50 space-y-1.5">
-          <span class="block text-orange-300 font-semibold">📸 Live Selfie (Camera Only)</span>
-          <button type="button" onclick="startLiveSelfieCamera()" class="w-full bg-orange-600 py-1.5 rounded-lg font-bold text-[11px]">Open Camera</button>
-          <video id="selfie-video" autoplay playsinline class="hidden w-full rounded-lg border border-cyan-400"></video>
-          <button type="button" id="capture-selfie-btn" onclick="captureSelfiePhoto()" class="hidden w-full bg-cyan-600 py-1 rounded-lg font-bold text-[11px]">Capture Photo</button>
-          <img id="selfie-preview" class="hidden w-16 h-16 object-cover rounded-lg border border-green-400 mt-1" />
-        </div>
-      </div>
-
-      <button onclick="registerRider()" class="w-full py-2.5 rounded-xl text-xs font-bold neon-btn">
-        Submit Rider Application
-      </button>
-    </div>
-
-    <div class="neon-card neon-cyan p-4 rounded-2xl space-y-3">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <h3 class="font-bold text-base text-cyan-300">⚡ Rider Duty, Cash Hisab & Assigned Orders</h3>
-        <select id="active-rider-select" onchange="loadRiderWorkspace()" class="bg-slate-900 border border-cyan-500/50 rounded-xl px-3 py-2 text-xs font-bold"></select>
-      </div>
-
-      <div id="rider-summary-box" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
-
+  <!-- HOME / SEARCH VIEW -->
+  <main id="view-home" class="max-w-5xl mx-auto p-3 space-y-5">
+    <section class="aff-hero-glow aff-card p-5 space-y-4">
       <div class="flex flex-wrap gap-2">
-        <button onclick="setRiderDuty(true)" class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded-xl text-xs font-bold">🟢 Live Duty</button>
-        <button onclick="setRiderDuty(false)" class="bg-red-600 hover:bg-red-500 px-4 py-2 rounded-xl text-xs font-bold">🔴 Off Duty</button>
-        <button onclick="submitCashToAdmin('Cash')" class="bg-orange-600 hover:bg-orange-500 px-4 py-2 rounded-xl text-xs font-bold">💵 Pay Admin (Cash)</button>
-        <button onclick="submitCashToAdmin('Account / JazzCash')" class="bg-purple-600 hover:bg-purple-500 px-4 py-2 rounded-xl text-xs font-bold">🏦 Pay Admin (Account)</button>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-orange-500/15 border border-orange-500/40 text-orange-400">🕒 Fast delivery in 30 min</span>
+        <span id="hero-deal-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300">🏷️ 50% OFF — Aaj Ki Deal</span>
       </div>
 
-      <div id="rider-orders-list" class="space-y-2 text-xs"></div>
-    </div>
-  </section>
+      <h2 id="hero-heading" class="text-3xl sm:text-4xl font-black leading-tight">
+        Your Favorite Food, <span class="text-orange-500">Delivered</span> Fast
+      </h2>
+      <p id="hero-sub" class="text-sm text-gray-300 max-w-xl">
+        Order from the best local restaurants and shops. Track your delivery in real-time.
+      </p>
 
-  <section id="panel-admin" class="hidden max-w-5xl mx-auto p-3 space-y-4">
-    <div id="admin-login-box" class="neon-card p-5 rounded-2xl max-w-sm mx-auto space-y-3 text-center">
-      <h2 class="font-bold text-lg text-orange-400">👑 Admin Login</h2>
-      <input id="admin-pass-input" type="password" placeholder="Enter Admin Password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-      <button onclick="adminLogin()" class="w-full py-2.5 rounded-xl text-xs font-bold neon-btn">Unlock Admin Panel</button>
-      <p class="text-[11px] text-slate-400">Password code mein <code>ADMIN_PASS</code> se set hai.</p>
-    </div>
-
-    <div id="admin-dashboard-box" class="hidden space-y-4">
-      <div class="neon-card p-4 rounded-2xl space-y-3">
-        <h2 class="font-bold text-lg text-orange-400">⚙️ Commission, Rider Charges & Payment Settings</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-          <label class="space-y-1">
-            <span class="text-slate-400">Commission (%)</span>
-            <input id="set-commission" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-slate-400">Rider Delivery Fee (Rs.)</span>
-            <input id="set-rider-fee" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-slate-400">Admin WhatsApp (923...)</span>
-            <input id="set-wa" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-slate-400">JazzCash Number</span>
-            <input id="set-jc" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-slate-400">EasyPaisa Number</span>
-            <input id="set-ep" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-slate-400">Till ID / QR URL</span>
-            <input id="set-till" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          </label>
-        </div>
-        <button onclick="saveAdminSettings()" class="px-4 py-2 rounded-xl text-xs font-bold neon-btn">Save Settings</button>
-      </div>
-
-      <div class="neon-card neon-cyan p-4 rounded-2xl space-y-3">
-        <h3 class="font-bold text-base text-cyan-300">📊 Shop Hisab, Commission & Payout Report</h3>
-        <div class="flex flex-wrap gap-2 items-center text-xs">
-          <button onclick="setWeeklyRange()" class="bg-slate-800 border border-cyan-500/40 px-3 py-2 rounded-xl font-bold">📅 Last 7 Days (Weekly)</button>
-          <input id="report-from" type="date" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          <input id="report-to" type="date" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          <button onclick="generateShopLedger()" class="bg-cyan-600 px-4 py-2 rounded-xl font-bold">Generate Hisab</button>
-        </div>
-        <div id="admin-shop-ledger" class="space-y-2 text-xs"></div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="neon-card p-4 rounded-2xl space-y-2 text-xs">
-          <h3 class="font-bold text-sm text-orange-300">➕ Add New Shop</h3>
-          <input id="adm-shop-name" type="text" placeholder="Shop Name *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          <input id="adm-shop-phone" type="tel" placeholder="Shopkeeper Mobile *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          <input id="adm-shop-cat" type="text" placeholder="Category (e.g. Fast Food, Desi)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          <input id="adm-shop-img" type="text" placeholder="Shop Image URL" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          <button onclick="adminAddShop()" class="w-full py-2.5 rounded-xl font-bold neon-btn">Create Shop</button>
-        </div>
-
-        <div class="neon-card p-4 rounded-2xl space-y-2 text-xs">
-          <h3 class="font-bold text-sm text-cyan-300">📄 Admin Upload PDF Menu For Any Shop</h3>
-          <select id="adm-pdf-shop" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2"></select>
-          <input id="adm-pdf-file" type="file" accept="application/pdf" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2" />
-          <input id="adm-pdf-img" type="text" placeholder="Product Image URL (optional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-          <button onclick="importMenuFromPDF('adm')" class="w-full py-2.5 rounded-xl font-bold bg-cyan-600">⚡ Auto Upload PDF Products</button>
-          <p id="adm-pdf-status" class="text-cyan-300"></p>
-        </div>
-      </div>
-
-      <div class="neon-card p-4 rounded-2xl space-y-2 text-xs">
-        <h3 class="font-bold text-sm text-orange-300">🏪 Manage Shops (Open/Close & Block/Unblock)</h3>
-        <div id="admin-shops-list" class="space-y-2"></div>
-      </div>
-
-      <div class="neon-card p-4 rounded-2xl space-y-2 text-xs">
-        <h3 class="font-bold text-sm text-cyan-300">🛵 Riders Verification & Collection</h3>
-        <div id="admin-riders-list" class="space-y-2"></div>
-      </div>
-
-      <div class="neon-card p-4 rounded-2xl space-y-2 text-xs">
-        <h3 class="font-bold text-sm text-orange-300">📦 All Orders & Rider Assignment</h3>
-        <div id="admin-orders-list" class="space-y-2"></div>
-      </div>
-    </div>
-  </section>
-
-  <div id="cart-bar" class="hidden fixed bottom-12 left-0 right-0 z-30 px-3">
-    <div class="max-w-5xl mx-auto neon-card p-3 rounded-2xl flex justify-between items-center">
-      <div>
-        <p class="text-xs text-slate-300"><span id="cart-items-count">0</span> items + Delivery Rs. <span id="cart-delivery-fee">50</span></p>
-        <p class="text-base font-extrabold text-orange-400">Total: Rs. <span id="cart-grand-total">0</span></p>
-      </div>
-      <button onclick="openCheckoutModal()" class="neon-btn px-4 py-2.5 rounded-xl text-xs font-bold">Checkout →</button>
-    </div>
-  </div>
-
-  <div id="checkout-modal" class="hidden fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-3 overflow-y-auto">
-    <div class="neon-card p-4 rounded-2xl w-full max-w-md space-y-2.5 text-xs">
-      <h3 class="font-bold text-base text-orange-400">🛒 Place Order</h3>
-      <input id="chk-name" type="text" placeholder="Customer Name *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-      <input id="chk-phone" type="tel" placeholder="Mobile Number (Lazmi) *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-      <input id="chk-email" type="email" placeholder="Email Address *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-      <textarea id="chk-address" rows="2" placeholder="Delivery Address *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2"></textarea>
-
-      <label class="block text-cyan-300 font-semibold">Payment Method</label>
-      <select id="chk-pay-method" onchange="togglePaymentDetails()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
-        <option value="Cash on Delivery">💵 Cash on Delivery</option>
-        <option value="JazzCash">📱 JazzCash</option>
-        <option value="EasyPaisa">📱 EasyPaisa</option>
-        <option value="Till ID">🏷️ Till ID</option>
-        <option value="Scan & Pay">📷 Scan & Pay (QR)</option>
-      </select>
-
-      <div id="payment-info-box" class="bg-slate-900/90 border border-cyan-500/40 p-2.5 rounded-xl space-y-1.5">
-        <p id="pay-instructions" class="text-cyan-200"></p>
-        <img id="pay-qr-img" src="" alt="QR" class="hidden w-28 h-28 object-cover rounded-lg mx-auto" />
-        <input id="chk-pay-ref" type="text" placeholder="Transaction ID / Ref (agar online pay kiya ho)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5" />
-      </div>
-
-      <div class="flex gap-2 pt-1">
-        <button onclick="closeCheckoutModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 font-bold">Cancel</button>
-        <button onclick="confirmCustomerOrder()" class="w-1/2 py-2.5 rounded-xl neon-btn font-bold">Confirm Order ✅</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="auth-modal" class="hidden fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-3">
-    <div class="neon-card p-4 rounded-2xl w-full max-w-sm space-y-2.5 text-xs">
-      <h3 class="font-bold text-base text-cyan-300">🔐 Login / Sign Up (Mobile Lazmi)</h3>
-      <input id="auth-name" type="text" placeholder="Full Name" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-      <input id="auth-mobile" type="tel" placeholder="Mobile Number (03xxxxxxxxx) *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-      <input id="auth-email" type="email" placeholder="Email Address *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
       <div class="flex gap-2">
-        <button onclick="closeAuthModal()" class="w-1/2 py-2 rounded-xl bg-slate-800 font-bold">Close</button>
-        <button onclick="saveUserAccount()" class="w-1/2 py-2 rounded-xl neon-btn font-bold">Save & Continue</button>
+        <input id="home-search-input" oninput="renderShopsList()" type="text" placeholder="Search restaurants or shops..."
+          class="flex-1 bg-[#14171f] border border-neutral-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
+        <button onclick="renderShopsList()" class="aff-btn px-5 py-2.5 rounded-xl text-sm">Search</button>
+      </div>
+
+      <div id="home-video-ad-box" class="hidden bg-neutral-900/90 border border-neutral-800 rounded-xl p-2.5 text-xs">
+        <p id="home-video-ad-title" class="font-bold text-orange-400 mb-1"></p>
+        <p id="home-video-ad-url" class="text-gray-300 break-all"></p>
+      </div>
+    </section>
+
+    <!-- ALL SHOPS SECTION -->
+    <section id="shops-section" class="space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-xl font-extrabold">All Shops</h3>
+          <p class="text-xs text-gray-400">Restaurants, pharmacies, grocery, vegetables & more near you</p>
+        </div>
+        <button onclick="resetShopFilter()" class="bg-[#151820] border border-neutral-700 px-3.5 py-1.5 rounded-xl text-xs font-bold">View All</button>
+      </div>
+
+      <div id="shops-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      <div id="shop-menu-panel" class="hidden space-y-3">
+        <div class="flex justify-between items-center">
+          <div>
+            <h4 id="active-shop-title" class="text-lg font-extrabold text-orange-400"></h4>
+            <p id="active-shop-deal" class="text-xs text-amber-300"></p>
+          </div>
+          <button onclick="closeShopMenu()" class="bg-neutral-800 px-3 py-1.5 rounded-xl text-xs font-bold">← All Shops</button>
+        </div>
+        <div id="shop-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ORDERS VIEW -->
+  <section id="view-orders" class="hidden max-w-5xl mx-auto p-4 space-y-3">
+    <h2 class="text-2xl font-extrabold">My Orders</h2>
+    <div id="customer-orders-empty" class="aff-card p-8 text-center space-y-3">
+      <div class="text-5xl">📦</div>
+      <p class="text-base font-bold text-gray-200">No orders yet</p>
+      <button onclick="switchBottomTab('home')" class="aff-btn px-5 py-2.5 rounded-xl text-xs">Start Ordering</button>
+    </div>
+    <div id="customer-orders-list" class="space-y-2.5 text-xs"></div>
+  </section>
+
+  <!-- CART VIEW -->
+  <section id="view-cart" class="hidden max-w-5xl mx-auto p-4 space-y-3">
+    <h2 class="text-2xl font-extrabold">My Cart</h2>
+    <div id="cart-empty-box" class="aff-card p-8 text-center space-y-3">
+      <div class="text-5xl">🛒</div>
+      <p class="text-lg font-extrabold">Your cart is empty</p>
+      <p class="text-xs text-gray-400">Add items from a restaurant to get started</p>
+      <button onclick="switchBottomTab('home')" class="aff-btn px-5 py-2.5 rounded-xl text-xs">Browse Restaurants</button>
+    </div>
+    <div id="cart-items-box" class="hidden aff-card p-4 space-y-3 text-xs"></div>
+  </section>
+
+  <!-- PROFILE VIEW -->
+  <section id="view-profile" class="hidden max-w-5xl mx-auto p-3 space-y-4">
+    <div class="aff-profile-banner p-4 text-white space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-xl">👤</div>
+          <div>
+            <p class="text-xs text-white/90">Welcome back,</p>
+            <h2 id="profile-name-txt" class="text-xl font-black uppercase">AL FAHAD</h2>
+            <p id="profile-email-txt" class="text-xs text-white/90">alfahad12food@gmail.com</p>
+          </div>
+        </div>
+        <button onclick="openProfileEditModal()" class="aff-glass-pill px-2.5 py-1.5 text-xs font-bold">➔ Edit</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="aff-glass-pill p-2"><p id="stat-total-orders" class="font-extrabold text-sm">0</p><p class="text-[10px]">Total Orders</p></div>
+        <div class="aff-glass-pill p-2"><p id="stat-active-orders" class="font-extrabold text-sm">0</p><p class="text-[10px]">Active</p></div>
+        <div class="aff-glass-pill p-2"><p id="stat-total-spent" class="font-extrabold text-sm">Rs.0.0k</p><p class="text-[10px]">Total Spent</p></div>
+        <div class="aff-glass-pill p-2"><p id="stat-wallet" class="font-extrabold text-sm">Rs.0.0k</p><p class="text-[10px]">Wallet</p></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 text-xs">
+      <button onclick="switchBottomTab('home')" class="aff-btn p-3 rounded-2xl flex flex-col items-center gap-1"><span>🍽️</span><span>Order Food</span></button>
+      <button onclick="switchBottomTab('orders')" class="aff-card p-3 flex flex-col items-center gap-1 font-bold"><span>📍</span><span>Track Order</span></button>
+      <button onclick="showReferralAlert()" class="aff-card p-3 flex flex-col items-center gap-1 font-bold"><span>🎁</span><span>Refer & Earn</span></button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+      <button onclick="toggleProfileSection('orders')" id="prof-tab-orders" class="aff-card p-2.5 border-orange-500 text-orange-400">🛍️ Orders</button>
+      <button onclick="toggleProfileSection('wallet')" id="prof-tab-wallet" class="aff-card p-2.5 text-gray-300">👛 Wallet</button>
+    </div>
+
+    <div id="profile-orders-box" class="aff-card p-6 text-center space-y-2 text-xs">
+      <h3 class="text-left font-bold text-sm">🛍️ Order History</h3>
+      <div class="text-4xl">🛍️</div>
+      <p id="profile-history-empty" class="text-gray-400">No orders yet</p>
+      <button onclick="switchBottomTab('home')" class="aff-btn px-4 py-2 rounded-xl">Order Now</button>
+    </div>
+
+    <div id="profile-wallet-box" class="hidden aff-card p-4 text-xs space-y-2">
+      <h3 class="font-bold text-sm text-orange-400">👛 Wallet Balance & Referral</h3>
+      <p id="profile-wallet-detail" class="text-gray-300"></p>
+    </div>
+  </section>
+
+  <!-- ADMIN PANEL VIEW (ALL TABS FROM SCREENSHOTS) -->
+  <section id="view-admin" class="hidden max-w-5xl mx-auto p-3 space-y-4">
+    <div id="admin-lock-box" class="aff-card p-5 max-w-sm mx-auto space-y-3 text-center text-xs">
+      <h2 class="text-lg font-extrabold text-orange-400">Admin Panel Unlock</h2>
+      <input id="admin-pass-input" type="password" placeholder="Enter Admin Password" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-sm" />
+      <button onclick="unlockAdminPanel()" class="w-full py-2.5 rounded-xl aff-btn">Open Admin Panel</button>
+    </div>
+
+    <div id="admin-main-box" class="hidden space-y-4">
+      <div>
+        <h2 class="text-2xl font-black">Admin Panel</h2>
+        <p class="text-xs text-gray-400">Manage your entire platform</p>
+      </div>
+
+      <!-- 6 STAT CARDS (MATCHING IMAGE) -->
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="aff-card p-4"><div class="text-orange-400 text-lg">🏪</div><p id="adm-stat-shops" class="text-xl font-black mt-1">0</p><p class="text-xs text-gray-400">Total Shops</p></div>
+        <div class="aff-card p-4"><div class="text-blue-400 text-lg">🛵</div><p id="adm-stat-riders" class="text-xl font-black mt-1">0</p><p class="text-xs text-gray-400">Total Riders</p></div>
+        <div class="aff-card p-4"><div class="text-purple-400 text-lg">👥</div><p id="adm-stat-users" class="text-xl font-black mt-1">1</p><p class="text-xs text-gray-400">Total Users</p></div>
+        <div class="aff-card p-4"><div class="text-amber-400 text-lg">🛒</div><p id="adm-stat-orders" class="text-xl font-black mt-1">0</p><p class="text-xs text-gray-400">Total Orders</p></div>
+        <div class="aff-card p-4"><div class="text-emerald-400 text-lg">📈</div><p id="adm-stat-active" class="text-xl font-black mt-1">0</p><p class="text-xs text-gray-400">Active Orders</p></div>
+        <div class="aff-card p-4"><div class="text-orange-400 text-lg">$</div><p id="adm-stat-revenue" class="text-xl font-black mt-1">Rs. 0</p><p class="text-xs text-gray-400">Revenue</p></div>
+      </div>
+
+      <!-- ALL ADMIN TABS -->
+      <div id="admin-tabs-bar" class="aff-card p-3 flex flex-wrap gap-1.5">
+        <button onclick="openAdminTab('orders')" data-admtab="orders" class="aff-subtab-btn active">Orders</button>
+        <button onclick="openAdminTab('hotels')" data-admtab="hotels" class="aff-subtab-btn">Hotels</button>
+        <button onclick="openAdminTab('menu')" data-admtab="menu" class="aff-subtab-btn">Menu / Dishes</button>
+        <button onclick="openAdminTab('riders')" data-admtab="riders" class="aff-subtab-btn">Riders</button>
+        <button onclick="openAdminTab('users')" data-admtab="users" class="aff-subtab-btn">Users</button>
+        <button onclick="openAdminTab('delivery_fees')" data-admtab="delivery_fees" class="aff-subtab-btn">Delivery Fees</button>
+        <button onclick="openAdminTab('wallets')" data-admtab="wallets" class="aff-subtab-btn">Wallets</button>
+        <button onclick="openAdminTab('manage_stores')" data-admtab="manage_stores" class="aff-subtab-btn">Manage Stores</button>
+        <button onclick="openAdminTab('applications')" data-admtab="applications" class="aff-subtab-btn">Applications</button>
+        <button onclick="openAdminTab('financials')" data-admtab="financials" class="aff-subtab-btn">💰 Financials</button>
+        <button onclick="openAdminTab('live_map')" data-admtab="live_map" class="aff-subtab-btn">📍 Live Map</button>
+        <button onclick="openAdminTab('bulk_assign')" data-admtab="bulk_assign" class="aff-subtab-btn">🍽️ Bulk Assign Dishes</button>
+        <button onclick="openAdminTab('dish_catalog')" data-admtab="dish_catalog" class="aff-subtab-btn">📋 Dish Catalog</button>
+        <button onclick="openAdminTab('brochure_scanner')" data-admtab="brochure_scanner" class="aff-subtab-btn">🤖 AI Brochure Scanner</button>
+        <button onclick="openAdminTab('reports')" data-admtab="reports" class="aff-subtab-btn">📊 Reports</button>
+        <button onclick="openAdminTab('deals')" data-admtab="deals" class="aff-subtab-btn">🏷️ Deals</button>
+        <button onclick="openAdminTab('notices')" data-admtab="notices" class="aff-subtab-btn">📢 Notices</button>
+        <button onclick="openAdminTab('banners')" data-admtab="banners" class="aff-subtab-btn">🖼️ Offer Banners</button>
+        <button onclick="openAdminTab('announcements')" data-admtab="announcements" class="aff-subtab-btn">🔔 Announcements</button>
+        <button onclick="openAdminTab('ai_menu')" data-admtab="ai_menu" class="aff-subtab-btn">🤖 AI Menu Generator</button>
+        <button onclick="openAdminTab('platform_fees')" data-admtab="platform_fees" class="aff-subtab-btn">💰 Platform Fees</button>
+        <button onclick="openAdminTab('rider_req')" data-admtab="rider_req" class="aff-subtab-btn">📝 Rider Requirements</button>
+        <button onclick="openAdminTab('referral')" data-admtab="referral" class="aff-subtab-btn">🎁 Referral Program</button>
+        <button onclick="openAdminTab('cities')" data-admtab="cities" class="aff-subtab-btn">📍 Cities</button>
+        <button onclick="openAdminTab('video_ads')" data-admtab="video_ads" class="aff-subtab-btn">🎬 Video Ads</button>
+      </div>
+
+      <div id="admin-tab-workspace" class="aff-card p-4 space-y-3 text-xs"></div>
+    </div>
+  </section>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="aff-card p-4 w-full max-w-md space-y-2.5 text-xs">
+      <h3 class="text-base font-extrabold text-orange-400">Checkout Order</h3>
+      <input id="chk-name" type="text" placeholder="Customer Name *" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
+      <input id="chk-phone" type="tel" placeholder="Mobile Number (Lazmi) *" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
+      <input id="chk-email" type="email" placeholder="Email Address *" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
+      <select id="chk-area" onchange="updateCheckoutTotal()" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2"></select>
+      <textarea id="chk-address" rows="2" placeholder="Delivery Address *" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2"></textarea>
+      <div class="bg-neutral-900 p-2.5 rounded-xl space-y-1">
+        <div class="flex justify-between"><span>Items:</span><span>Rs. <b id="chk-sub-val">0</b></span></div>
+        <div class="flex justify-between"><span>Delivery Charges:</span><span class="text-orange-400">Rs. <b id="chk-fee-val">0</b></span></div>
+        <div class="flex justify-between font-extrabold text-sm border-t border-neutral-800 pt-1"><span>Total:</span><span class="text-orange-400">Rs. <b id="chk-tot-val">0</b></span></div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeCheckoutModal()" class="w-1/2 py-2.5 rounded-xl bg-neutral-800 font-bold">Cancel</button>
+        <button onclick="submitCustomerOrder()" class="w-1/2 py-2.5 rounded-xl aff-btn">Confirm Order</button>
       </div>
     </div>
   </div>
 
-  <footer class="fixed bottom-0 left-0 right-0 z-20 bg-slate-950/95 border-t border-orange-500/40 py-2 overflow-hidden">
-    <div class="rider-runner text-xs font-bold text-orange-300 whitespace-nowrap">
+  <!-- SLOW URDU RETURN TICKER -->
+  <div class="fixed bottom-14 left-0 right-0 z-20 bg-neutral-950/95 border-t border-orange-500/30 py-1.5 overflow-hidden">
+    <div class="aff-ticker-run text-[11px] font-bold text-orange-300 whitespace-nowrap">
       <span>🏍️💨</span>
-      <span>Al Fahad Food Rider On The Way — Fast Delivery!</span>
+      <span class="aff-ticker-urdu" dir="rtl">الفہد فوڈ رائیڈر آرڈر لے کر آ رہا ہے — خانگڑھ میں تیز ترین ڈیلیوری</span>
     </div>
-            </footer>
-    <script>
-    const SUPABASE_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
-    const ADMIN_PASS = 'Malik2049$';
-
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    let settings = {
-      commission_percent: 12,
-      rider_delivery_fee: 150,
-      jazzcash_no: '0311-7562049',
-      easypaisa_no: '0311-7562049',
-      till_id: 'ALFAHAD-01',
-      qr_image_url: 'https://images.unsplash.com/photo-1595079676339-1534801ad6cf?w=500&h=500&fit=crop',
-      whatsapp_admin: '923117562049',
-      apk_download_url: '#download-app'
-    };
-
-    let allShops = [];
-    let allMenu = [];
-    let allOrders = [];
-    let allRiders = [];
-    let selectedShop = null;
-    let cart = [];
-    let adminUnlocked = false;
-    let currentUser = JSON.parse(localStorage.getItem('aff_user') || 'null');
-    let riderDocs = { lic_front: '', lic_back: '', cnic_front: '', cnic_back: '', bike_photo: '', live_selfie: '' };
-    let cameraStream = null;
-
-    async function initApp() {
-      applyUserToUI();
-      setWeeklyRange();
-      await loadSettings();
-      await refreshAllData();
-    }
-
-    async function loadSettings() {
-      const { data } = await db.from('app_settings').select('*').eq('id', 'default').single();
-      if (data) settings = { ...settings, ...data };
-      document.getElementById('live-rates-label').innerText =
-        `Commission: ${settings.commission_percent}% • Delivery: Rs. ${settings.rider_delivery_fee}`;
-      document.getElementById('set-commission').value = settings.commission_percent;
-      document.getElementById('set-rider-fee').value = settings.rider_delivery_fee;
-      document.getElementById('set-wa').value = settings.whatsapp_admin;
-      document.getElementById('set-jc').value = settings.jazzcash_no;
-      document.getElementById('set-ep').value = settings.easypaisa_no;
-      document.getElementById('set-till').value = settings.till_id;
-    }
-
-    async function refreshAllData() {
-      const [sRes, mRes, oRes, rRes] = await Promise.all([
-        db.from('shops').select('*').order('created_at', { ascending: false }),
-        db.from('menu_items').select('*'),
-        db.from('orders').select('*').order('created_at', { ascending: false }),
-        db.from('riders').select('*').order('created_at', { ascending: false })
-      ]);
-      allShops = sRes.data || [];
-      allMenu = mRes.data || [];
-      allOrders = oRes.data || [];
-      allRiders = rRes.data || [];
-
-      renderCustomerCatalog();
-      populateShopDropdowns();
-      populateRiderDropdown();
-      updateCustomerOrderTracker();
-      if (adminUnlocked) {
-        renderAdminLists();
-        generateShopLedger();
-      }
-    }
-
-    function showPanel(name) {
-      ['customer', 'shopkeeper', 'rider', 'admin'].forEach(p => {
-        document.getElementById('panel-' + p).classList.toggle('hidden', p !== name);
-        const btn = document.getElementById('tab-' + p);
-        btn.className = p === name
-          ? 'px-3 py-1.5 rounded-lg font-bold neon-btn'
-          : 'px-3 py-1.5 rounded-lg font-bold bg-slate-800 border border-slate-700';
-      });
-      if (name === 'shopkeeper') loadShopkeeperDashboard();
-      if (name === 'rider') loadRiderWorkspace();
-      if (name === 'admin' && adminUnlocked) {
-        renderAdminLists();
-        generateShopLedger();
-      }
-    }
-
-    function openAuthModal() {
-      if (currentUser) {
-        document.getElementById('auth-name').value = currentUser.name || '';
-        document.getElementById('auth-mobile').value = currentUser.mobile || '';
-        document.getElementById('auth-email').value = currentUser.email || '';
-      }
-      document.getElementById('auth-modal').classList.remove('hidden');
-    }
-
-    function closeAuthModal() {
-      document.getElementById('auth-modal').classList.add('hidden');
-    }
-
-    function saveUserAccount() {
-      const name = document.getElementById('auth-name').value.trim();
-      const mobile = document.getElementById('auth-mobile').value.trim();
-      const email = document.getElementById('auth-email').value.trim();
-      if (!mobile || !email) return alert('Mobile number aur Email address lazmi darj karein!');
-      currentUser = { name: name || 'Customer', mobile, email };
-      localStorage.setItem('aff_user', JSON.stringify(currentUser));
-      applyUserToUI();
-      closeAuthModal();
-    }
-
-    function applyUserToUI() {
-      if (currentUser) {
-        document.getElementById('current-user-label').innerText =
-          `👤 ${currentUser.name} • 📱 ${currentUser.mobile} • ✉️ ${currentUser.email}`;
-        document.getElementById('auth-status-btn').innerText = `✅ ${currentUser.mobile}`;
-        document.getElementById('chk-name').value = currentUser.name || '';
-        document.getElementById('chk-phone').value = currentUser.mobile || '';
-        document.getElementById('chk-email').value = currentUser.email || '';
-      }
-    }
-
-    function handleDownloadApp(e) {
-      if (!settings.apk_download_url || settings.apk_download_url === '#download-app') {
-        e.preventDefault();
-        alert('📲 App Download: Chrome menu (⋮) se "Add to Home screen" dabayein, ya Admin settings mein APK link set karein.');
-      }
-    }
-
-    function renderCustomerCatalog() {
-      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
-      const visibleShops = allShops.filter(s => !s.is_blocked);
-
-      if (q) {
-        const matchedItems = allMenu.filter(item => {
-          const shop = visibleShops.find(s => s.id === item.shop_id);
-          return shop && (item.name.toLowerCase().includes(q) || shop.name.toLowerCase().includes(q));
-        });
-        if (matchedItems.length > 0 && !selectedShop) {
-          document.getElementById('customer-shops-box').classList.add('hidden');
-          document.getElementById('customer-menu-box').classList.remove('hidden');
-          document.getElementById('selected-shop-heading').innerText = `🔍 Search Results for "${q}"`;
-          renderMenuCards(matchedItems);
-          return;
-        }
-      }
-
-      if (!selectedShop) {
-        document.getElementById('customer-shops-box').classList.remove('hidden');
-        document.getElementById('customer-menu-box').classList.add('hidden');
-        const filteredShops = visibleShops.filter(s =>
-          s.name.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q)
-        );
-        document.getElementById('customer-shops-grid').innerHTML = filteredShops.map(shop => `
-          <div onclick="openShopMenu('${shop.id}')" class="neon-card rounded-2xl overflow-hidden cursor-pointer">
-            <img src="${shop.image_url || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop'}" class="w-full h-36 object-cover" />
-            <div class="p-3 flex justify-between items-center">
-              <div>
-                <h3 class="font-bold text-base">${shop.name}</h3>
-                <p class="text-xs text-slate-400">${shop.category} • ${shop.delivery_time}</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${shop.is_open ? 'bg-green-500/20 text-green-300 border border-green-400' : 'bg-red-500/20 text-red-300 border border-red-400'}">
-                ${shop.is_open ? '🟢 OPEN' : '🔴 CLOSED'}
-              </span>
-            </div>
-          </div>
-        `).join('') || '<p class="text-slate-400 text-sm">Koi shop nahi mili.</p>';
-      } else {
-        openShopMenu(selectedShop.id, false);
-      }
-    }
-
-    function openShopMenu(shopId, resetCart = true) {
-      const shop = allShops.find(s => s.id === shopId);
-      if (!shop || shop.is_blocked) return;
-      if (!shop.is_open) return alert('Yeh shop abhi CLOSED hai. Shopkeeper open kare to order karein.');
-      if (resetCart) cart = [];
-      selectedShop = shop;
-      updateCartBar();
-
-      document.getElementById('customer-shops-box').classList.add('hidden');
-      document.getElementById('customer-menu-box').classList.remove('hidden');
-      document.getElementById('selected-shop-heading').innerText = `🍽️ ${shop.name}`;
-
-      const items = allMenu.filter(m => m.shop_id === shop.id && m.is_available !== false);
-      renderMenuCards(items);
-    }
-
-    function renderMenuCards(items) {
-      document.getElementById('customer-menu-grid').innerHTML = items.map(item => {
-        const shop = allShops.find(s => s.id === item.shop_id) || selectedShop;
-        return `
-          <div class="neon-card p-3 rounded-2xl flex gap-3 items-center justify-between">
-            <img src="${item.image_url || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop'}" class="w-20 h-20 rounded-xl object-cover shrink-0" />
-            <div class="flex-1">
-              <h4 class="font-bold text-sm">${item.name}</h4>
-              <p class="text-[11px] text-slate-400">${item.description || (shop ? shop.name : '')}</p>
-              <p class="text-orange-400 font-extrabold text-sm mt-1">Rs. ${item.price}</p>
-            </div>
-            <button onclick="addCartItem('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.price}, '${shop ? shop.id : ''}')" class="neon-btn px-3 py-2 rounded-xl text-xs font-bold shrink-0">
-              + Add
-            </button>
-          </div>
-        `;
-      }).join('') || '<p class="text-slate-400 text-sm">Is shop mein abhi koi item nahi hai.</p>';
-    }
-
-    function backToAllShops() {
-      selectedShop = null;
-      cart = [];
-      updateCartBar();
-      renderCustomerCatalog();
-    }
-
-    function addCartItem(id, name, price, shopId) {
-      if (!selectedShop && shopId) {
-        selectedShop = allShops.find(s => s.id === shopId) || null;
-      }
-      cart.push({ id, name, price });
-      updateCartBar();
-    }
-
-    function updateCartBar() {
-      const bar = document.getElementById('cart-bar');
-      if (cart.length === 0) return bar.classList.add('hidden');
-      const subtotal = cart.reduce((sum, i) => sum + Number(i.price), 0);
-      const fee = Number(settings.rider_delivery_fee || 50);
-      document.getElementById('cart-items-count').innerText = cart.length;
-      document.getElementById('cart-delivery-fee').innerText = fee;
-      document.getElementById('cart-grand-total').innerText = subtotal + fee;
-      bar.classList.remove('hidden');
-    }
-
-    function openCheckoutModal() {
-      togglePaymentDetails();
-      document.getElementById('checkout-modal').classList.remove('hidden');
-    }
-
-    function closeCheckoutModal() {
-      document.getElementById('checkout-modal').classList.add('hidden');
-    }
-
-    function togglePaymentDetails() {
-      const method = document.getElementById('chk-pay-method').value;
-      const qr = document.getElementById('pay-qr-img');
-      const info = document.getElementById('pay-instructions');
-      qr.classList.add('hidden');
-      if (method === 'JazzCash') info.innerText = `JazzCash Number: ${settings.jazzcash_no}`;
-      else if (method === 'EasyPaisa') info.innerText = `EasyPaisa Number: ${settings.easypaisa_no}`;
-      else if (method === 'Till ID') info.innerText = `Merchant Till ID: ${settings.till_id}`;
-      else if (method === 'Scan & Pay') {
-        info.innerText = 'QR Code scan kar ke payment karein aur Transaction ID neeche likhein:';
-        qr.src = settings.qr_image_url;
-        qr.classList.remove('hidden');
-      } else info.innerText = 'Rider delivery ke waqt cash collect karega.';
-    }
-
-    async function confirmCustomerOrder() {
-      const name = document.getElementById('chk-name').value.trim();
-      const phone = document.getElementById('chk-phone').value.trim();
-      const email = document.getElementById('chk-email').value.trim();
-      const address = document.getElementById('chk-address').value.trim();
-      const payMethod = document.getElementById('chk-pay-method').value;
-      const payRef = document.getElementById('chk-pay-ref').value.trim();
-
-      if (!name || !phone || !email || !address) {
-        return alert('Naam, Mobile No (Lazmi), Email aur Address zaroor likhein!');
-      }
-
-      const subtotal = cart.reduce((sum, i) => sum + Number(i.price), 0);
-      const deliveryFee = Number(settings.rider_delivery_fee || 50);
-      const commissionAmt = Math.round((subtotal * Number(settings.commission_percent || 15)) / 100);
-      const shopNetAmt = Math.max(0, subtotal - commissionAmt);
-      const totalAmt = subtotal + deliveryFee;
-      const shopObj = selectedShop || allShops.find(s => !s.is_blocked);
-
-      const { data: inserted, error } = await db.from('orders').insert([{
-        shop_id: shopObj ? shopObj.id : null,
-        shop_name: shopObj ? shopObj.name : 'Al Fahad Food',
-        customer_name: name,
-        customer_phone: phone,
-        customer_email: email,
-        delivery_address: address,
-        items_summary: cart.map(i => i.name).join(', '),
-        subtotal,
-        delivery_fee: deliveryFee,
-        commission_amount: commissionAmt,
-        shop_net_amount: shopNetAmt,
-        total_amount: totalAmt,
-        payment_method: payMethod,
-        payment_ref: payRef,
-        status: 'Pending'
-      }]).select().single();
-
-      if (error) return alert('Order save nahi ho saka: ' + error.message);
-
-      localStorage.setItem('aff_last_order_id', inserted.id);
-      cart = [];
-      updateCartBar();
-      closeCheckoutModal();
-      await refreshAllData();
-
-      const msg = encodeURIComponent(
-        `⚡ *Al Fahad Food Order*\nOrder ID: ${inserted.id.slice(0, 8)}\nShop: ${inserted.shop_name}\nCustomer: ${name} (${phone})\nAddress: ${address}\nItems: ${inserted.items_summary}\nTotal: Rs. ${totalAmt} (${payMethod})\nStatus: Pending`
-      );
-      window.open(`https://wa.me/${settings.whatsapp_admin}?text=${msg}`, '_blank');
-    }
-
-    function updateCustomerOrderTracker() {
-      const lastId = localStorage.getItem('aff_last_order_id');
-      if (!lastId) return;
-      const ord = allOrders.find(o => o.id === lastId);
-      if (!ord) return;
-      document.getElementById('customer-order-tracker').classList.remove('hidden');
-      document.getElementById('tracked-order-status').innerText = `🔔 ${ord.status}`;
-      document.getElementById('tracked-order-details').innerText =
-        `${ord.shop_name} • ${ord.items_summary} • Total Rs. ${ord.total_amount} • Rider: ${ord.rider_name || 'Assigning...'}`;
-    }
-          function populateShopDropdowns() {
-      const opts = allShops.map(s => `<option value="${s.id}">${s.name} ${s.is_blocked ? '(BLOCKED)' : ''}</option>`).join('');
-      document.getElementById('sk-shop-select').innerHTML = opts;
-      document.getElementById('adm-pdf-shop').innerHTML = opts;
-    }
-
-    async function toggleShopkeeperOpen() {
-      const shopId = document.getElementById('sk-shop-select').value;
-      const shop = allShops.find(s => s.id === shopId);
-      if (!shop) return;
-      if (shop.is_blocked) return alert('Admin ne is shop ko block kiya hua hai.');
-      await db.from('shops').update({ is_open: !shop.is_open }).eq('id', shopId);
-      await refreshAllData();
-      loadShopkeeperDashboard();
-    }
-
-    function loadShopkeeperDashboard() {
-      const shopId = document.getElementById('sk-shop-select').value;
-      const shop = allShops.find(s => s.id === shopId);
-      if (!shop) return;
-
-      document.getElementById('sk-status-text').innerText =
-        shop.is_blocked ? '🚫 Shop Blocked by Admin' : (shop.is_open ? '🟢 Shop is ONLINE / OPEN' : '🔴 Shop is OFFLINE / CLOSED');
-
-      const items = allMenu.filter(m => m.shop_id === shopId);
-      document.getElementById('sk-menu-list').innerHTML = items.map(i => `
-        <div class="flex justify-between items-center bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span><b>${i.name}</b> — Rs. ${i.price}</span>
-          <button onclick="deleteMenuItem('${i.id}')" class="text-red-400 font-bold">Delete</button>
-        </div>
-      `).join('') || '<p class="text-slate-400">Koi item nahi hai.</p>';
-
-      const sOrders = allOrders.filter(o => o.shop_id === shopId);
-      document.getElementById('sk-orders-list').innerHTML = sOrders.map(o => `
-        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between gap-2">
-          <div>
-            <b>${o.customer_name}</b> (${o.customer_phone}) • Rs. ${o.total_amount}
-            <p class="text-slate-400">${o.items_summary} — ${o.delivery_address}</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-cyan-300 font-bold">${o.status}</span>
-            <button onclick="setOrderStatus('${o.id}', 'Preparing')" class="bg-yellow-600 px-2 py-1 rounded font-bold">Preparing</button>
-            <button onclick="setOrderStatus('${o.id}', 'Ready')" class="bg-green-600 px-2 py-1 rounded font-bold">Ready</button>
-          </div>
-        </div>
-      `).join('') || '<p class="text-slate-400">Koi order nahi aaya.</p>';
-    }
-
-    async function addProduct(mode) {
-      const shopId = mode === 'sk' ? document.getElementById('sk-shop-select').value : document.getElementById('adm-pdf-shop').value;
-      const name = document.getElementById('sk-item-name').value.trim();
-      const price = Number(document.getElementById('sk-item-price').value);
-      const image_url = document.getElementById('sk-item-img').value.trim() || undefined;
-      const description = document.getElementById('sk-item-desc').value.trim();
-      if (!shopId || !name || !price) return alert('Item name aur price lazmi likhein.');
-
-      await db.from('menu_items').insert([{ shop_id: shopId, name, price, description, image_url }]);
-      document.getElementById('sk-item-name').value = '';
-      document.getElementById('sk-item-price').value = '';
-      await refreshAllData();
-      loadShopkeeperDashboard();
-    }
-
-    async function deleteMenuItem(id) {
-      await db.from('menu_items').delete().eq('id', id);
-      await refreshAllData();
-      loadShopkeeperDashboard();
-    }
-
-    async function importMenuFromPDF(mode) {
-      const fileInput = document.getElementById(mode === 'sk' ? 'sk-pdf-file' : 'adm-pdf-file');
-      const shopId = mode === 'sk' ? document.getElementById('sk-shop-select').value : document.getElementById('adm-pdf-shop').value;
-      const imgUrl = document.getElementById(mode === 'sk' ? 'sk-pdf-img' : 'adm-pdf-img').value.trim() || undefined;
-      const statusEl = document.getElementById(mode === 'sk' ? 'sk-pdf-status' : 'adm-pdf-status');
-
-      if (!fileInput.files.length) return alert('Pehle PDF menu file select karein.');
-      if (!window.pdfjsLib) return alert('PDF reader load nahi hua.');
-
-      statusEl.innerText = '⏳ PDF read ho rahi hai...';
-      const buffer = await fileInput.files[0].arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-
-      let fullText = '';
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        fullText += content.items.map(it => it.str).join(' ') + '\n';
-      }
-
-      const rows = [];
-      const matches = fullText.matchAll(/([A-Za-z0-9\s&()'-]{3,45}?)\s*[-:–]?\s*(?:Rs\.?|PKR)?\s*(\d{2,5})\b/gi);
-      for (const m of matches) {
-        const itemName = m[1].trim().replace(/\s+/g, ' ');
-        const itemPrice = parseInt(m[2], 10);
-        if (itemName.length >= 2 && itemPrice > 0) {
-          rows.push({ shop_id: shopId, name: itemName, price: itemPrice, description: 'Imported from PDF Menu', image_url: imgUrl });
-        }
-      }
-
-      if (rows.length === 0) {
-        statusEl.innerText = '⚠️ PDF mein price format nahi mila. Har item ke saath price (e.g. Burger - 350) rakhein.';
-        return;
-      }
-
-      await db.from('menu_items').insert(rows);
-      statusEl.innerText = `✅ ${rows.length} products auto upload ho gaye!`;
-      await refreshAllData();
-      loadShopkeeperDashboard();
-    }
-
-    function fileToBase64(input, key) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { riderDocs[key] = reader.result; };
-      reader.readAsDataURL(file);
-    }
-
-    async function startLiveSelfieCamera() {
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-        const vid = document.getElementById('selfie-video');
-        vid.srcObject = cameraStream;
-        vid.classList.remove('hidden');
-        document.getElementById('capture-selfie-btn').classList.remove('hidden');
-      } catch (err) {
-        alert('Camera permission allow karein: ' + err.message);
-      }
-    }
-
-    function captureSelfiePhoto() {
-      const vid = document.getElementById('selfie-video');
-      const canvas = document.createElement('canvas');
-      canvas.width = vid.videoWidth || 320;
-      canvas.height = vid.videoHeight || 240;
-      canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
-      riderDocs.live_selfie = dataUrl;
-
-      const prev = document.getElementById('selfie-preview');
-      prev.src = dataUrl;
-      prev.classList.remove('hidden');
-
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
-      }
-      vid.classList.add('hidden');
-      document.getElementById('capture-selfie-btn').classList.add('hidden');
-    }
-
-    async function registerRider() {
-      const full_name = document.getElementById('r-name').value.trim();
-      const father_name = document.getElementById('r-father').value.trim();
-      const mobile_no = document.getElementById('r-mobile').value.trim();
-      const email = document.getElementById('r-email').value.trim();
-      const bike_no = document.getElementById('r-bike-no').value.trim();
-      const address = document.getElementById('r-address').value.trim();
-
-      if (!full_name || !father_name || !mobile_no || !email || !bike_no || !address) {
-        return alert('Tamam zaroori fields aur mobile number lazmi fill karein.');
-      }
-
-      const { error } = await db.from('riders').insert([{
-        full_name, father_name, mobile_no, email, bike_no, address,
-        licence_front: riderDocs.lic_front,
-        licence_back: riderDocs.lic_back,
-        cnic_front: riderDocs.cnic_front,
-        cnic_back: riderDocs.cnic_back,
-        bike_photo: riderDocs.bike_photo,
-        live_selfie: riderDocs.live_selfie,
-        is_approved: false,
-        is_on_duty: false
-      }]);
-
-      if (error) return alert('Rider register nahi ho saka: ' + error.message);
-      alert('✅ Rider form submit ho gaya! Admin approval ke baad duty shuru hogi.');
-      riderDocs = { lic_front: '', lic_back: '', cnic_front: '', cnic_back: '', bike_photo: '', live_selfie: '' };
-      await refreshAllData();
-    }
-
-    function populateRiderDropdown() {
-      document.getElementById('active-rider-select').innerHTML =
-        allRiders.map(r => `<option value="${r.id}">${r.full_name} (${r.mobile_no}) ${r.is_approved ? '✅' : '⏳Pending'}</option>`).join('') ||
-        '<option value="">No Rider Registered</option>';
-    }
-
-    function loadRiderWorkspace() {
-      const rId = document.getElementById('active-rider-select').value;
-      const rider = allRiders.find(r => r.id === rId);
-      if (!rider) return;
-
-      const rOrders = allOrders.filter(o => o.assigned_rider_id === rider.id);
-      const deliveredOrders = rOrders.filter(o => o.status === 'Delivered');
-      const totalCollected = deliveredOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
-      const riderEarning = deliveredOrders.reduce((s, o) => s + Number(o.delivery_fee || settings.rider_delivery_fee || 50), 0);
-      const submitted = Number(rider.cash_submitted || 0);
-      const payableToAdmin = Math.max(0, totalCollected - submitted);
-
-      document.getElementById('rider-summary-box').innerHTML = `
-        <div class="bg-slate-900 p-2.5 rounded-xl">Duty: <b>${rider.is_on_duty ? '🟢 LIVE' : '🔴 OFF'}</b></div>
-        <div class="bg-slate-900 p-2.5 rounded-xl">Collected: <b class="text-cyan-300">Rs. ${totalCollected}</b></div>
-        <div class="bg-slate-900 p-2.5 rounded-xl">Rider Earning: <b class="text-green-400">Rs. ${riderEarning}</b></div>
-        <div class="bg-slate-900 p-2.5 rounded-xl">Admin Ko Dena: <b class="text-orange-400">Rs. ${payableToAdmin}</b></div>
-      `;
-
-      document.getElementById('rider-orders-list').innerHTML = rOrders.map(o => `
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <b>${o.shop_name}</b> → <b>${o.customer_name}</b> (${o.customer_phone})
-            <p class="text-slate-400">${o.delivery_address} • Collect: <b>Rs. ${o.total_amount}</b></p>
-          </div>
-          <div class="flex gap-1.5 items-center">
-            <span class="text-orange-300 font-bold">${o.status}</span>
-            <button onclick="setOrderStatus('${o.id}', 'Out for Delivery')" class="bg-blue-600 px-2.5 py-1 rounded font-bold">Picked</button>
-            <button onclick="setOrderStatus('${o.id}', 'Delivered')" class="bg-green-600 px-2.5 py-1 rounded font-bold">Delivered</button>
-          </div>
-        </div>
-      `).join('') || '<p class="text-slate-400">Abhi koi order assign nahi hua.</p>';
-    }
-
-    async function setRiderDuty(onDuty) {
-      const rId = document.getElementById('active-rider-select').value;
-      const rider = allRiders.find(r => r.id === rId);
-      if (!rider) return;
-      if (!rider.is_approved) return alert('Pehle Admin se approval lein.');
-      await db.from('riders').update({ is_on_duty: onDuty }).eq('id', rId);
-      await refreshAllData();
-      loadRiderWorkspace();
-    }
-
-    async function submitCashToAdmin(mode) {
-      const rId = document.getElementById('active-rider-select').value;
-      const rider = allRiders.find(r => r.id === rId);
-      if (!rider) return;
-      const rOrders = allOrders.filter(o => o.assigned_rider_id === rider.id && o.status === 'Delivered');
-      const totalCollected = rOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
-      const due = Math.max(0, totalCollected - Number(rider.cash_submitted || 0));
-      if (due <= 0) return alert('Koi baqaya cash nahi hai.');
-
-      const amt = Number(prompt(`${mode} se Admin ko kitni raqam bhej rahe hain? (Due: Rs. ${due})`, due));
-      if (!amt || amt <= 0) return;
-
-      await db.from('riders').update({
-        cash_collected: totalCollected,
-        cash_submitted: Number(rider.cash_submitted || 0) + amt
-      }).eq('id', rId);
-
-      alert(`✅ Rs. ${amt} (${mode}) record ho gaya. Admin panel se receive confirm karega.`);
-      await refreshAllData();
-      loadRiderWorkspace();
-    }
-
-    function adminLogin() {
-      if (document.getElementById('admin-pass-input').value === ADMIN_PASS) {
-        adminUnlocked = true;
-        document.getElementById('admin-login-box').classList.add('hidden');
-        document.getElementById('admin-dashboard-box').classList.remove('hidden');
-        renderAdminLists();
-        generateShopLedger();
-      } else {
-        alert('Galat admin password!');
-      }
-    }
-
-    async function saveAdminSettings() {
-      const payload = {
-        commission_percent: Number(document.getElementById('set-commission').value) || 15,
-        rider_delivery_fee: Number(document.getElementById('set-rider-fee').value) || 50,
-        whatsapp_admin: document.getElementById('set-wa').value.trim() || settings.whatsapp_admin,
-        jazzcash_no: document.getElementById('set-jc').value.trim() || settings.jazzcash_no,
-        easypaisa_no: document.getElementById('set-ep').value.trim() || settings.easypaisa_no,
-        till_id: document.getElementById('set-till').value.trim() || settings.till_id
-      };
-      await db.from('app_settings').update(payload).eq('id', 'default');
-      await loadSettings();
-      alert('✅ Settings save ho gayin!');
-    }
-
-    function setWeeklyRange() {
-      const now = new Date();
-      const past = new Date(now.getTime() - 7 * 86400000);
-      document.getElementById('report-to').value = now.toISOString().slice(0, 10);
-      document.getElementById('report-from').value = past.toISOString().slice(0, 10);
-    }
-
-    function generateShopLedger() {
-      const fromVal = document.getElementById('report-from').value;
-      const toVal = document.getElementById('report-to').value;
-      const fromDate = fromVal ? new Date(fromVal + 'T00:00:00') : new Date(0);
-      const toDate = toVal ? new Date(toVal + 'T23:59:59') : new Date('2099-12-31');
-
-      const filtered = allOrders.filter(o => {
-        const d = new Date(o.created_at);
-        return d >= fromDate && d <= toDate && o.status !== 'Cancelled';
-      });
-
-      const html = allShops.map(shop => {
-        const sOrds = filtered.filter(o => o.shop_id === shop.id);
-        const grossSales = sOrds.reduce((sum, o) => sum + Number(o.subtotal || 0), 0);
-        const commission = sOrds.reduce((sum, o) => sum + Number(o.commission_amount || 0), 0);
-        const shopPayable = Math.max(0, grossSales - commission);
-        return `
-          <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <b>${shop.name}</b> (${sOrds.length} orders)
-              <p class="text-slate-300">Sales: <b>Rs. ${grossSales}</b> • Company Commission: <b class="text-cyan-300">Rs. ${commission}</b> • Shop Ko Dena: <b class="text-green-400">Rs. ${shopPayable}</b></p>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('admin-shop-ledger').innerHTML = html || '<p class="text-slate-400">Data nahi mila.</p>';
-    }
-
-    async function adminAddShop() {
-      const name = document.getElementById('adm-shop-name').value.trim();
-      const owner_phone = document.getElementById('adm-shop-phone').value.trim();
-      const category = document.getElementById('adm-shop-cat').value.trim() || 'Food & Grocery';
-      const image_url = document.getElementById('adm-shop-img').value.trim() || undefined;
-      if (!name || !owner_phone) return alert('Shop name aur phone lazmi likhein.');
-      await db.from('shops').insert([{ name, owner_phone, category, image_url, is_open: true, is_blocked: false }]);
-      document.getElementById('adm-shop-name').value = '';
-      document.getElementById('adm-shop-phone').value = '';
-      await refreshAllData();
-    }
-
-    async function adminToggleShopBlock(shopId, blockState) {
-      await db.from('shops').update({ is_blocked: blockState, is_open: blockState ? false : true }).eq('id', shopId);
-      await refreshAllData();
-    }
-
-    async function adminToggleShopOpen(shopId, openState) {
-      await db.from('shops').update({ is_open: openState }).eq('id', shopId);
-      await refreshAllData();
-    }
-
-    async function adminApproveRider(riderId) {
-      await db.from('riders').update({ is_approved: true }).eq('id', riderId);
-      await refreshAllData();
-    }
-
-    async function adminReceiveRiderCollection(riderId) {
-      const rider = allRiders.find(r => r.id === riderId);
-      if (!rider) return;
-      const rOrders = allOrders.filter(o => o.assigned_rider_id === riderId && o.status === 'Delivered');
-      const totalCollected = rOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
-      await db.from('riders').update({
-        cash_collected: totalCollected,
-        cash_submitted: totalCollected
-      }).eq('id', riderId);
-      alert(`✅ ${rider.full_name} ki Rs. ${totalCollected} collection Admin ne receive kar li.`);
-      await refreshAllData();
-    }
-
-    async function adminAssignRider(orderId, riderId) {
-      const rider = allRiders.find(r => r.id === riderId);
-      await db.from('orders').update({
-        assigned_rider_id: riderId || null,
-        rider_name: rider ? rider.full_name : null,
-        status: rider ? 'Assigned to Rider' : 'Pending'
-      }).eq('id', orderId);
-      await refreshAllData();
-    }
-
-    async function setOrderStatus(orderId, newStatus) {
-      const ord = allOrders.find(o => o.id === orderId);
-      await db.from('orders').update({ status: newStatus }).eq('id', orderId);
-      await refreshAllData();
-      if (ord && ord.customer_phone) {
-        const cleanPhone = ord.customer_phone.replace(/\D/g, '').replace(/^0/, '92');
-        const waText = encodeURIComponent(`🔔 *Al Fahad Food Update*\nAapke order (${ord.shop_name}) ka status ab *${newStatus}* hai.`);
-        window.open(`https://wa.me/${cleanPhone}?text=${waText}`, '_blank');
-      }
-    }
-
-    function renderAdminLists() {
-      document.getElementById('admin-shops-list').innerHTML = allShops.map(s => `
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2">
-          <div><b>${s.name}</b> (${s.owner_phone}) • ${s.is_blocked ? '🚫 Blocked' : (s.is_open ? '🟢 Open' : '🔴 Closed')}</div>
-          <div class="flex gap-1.5">
-            <button onclick="adminToggleShopOpen('${s.id}', ${!s.is_open})" class="bg-slate-700 px-2.5 py-1 rounded font-bold">${s.is_open ? 'Close' : 'Open'}</button>
-            <button onclick="adminToggleShopBlock('${s.id}', ${!s.is_blocked})" class="${s.is_blocked ? 'bg-green-600' : 'bg-red-600'} px-2.5 py-1 rounded font-bold">${s.is_blocked ? 'Unblock' : 'Block'}</button>
-          </div>
-        </div>
-      `).join('');
-
-            document.getElementById('admin-riders-list').innerHTML = allRiders.map(r => {
-        const rOrders = allOrders.filter(o => o.assigned_rider_id === r.id && o.status === 'Delivered');
-        const collected = rOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
-        const due = Math.max(0, collected - Number(r.cash_submitted || 0));
-        return `
-          <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <div>
-                <b>${r.full_name}</b> (Father: ${r.father_name}) • 📱 ${r.mobile_no} • 🏍️ ${r.bike_no}
-                <p class="text-slate-400">${r.address} • Collected: Rs. ${collected} • Due to Admin: <b class="text-orange-400">Rs. ${due}</b></p>
-              </div>
-              <div class="flex gap-1.5">
-                ${!r.is_approved ? `<button onclick="adminApproveRider('${r.id}')" class="bg-green-600 px-2.5 py-1 rounded font-bold">Approve Rider</button>` : '<span class="text-green-400 font-bold">✅ Approved</span>'}
-                <button onclick="adminReceiveRiderCollection('${r.id}')" class="bg-cyan-600 px-2.5 py-1 rounded font-bold">Receive Collection</button>
-              </div>
-            </div>
-            <div class="flex gap-2 overflow-x-auto">
-              ${r.live_selfie ? `<img src="${r.live_selfie}" class="w-14 h-14 rounded-lg object-cover border border-orange-400" title="Live Selfie" />` : ''}
-              ${r.bike_photo ? `<img src="${r.bike_photo}" class="w-14 h-14 rounded-lg object-cover border border-slate-600" title="Bike" />` : ''}
-              ${r.cnic_front ? `<img src="${r.cnic_front}" class="w-14 h-14 rounded-lg object-cover border border-slate-600" title="CNIC" />` : ''}
-              ${r.licence_front ? `<img src="${r.licence_front}" class="w-14 h-14 rounded-lg object-cover border border-slate-600" title="Licence" />` : ''}
-            </div>
-          </div>
-        `;
-      }).join('') || '<p class="text-slate-400">Koi rider registered nahi hai.</p>';
-
-      const dutyRiders = allRiders.filter(r => r.is_approved);
-      document.getElementById('admin-orders-list').innerHTML = allOrders.map(o => `
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <b>${o.customer_name}</b> (${o.customer_phone}) • <b>${o.shop_name}</b> • Total: <b class="text-orange-400">Rs. ${o.total_amount}</b>
-            <p class="text-slate-400">${o.items_summary} • ${o.delivery_address} • Pay: ${o.payment_method} ${o.payment_ref || ''}</p>
-          </div>
-          <div class="flex flex-wrap gap-1.5 items-center">
-            <select onchange="adminAssignRider('${o.id}', this.value)" class="bg-slate-800 border border-slate-600 rounded px-2 py-1">
-              <option value="">Assign Rider</option>
-              ${dutyRiders.map(dr => `<option value="${dr.id}" ${o.assigned_rider_id === dr.id ? 'selected' : ''}>${dr.full_name} ${dr.is_on_duty ? '(🟢Duty)' : '(Off)'}</option>`).join('')}
-            </select>
-            <button onclick="setOrderStatus('${o.id}', 'Delivered')" class="bg-green-600 px-2.5 py-1 rounded font-bold">Delivered</button>
-          </div>
-        </div>
-      `).join('') || '<p class="text-slate-400">Koi order nahi hai.</p>';
-    }
-
-    initApp();
-  </script>
+  </div>
+
+  <!-- FLOATING BOTTOM NAV (HOME / SEARCH / CART / ORDERS / PROFILE) -->
+  <nav class="aff-bottom-nav fixed bottom-0 left-0 right-0 z-30 px-2 py-1.5">
+    <div class="max-w-5xl mx-auto grid grid-cols-5 items-center text-center text-[11px]">
+      <button onclick="switchBottomTab('home')" id="bnav-home" class="text-orange-400 font-bold py-1">🏠<br/>Home</button>
+      <button onclick="focusSearchTab()" id="bnav-search" class="text-gray-400 py-1">🔍<br/>Search</button>
+      <button onclick="switchBottomTab('cart')" id="bnav-cart" class="relative -mt-6 flex flex-col items-center">
+        <span class="aff-cart-fab w-12 h-12 rounded-full flex items-center justify-center text-white text-lg">🛒</span>
+        <span class="text-gray-300 text-[10px] mt-0.5">Cart</span>
+      </button>
+      <button onclick="switchBottomTab('orders')" id="bnav-orders" class="text-gray-400 py-1">📋<br/>Orders</button>
+      <button onclick="switchBottomTab('profile')" id="bnav-profile" class="text-gray-400 py-1">👤<br/>Profile</button>
+    </div>
+  </nav>
+
+  <script src="./app-config.js"></script>
+  <script src="./app-customer.js"></script>
+  <script src="./app-admin.js"></script>
 </body>
-</html>
+        </html>
+        
