@@ -1,0 +1,228 @@
+function switchBottomTab(tab) {
+  ['home', 'orders', 'cart', 'profile', 'admin'].forEach(t => {
+    const el = document.getElementById('view-' + t);
+    if (el) el.classList.toggle('hidden', t !== tab);
+    const nav = document.getElementById('bnav-' + t);
+    if (nav) nav.className = t === tab ? 'text-orange-400 font-bold py-1' : 'text-gray-400 py-1';
+  });
+  if (tab === 'cart') renderCartView();
+  if (tab === 'orders') renderOrdersView();
+  if (tab === 'profile') renderProfileView();
+  if (tab === 'admin' && adminUnlocked) {
+    renderAdminStats();
+    openAdminTab(currentAdminTab);
+  }
+}
+
+function focusSearchTab() {
+  switchBottomTab('home');
+  setTimeout(() => document.getElementById('home-search-input').focus(), 100);
+}
+
+function resetShopFilter() {
+  document.getElementById('home-search-input').value = '';
+  closeShopMenu();
+  renderShopsList();
+}
+
+function renderShopsList() {
+  const q = (document.getElementById('home-search-input').value || '').toLowerCase().trim();
+  const list = allShops.filter(s => !s.is_blocked && (s.name.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q)));
+  document.getElementById('shops-grid').innerHTML = list.map(s => `
+    <div onclick="openShopMenu('${s.id}')" class="aff-card overflow-hidden cursor-pointer">
+      <div class="relative">
+        <img src="${s.image_url || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop'}" class="w-full h-44 object-cover" />
+        <span class="absolute top-3 left-3 bg-black/75 text-white text-xs font-bold px-2.5 py-1 rounded-full border border-white/15">
+          ${s.category || 'restaurant'}
+        </span>
+      </div>
+      <div class="p-3.5 space-y-1.5">
+        <div class="flex justify-between items-center">
+          <h4 class="font-extrabold text-base">${s.name}</h4>
+          <span class="text-xs font-bold ${s.is_open ? 'text-emerald-400' : 'text-red-400'}">${s.is_open ? 'Open' : 'Closed'}</span>
+        </div>
+        <p class="text-xs text-gray-400">${s.offer_text || 'Fresh & fast local service'}</p>
+        <div class="flex justify-between items-center pt-1 text-xs font-bold">
+          <span>⭐ 4.5</span>
+          <span class="text-gray-300">🕒 ${s.delivery_time || '30-45 min'}</span>
+          <span class="text-orange-400">${s.offer_text ? 'Deal' : 'Order'}</span>
+        </div>
+      </div>
+    </div>
+  `).join('') || '<p class="text-xs text-gray-400">No shops found.</p>';
+}
+
+function openShopMenu(shopId) {
+  const shop = allShops.find(s => s.id === shopId);
+  if (!shop || shop.is_blocked) return;
+  if (!shop.is_open) return alert('Yeh shop abhi closed hai.');
+  if (selectedShop && selectedShop.id !== shopId) cart = [];
+  selectedShop = shop;
+  updateCartBadges();
+
+  document.getElementById('shops-grid').classList.add('hidden');
+  document.getElementById('shop-menu-panel').classList.remove('hidden');
+  document.getElementById('active-shop-title').innerText = shop.name;
+  document.getElementById('active-shop-deal').innerText = shop.offer_text || '';
+
+  const items = allMenu.filter(m => m.shop_id === shopId && m.is_available !== false);
+  document.getElementById('shop-menu-grid').innerHTML = items.map(it => `
+    <div class="aff-card p-3 flex items-center justify-between gap-3">
+      <img src="${it.image_url || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop'}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+      <div class="flex-1">
+        <p class="font-bold text-sm">${it.name}</p>
+        <p class="text-xs text-gray-400">${it.description || ''}</p>
+        <p class="text-orange-400 font-extrabold text-sm mt-0.5">Rs. ${it.price}</p>
+      </div>
+      <button onclick="addToCart('${it.id}', '${it.name.replace(/'/g, "\\'")}', ${it.price}, '${shop.id}')" class="aff-btn px-3 py-2 rounded-xl text-xs">+ Add</button>
+    </div>
+  `).join('') || '<p class="text-xs text-gray-400">No items available.</p>';
+}
+
+function closeShopMenu() {
+  selectedShop = null;
+  document.getElementById('shop-menu-panel').classList.add('hidden');
+  document.getElementById('shops-grid').classList.remove('hidden');
+}
+
+function addToCart(id, name, price, shopId) {
+  if (!selectedShop && shopId) selectedShop = allShops.find(s => s.id === shopId) || null;
+  cart.push({ id, name, price: Number(price) });
+  updateCartBadges();
+}
+
+function updateCartBadges() {
+  document.getElementById('top-cart-badge').innerText = cart.length;
+}
+
+function renderCartView() {
+  const empty = document.getElementById('cart-empty-box');
+  const box = document.getElementById('cart-items-box');
+  if (!cart.length) {
+    empty.classList.remove('hidden');
+    box.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  box.classList.remove('hidden');
+  const sub = cart.reduce((s, i) => s + i.price, 0);
+  box.innerHTML = `
+    ${cart.map((i, idx) => `<div class="flex justify-between py-1 border-b border-neutral-800"><span>${i.name}</span><span>Rs. ${i.price} <button onclick="cart.splice(${idx},1);updateCartBadges();renderCartView()" class="text-red-400 ml-2">✕</button></span></div>`).join('')}
+    <div class="flex justify-between font-extrabold text-sm pt-2"><span>Items Total</span><span class="text-orange-400">Rs. ${sub}</span></div>
+    <button onclick="openCheckoutModal()" class="w-full py-2.5 rounded-xl aff-btn">Proceed to Checkout</button>
+  `;
+}
+
+function openCheckoutModal() {
+  document.getElementById('chk-name').value = userProfile.name || '';
+  document.getElementById('chk-phone').value = userProfile.phone || '';
+  document.getElementById('chk-email').value = userProfile.email || '';
+  updateCheckoutTotal();
+  document.getElementById('checkout-modal').classList.remove('hidden');
+}
+
+function closeCheckoutModal() {
+  document.getElementById('checkout-modal').classList.add('hidden');
+}
+
+function updateCheckoutTotal() {
+  const sub = cart.reduce((s, i) => s + i.price, 0);
+  const sel = document.getElementById('chk-area');
+  const opt = sel.options[sel.selectedIndex];
+  const fee = opt ? Number(opt.getAttribute('data-fee')) : 50;
+  document.getElementById('chk-sub-val').innerText = sub;
+  document.getElementById('chk-fee-val').innerText = fee;
+  document.getElementById('chk-tot-val').innerText = sub + fee;
+}
+
+async function submitCustomerOrder() {
+  const name = document.getElementById('chk-name').value.trim();
+  const phone = document.getElementById('chk-phone').value.trim();
+  const email = document.getElementById('chk-email').value.trim();
+  const address = document.getElementById('chk-address').value.trim();
+  const sel = document.getElementById('chk-area');
+  const area = sel.value || 'Khangarh City';
+  const fee = sel.options[sel.selectedIndex] ? Number(sel.options[sel.selectedIndex].getAttribute('data-fee')) : 50;
+
+  if (!name || !phone || !email || !address) return alert('Name, Mobile No, Email aur Address lazmi hain.');
+
+  const sub = cart.reduce((s, i) => s + i.price, 0);
+  const comm = Math.round((sub * Number(appConfig.commission_percent || 15)) / 100);
+  const shopObj = selectedShop || allShops.find(s => !s.is_blocked);
+
+  const { data, error } = await db.from('orders').insert([{
+    shop_id: shopObj ? shopObj.id : null,
+    shop_name: shopObj ? shopObj.name : 'Al Fahad Food',
+    customer_name: name,
+    customer_phone: phone,
+    customer_email: email,
+    delivery_area: area,
+    delivery_address: address,
+    items_summary: cart.map(i => i.name).join(', '),
+    subtotal: sub,
+    delivery_fee: fee,
+    commission_amount: comm,
+    shop_net_amount: Math.max(0, sub - comm),
+    total_amount: sub + fee,
+    status: 'Pending'
+  }]).select().single();
+
+  if (error) return alert('Order error: ' + error.message);
+
+  userProfile = { ...userProfile, name, phone, email };
+  localStorage.setItem('aff_profile', JSON.stringify(userProfile));
+  localStorage.setItem('aff_my_phone', phone);
+  cart = [];
+  updateCartBadges();
+  closeCheckoutModal();
+  await syncAllData();
+  switchBottomTab('orders');
+
+  const wa = encodeURIComponent(`🍔 *Al Fahad Food*\nOrder: ${data.id.slice(0, 8)}\nCustomer: ${name} (${phone})\nArea: ${area}\nAddress: ${address}\nTotal: Rs. ${sub + fee}`);
+  window.open(`https://wa.me/${appConfig.whatsapp_admin || '923000000000'}?text=${wa}`, '_blank');
+}
+
+function renderOrdersView() {
+  const myPhone = localStorage.getItem('aff_my_phone') || userProfile.phone;
+  const mine = myPhone ? allOrders.filter(o => o.customer_phone === myPhone) : allOrders.slice(0, 5);
+  document.getElementById('customer-orders-empty').classList.toggle('hidden', mine.length > 0);
+  document.getElementById('customer-orders-list').innerHTML = mine.map(o => `
+    <div class="aff-card p-3 flex justify-between items-center">
+      <div><b>${o.shop_name}</b> • ${o.delivery_area || ''}<p class="text-gray-400">${o.items_summary} — Rs. ${o.total_amount}</p></div>
+      <span class="text-orange-400 font-bold">${o.status}</span>
+    </div>
+  `).join('');
+}
+
+function renderProfileView() {
+  document.getElementById('profile-name-txt').innerText = userProfile.name || 'AL FAHAD';
+  document.getElementById('profile-email-txt').innerText = userProfile.email || 'alfahad12food@gmail.com';
+  const myOrders = allOrders.filter(o => o.customer_phone && o.customer_phone === userProfile.phone);
+  const active = myOrders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
+  const spent = myOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+  document.getElementById('stat-total-orders').innerText = myOrders.length;
+  document.getElementById('stat-active-orders').innerText = active.length;
+  document.getElementById('stat-total-spent').innerText = `Rs.${(spent / 1000).toFixed(1)}k`;
+  document.getElementById('stat-wallet').innerText = `Rs.${(Number(userProfile.wallet || 0) / 1000).toFixed(1)}k`;
+  document.getElementById('profile-wallet-detail').innerText = `Wallet: Rs. ${userProfile.wallet || 0} • Referral Bonus: Rs. ${appConfig.referral_bonus || 50}`;
+}
+
+function openProfileEditModal() {
+  const n = prompt('Name:', userProfile.name); if (n === null) return;
+  const p = prompt('Mobile:', userProfile.phone); if (p === null) return;
+  const e = prompt('Email:', userProfile.email); if (e === null) return;
+  userProfile = { ...userProfile, name: n.trim() || 'AL FAHAD', phone: p.trim(), email: e.trim() };
+  localStorage.setItem('aff_profile', JSON.stringify(userProfile));
+  renderProfileView();
+}
+
+function showReferralAlert() {
+  alert(`🎁 Refer & Earn: Apne dost ko invite karein aur Rs. ${appConfig.referral_bonus || 50} reward bonus payein!`);
+}
+
+function toggleProfileSection(sec) {
+  document.getElementById('profile-orders-box').classList.toggle('hidden', sec !== 'orders');
+  document.getElementById('profile-wallet-box').classList.toggle('hidden', sec !== 'wallet');
+}
+
+bootApp();
