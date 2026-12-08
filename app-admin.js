@@ -280,4 +280,63 @@ async function scanPdfToDraft() {
       pdfDraftRows.push({ shop_id, name: namePart.slice(0, 50), price: prices[0], image_url: smartDishImage(namePart, customImg) });
     }
   }
-  if (!pdfDra
+  if (!pdfDraftRows.length) return alert('Is PDF ka text image mein hai; manual dish add karein.');
+  renderPdfDraftBox();
+}
+
+function renderPdfDraftBox() {
+  const box = document.getElementById('pdf-draft-box');
+  if (!box) return;
+  if (!pdfDraftRows.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `
+    <div class="bg-slate-950 border border-sky-500/40 rounded-xl p-3 space-y-2 mt-2">
+      <div class="flex justify-between items-center"><b class="text-sky-400">PDF Preview (${pdfDraftRows.length} items) — Check & Confirm</b><button onclick="confirmPdfDraft()" class="bg-emerald-600 px-3 py-1 rounded-lg font-bold">✅ Save All</button></div>
+      ${pdfDraftRows.map((r, i) => `<div class="flex items-center gap-2 bg-slate-900 p-2 rounded-lg">
+        <img src="${r.image_url}" class="w-10 h-10 rounded-lg object-cover" />
+        <input value="${r.name}" onchange="pdfDraftRows[${i}].name=this.value;pdfDraftRows[${i}].image_url=smartDishImage(this.value)" class="flex-1 bg-slate-800 rounded px-2 py-1" />
+        <input type="number" value="${r.price}" onchange="pdfDraftRows[${i}].price=Number(this.value)" class="w-20 bg-slate-800 rounded px-2 py-1" />
+        <button onclick="pdfDraftRows.splice(${i},1);renderPdfDraftBox()" class="text-rose-400 font-bold">✕</button>
+      </div>`).join('')}
+    </div>`;
+}
+
+async function confirmPdfDraft() {
+  if (!pdfDraftRows.length) return;
+  const { error } = await db.from('menu_items').insert(pdfDraftRows);
+  if (error) return alert('Import error: ' + error.message);
+  const count = pdfDraftRows.length;
+  pdfDraftRows = [];
+  await syncAllData();
+  alert(`✅ ${count} dishes save ho gayin!`);
+}
+
+async function deleteSelectedDishes() {
+  const ids = Array.from(document.querySelectorAll('.bulk-dish-chk:checked')).map(c => c.value);
+  if (!ids.length) return alert('Pehle dishes select karein.');
+  if (!confirm(`${ids.length} selected dishes delete karni hain?`)) return;
+  await db.from('menu_items').delete().in('id', ids);
+  await syncAllData();
+}
+
+async function deleteAllShopDishes() {
+  const shopId = document.getElementById('m-shop-sel').value;
+  if (!shopId || !confirm('Is shop ki tamam dishes delete karni hain?')) return;
+  await db.from('menu_items').delete().eq('shop_id', shopId);
+  await syncAllData();
+}
+
+async function changeOrderAreaAdm(orderId, newArea) {
+  const ord = allOrders.find(o => o.id === orderId);
+  if (!ord) return;
+  const areaObj = (appConfig.areas || []).find(a => a.area === newArea);
+  const fee = areaObj ? Number(areaObj.fee) : Number(ord.delivery_fee || 50);
+  await db.from('orders').update({ delivery_area: newArea, delivery_fee: fee, total_amount: Number(ord.subtotal || 0) + fee }).eq('id', orderId);
+  await syncAllData();
+}
+
+async function assignRiderAdm(orderId, riderId) {
+  const r = allRiders.find(x => x.id === riderId);
+  await db.from('orders').update({ assigned_rider_id: riderId || null, rider_name: r ? r.full_name : null, status: riderId ? 'On the Way' : 'Preparing' }).eq('id', orderId);
+  await syncAllData();
+}
+
