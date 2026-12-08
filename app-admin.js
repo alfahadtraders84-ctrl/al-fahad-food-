@@ -203,7 +203,7 @@ async function scanPdfToDraft() {
       if (!s) continue;
       const y = Math.round((it.transform && it.transform[5]) || 0);
       let key = null;
-      for (const k of rowsByY.keys()) { if (Math.abs(k - y) <= 4) { key = k; break; } }
+      for (const k of rowsByY.keys()) { if (Math.abs(k - y) <= 5) { key = k; break; } }
       const bucket = key !== null ? key : y;
       if (!rowsByY.has(bucket)) rowsByY.set(bucket, []);
       rowsByY.get(bucket).push({ x: (it.transform && it.transform[4]) || 0, s });
@@ -213,20 +213,25 @@ async function scanPdfToDraft() {
     });
   }
 
-  const skipWords = /\b(menu|price list|total|subtotal|tax|discount|phone|mobile|address|khangarh|al fahad|page|rs\.?|pkr)\b/i;
+  const skipRx = /\b(timing|free home|delivery|road|khan garh|khangarh|jazz cash|easypaisa|small|medium|large|xl)\b/i;
   pdfDraftRows = [];
   for (const line of lines) {
-    const m = line.match(/^([A-Za-z][A-Za-z0-9\s&()'+/-]{2,42}?)\s*[-–:|.]*\s*(?:Rs\.?|PKR)?\s*(\d{2,4})\s*$/i);
-    if (!m) continue;
-    const dishName = m[1].trim();
-    const dishPrice = Number(m[2]);
-    if (dishPrice >= 20 && dishPrice <= 9999 && !skipWords.test(dishName)) {
-      pdfDraftRows.push({ shop_id, name: dishName, price: dishPrice, image_url: smartDishImage(dishName, customImg) });
+    if (skipRx.test(line)) continue;
+    const prices = Array.from(line.matchAll(/\b(\d{2,4})\s*\/-?/g)).map(x => Number(x[1])).filter(n => n >= 50 && n <= 9999);
+    const namePart = line.replace(/(\b\d{2,4}\s*\/-?|\b(rs\.?|pkr)\b)/gi, '').replace(/[-–:|•]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (prices.length && namePart.length >= 2 && /[A-Za-z\u0600-\u06FF]/.test(namePart)) {
+      pdfDraftRows.push({
+        shop_id,
+        name: namePart.slice(0, 50),
+        price: prices[0],
+        image_url: smartDishImage(namePart, customImg)
+      });
     }
   }
-  if (!pdfDraftRows.length) return alert('PDF mein clear "Dish Name - Price" lines nahi milein.');
+  if (!pdfDraftRows.length) return alert('Is PDF ka text image mein hai; preview box mein manual dish add karein.');
   renderPdfDraftBox();
 }
+
 
 function renderPdfDraftBox() {
   const box = document.getElementById('pdf-draft-box');
