@@ -1,155 +1,133 @@
+let pdfDraftRows = [];
+
 function unlockAdminPanel() {
   const inp = document.getElementById('admin-pass-input');
   const entered = inp ? inp.value.trim() : '';
   const expected = (typeof ADMIN_PASS !== 'undefined' && ADMIN_PASS) ? String(ADMIN_PASS) : 'Malik2049$';
-
   if (entered === expected || entered === 'admin123') {
     adminUnlocked = true;
-    const lockBox = document.getElementById('admin-lock-box');
-    const mainBox = document.getElementById('admin-main-box');
-    if (lockBox) lockBox.classList.add('hidden');
-    if (mainBox) mainBox.classList.remove('hidden');
-    if (typeof renderAdminStats === 'function') renderAdminStats();
+    document.getElementById('admin-lock-box').classList.add('hidden');
+    document.getElementById('admin-main-box').classList.remove('hidden');
+    renderAdminStats();
     openAdminTab(currentAdminTab || 'orders');
   } else {
-    alert(`Galat password! (${entered.length} characters enter hue)`);
+    alert('Galat password!');
   }
 }
 
 function renderAdminStats() {
-  const orders = Array.isArray(allOrders) ? allOrders : [];
-  const shops = Array.isArray(allShops) ? allShops : [];
-  const riders = Array.isArray(allRiders) ? allRiders : [];
-  const pFee = Number((typeof appConfig !== 'undefined' && appConfig.platform_fee) || 10);
-  const rev = orders
-    .filter(o => o.status !== 'Cancelled')
-    .reduce((s, o) => s + Number(o.commission_amount || 0) + pFee, 0);
-  const active = orders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled').length;
-
-  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-  setTxt('adm-stat-shops', shops.length);
-  setTxt('adm-stat-riders', riders.length);
-  setTxt('adm-stat-orders', orders.length);
-  setTxt('adm-stat-active', active);
-  setTxt('adm-stat-revenue', `Rs. ${rev}`);
+  const rev = allOrders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + Number(o.commission_amount || 0) + Number(appConfig.platform_fee || 0), 0);
+  const active = allOrders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled').length;
+  document.getElementById('adm-stat-shops').innerText = allShops.length;
+  document.getElementById('adm-stat-riders').innerText = allRiders.length;
+  document.getElementById('adm-stat-orders').innerText = allOrders.length;
+  document.getElementById('adm-stat-active').innerText = active;
+  document.getElementById('adm-stat-revenue').innerText = `Rs. ${rev}`;
 }
 
 function openAdminTab(tab) {
   currentAdminTab = tab || 'orders';
-  document.querySelectorAll('#admin-tabs-bar [data-admtab]').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-admtab') === currentAdminTab);
-  });
+  document.querySelectorAll('#admin-tabs-bar [data-admtab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-admtab') === currentAdminTab));
   const ws = document.getElementById('admin-tab-workspace');
   if (!ws) return;
 
-  const orders = Array.isArray(allOrders) ? allOrders : [];
-  const shops = Array.isArray(allShops) ? allShops : [];
-  const riders = Array.isArray(allRiders) ? allRiders : [];
-  const menu = Array.isArray(allMenu) ? allMenu : [];
-  const areas = (typeof appConfig !== 'undefined' && Array.isArray(appConfig.areas)) ? appConfig.areas : [];
-  const cities = (typeof appConfig !== 'undefined' && Array.isArray(appConfig.cities)) ? appConfig.cities : ['Khangarh'];
-
   if (currentAdminTab === 'orders') {
-    ws.innerHTML = `
-      <div class="flex justify-between items-center">
-        <h3 class="font-extrabold text-sm text-orange-400">Orders (${orders.length})</h3>
-        <button onclick="clearCancelledOrders()" class="bg-red-600 px-3 py-1 rounded-lg font-bold">🗑️ Clear Cancelled</button>
-      </div>
-      ${orders.map(o => `<div class="bg-neutral-900 p-3 rounded-xl border border-neutral-800 flex flex-wrap justify-between gap-2">
-        <div><b>${o.customer_name}</b> (${o.customer_phone}) • ${o.shop_name} • Rs. <b>${o.total_amount}</b><p class="text-gray-400">${o.delivery_area || ''} • ${o.items_summary}</p></div>
+    ws.innerHTML = `<h3 class="font-extrabold text-sm text-orange-400">Orders (${allOrders.length})</h3>` + (allOrders.map(o => `
+      <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between gap-2">
+        <div><b>${o.customer_name}</b> (${o.customer_phone}) • ${o.shop_name} • Rs. <b>${o.total_amount}</b><p class="text-slate-400">${o.delivery_area || ''} • ${o.items_summary} • ${o.status}</p></div>
         <div class="flex flex-wrap gap-1.5 items-center">
-          <select onchange="changeOrderAreaAdm('${o.id}', this.value)" class="bg-neutral-800 border border-neutral-700 rounded px-2 py-1">
-            ${areas.map(a => `<option value="${a.area}" ${o.delivery_area === a.area ? 'selected' : ''}>${a.area} (Rs.${a.fee})</option>`).join('')}
+          <select onchange="changeOrderAreaAdm('${o.id}', this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1">
+            ${(appConfig.areas || []).map(a => `<option value="${a.area}" ${o.delivery_area === a.area ? 'selected' : ''}>${a.area} (Rs.${a.fee})</option>`).join('')}
           </select>
-          <select onchange="assignRiderAdm('${o.id}', this.value)" class="bg-neutral-800 border border-neutral-700 rounded px-2 py-1">
+          <select onchange="assignRiderAdm('${o.id}', this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1">
             <option value="">Assign Rider</option>
-            ${riders.filter(r => r.is_approved).map(r => `<option value="${r.id}" ${o.assigned_rider_id === r.id ? 'selected' : ''}>${r.full_name}</option>`).join('')}
+            ${allRiders.filter(r => r.is_approved).map(r => `<option value="${r.id}" ${o.assigned_rider_id === r.id ? 'selected' : ''}>${r.full_name}</option>`).join('')}
           </select>
           <button onclick="setOrdStatusAdm('${o.id}','Delivered')" class="bg-emerald-600 px-2.5 py-1 rounded font-bold">Delivered</button>
         </div>
-      </div>`).join('') || '<p class="text-gray-400">No orders found</p>'}`;
-  } else if (currentAdminTab === 'hotels' || currentAdminTab === 'manage_stores') {
+      </div>`).join('') || '<p class="text-slate-400">No orders yet.</p>');
+  } else if (currentAdminTab === 'hotels') {
     ws.innerHTML = `
-      <h3 class="font-extrabold text-sm text-orange-400">${currentAdminTab === 'hotels' ? 'Hotels & Shops' : 'Manage Stores'}</h3>
+      <h3 class="font-extrabold text-sm text-orange-400">Hotels & Shops</h3>
       <div class="grid sm:grid-cols-2 gap-2">
-        <input id="new-sh-name" placeholder="Shop / Hotel Name *" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="new-sh-phone" placeholder="Mobile *" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="new-sh-cat" placeholder="Category (restaurant / pharmacy)" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="new-sh-img" placeholder="Image URL" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
+        <input id="new-sh-name" placeholder="Shop Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="new-sh-phone" placeholder="Mobile *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="new-sh-cat" placeholder="Category (restaurant / fast food / grocery / pharmacy)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="new-sh-offer" placeholder="Offer Text (e.g. 15% Off)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="new-sh-img" placeholder="Shop Image URL" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 sm:col-span-2" />
       </div>
       <button onclick="createShopAdm()" class="aff-btn px-4 py-2 rounded-xl">+ Add Shop</button>
-      ${shops.map(s => `<div class="bg-neutral-900 p-3 rounded-xl border border-neutral-800 flex flex-wrap justify-between items-center gap-2">
-        <div><b>${s.name}</b> (${s.category || 'restaurant'}) • ${s.is_blocked ? 'Blocked' : (s.is_open ? 'Open' : 'Closed')}</div>
+      ${allShops.map(s => `<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2">
+        <div><b>${s.name}</b> (${s.category || 'restaurant'}) • ${s.is_blocked ? 'Blocked' : (s.is_open ? 'Open' : 'Closed')} ${s.offer_text ? '• ' + s.offer_text : ''}</div>
         <div class="flex gap-1.5">
-          <button onclick="db.from('shops').update({is_open:${!s.is_open}}).eq('id','${s.id}').then(syncAllData)" class="bg-neutral-700 px-2.5 py-1 rounded font-bold">${s.is_open ? 'Close' : 'Open'}</button>
-          <button onclick="db.from('shops').update({is_blocked:${!s.is_blocked},is_open:${s.is_blocked}}).eq('id','${s.id}').then(syncAllData)" class="${s.is_blocked ? 'bg-emerald-600' : 'bg-red-600'} px-2.5 py-1 rounded font-bold">${s.is_blocked ? 'Unblock' : 'Block'}</button>
+          <button onclick="db.from('shops').update({is_open:${!s.is_open}}).eq('id','${s.id}').then(syncAllData)" class="bg-slate-700 px-2.5 py-1 rounded font-bold">${s.is_open ? 'Close' : 'Open'}</button>
+          <button onclick="db.from('shops').update({is_blocked:${!s.is_blocked},is_open:${s.is_blocked}}).eq('id','${s.id}').then(syncAllData)" class="${s.is_blocked ? 'bg-emerald-600' : 'bg-rose-600'} px-2.5 py-1 rounded font-bold">${s.is_blocked ? 'Unblock' : 'Block'}</button>
         </div>
       </div>`).join('')}`;
-  } else if (['menu', 'dish_catalog', 'bulk_assign', 'ai_menu', 'brochure_scanner'].includes(currentAdminTab)) {
+  } else if (currentAdminTab === 'menu') {
+    const selShopId = document.getElementById('m-shop-sel')?.value || (allShops[0] && allShops[0].id) || '';
+    const shopDishes = allMenu.filter(m => !selShopId || m.shop_id === selShopId);
     ws.innerHTML = `
-      <h3 class="font-extrabold text-sm text-orange-400">Menu / Dishes / AI Menu & Brochure Import</h3>
-      <div class="grid sm:grid-cols-3 gap-2">
-        <select id="m-shop-sel" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2">${shops.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select>
-        <input id="m-dish-name" placeholder="Dish Name *" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="m-dish-price" type="number" placeholder="Price Rs. *" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
+      <h3 class="font-extrabold text-sm text-orange-400">Menu, PDF Review & Bulk Delete</h3>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <select id="m-shop-sel" onchange="openAdminTab('menu')" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
+          ${allShops.map(s => `<option value="${s.id}" ${s.id === selShopId ? 'selected' : ''}>${s.name}</option>`).join('')}
+        </select>
+        <input id="m-dish-img" placeholder="Custom Image URL (optional — smart photo auto-selects)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="m-dish-name" placeholder="Dish Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="m-dish-price" type="number" placeholder="Price Rs. *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
       </div>
       <div class="flex flex-wrap gap-2 items-center">
         <button onclick="addDishAdm()" class="aff-btn px-4 py-2 rounded-xl">+ Add Dish</button>
-        <input id="adm-pdf-inp" type="file" accept="application/pdf" class="bg-neutral-900 border border-neutral-700 rounded-xl p-1.5" />
-        <button onclick="parsePdfToMenu()" class="bg-emerald-600 px-3 py-2 rounded-xl font-bold">📄 Scan PDF / Brochure</button>
+        <input id="adm-pdf-inp" type="file" accept="application/pdf" class="bg-slate-900 border border-slate-700 rounded-xl p-1.5" />
+        <button onclick="scanPdfToDraft()" class="bg-sky-600 px-3 py-2 rounded-xl font-bold">🔍 Scan PDF Preview</button>
       </div>
-      ${menu.map(m => `<div class="bg-neutral-900 p-2.5 rounded-xl border border-neutral-800 flex justify-between"><span><b>${m.name}</b> — Rs. ${m.price}</span><button onclick="db.from('menu_items').delete().eq('id','${m.id}').then(syncAllData)" class="text-red-400 font-bold">Delete</button></div>`).join('')}`;
-  } else if (['riders', 'applications', 'rider_req'].includes(currentAdminTab)) {
-    ws.innerHTML = `
-      <h3 class="font-extrabold text-sm text-orange-400">Riders & Applications</h3>
-      <input id="cfg-rider-req" value="${appConfig.rider_requirements || ''}" placeholder="Rider Requirements" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-      <button onclick="saveQuickSetting('rider_requirements', document.getElementById('cfg-rider-req').value)" class="aff-btn px-3 py-1.5 rounded-xl">Save Requirements</button>
-      ${riders.map(r => `<div class="bg-neutral-900 p-3 rounded-xl border border-neutral-800 flex flex-wrap justify-between items-center gap-2">
-        <div><b>${r.full_name}</b> (${r.mobile_no}) • Bike: ${r.bike_no}</div>
-        <div class="flex gap-1.5">
-          ${!r.is_approved ? `<button onclick="db.from('riders').update({is_approved:true}).eq('id','${r.id}').then(syncAllData)" class="bg-emerald-600 px-2.5 py-1 rounded font-bold">Approve</button>` : '<span class="text-emerald-400 font-bold">Approved</span>'}
-          <button onclick="db.from('riders').update({is_on_duty:${!r.is_on_duty}}).eq('id','${r.id}').then(syncAllData)" class="bg-neutral-700 px-2.5 py-1 rounded font-bold">${r.is_on_duty ? 'Off Duty' : 'On Duty'}</button>
+      <div id="pdf-draft-box"></div>
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-800">
+        <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" onchange="document.querySelectorAll('.bulk-dish-chk').forEach(c=>c.checked=this.checked)" /> Select All (${shopDishes.length})</label>
+        <div class="flex gap-2">
+          <button onclick="deleteSelectedDishes()" class="bg-rose-600 px-3 py-1.5 rounded-xl font-bold">🗑️ Delete Selected</button>
+          <button onclick="deleteAllShopDishes()" class="bg-rose-950 border border-rose-500/40 px-3 py-1.5 rounded-xl font-bold">Delete Shop Dishes</button>
         </div>
-      </div>`).join('') || '<p class="text-gray-400">No riders yet.</p>'}`;
-  } else if (['delivery_fees', 'cities'].includes(currentAdminTab)) {
-    ws.innerHTML = `
-      <h3 class="font-extrabold text-sm text-orange-400">Area-Wise Delivery Fees & Cities</h3>
-      <input id="cfg-cities" value="${cities.join(', ')}" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-      <textarea id="cfg-areas" rows="4" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2">${areas.map(a => `${a.area} = ${a.fee}`).join('\n')}</textarea>
-      <button onclick="saveAreasAndCities()" class="aff-btn px-4 py-2 rounded-xl">Save Delivery Fees & Cities</button>`;
-  } else if (['financials', 'platform_fees', 'wallets', 'reports'].includes(currentAdminTab)) {
-    const sales = orders.reduce((s, o) => s + Number(o.subtotal || 0), 0);
-    const comm = orders.reduce((s, o) => s + Number(o.commission_amount || 0), 0);
-    ws.innerHTML = `
-      <h3 class="font-extrabold text-sm text-orange-400">Financials, Commission & Wallets</h3>
-      <p>Total Food Sales: <b>Rs. ${sales}</b> • Shop Commission: <b>Rs. ${comm}</b></p>
-      <div class="grid sm:grid-cols-3 gap-2">
-        <input id="cfg-comm" type="number" value="${appConfig.commission_percent || 15}" placeholder="Commission %" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-pfee" type="number" value="${appConfig.platform_fee || 10}" placeholder="Platform Fee Rs." class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-logo" value="${appConfig.logo_url || ''}" placeholder="Logo URL" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
       </div>
-      <button onclick="saveFinancialCfg()" class="aff-btn px-4 py-2 rounded-xl">Save Financials & Logo</button>`;
+      ${shopDishes.map(m => `<div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
+        <label class="flex items-center gap-2"><input type="checkbox" class="bulk-dish-chk" value="${m.id}" /><img src="${m.image_url || smartDishImage(m.name)}" class="w-10 h-10 rounded-lg object-cover" /><span><b>${m.name}</b> — Rs. ${m.price}</span></label>
+        <button onclick="db.from('menu_items').delete().eq('id','${m.id}').then(syncAllData)" class="text-rose-400 font-bold">Delete</button>
+      </div>`).join('') || '<p class="text-slate-400">No dishes.</p>'}`;
+    renderPdfDraftBox();
+  } else if (currentAdminTab === 'riders') {
+    ws.innerHTML = `<h3 class="font-extrabold text-sm text-orange-400">Riders (${allRiders.length})</h3>` + (allRiders.map(r => `
+      <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+        <div><b>${r.full_name}</b> (${r.mobile_no}) • Bike: ${r.bike_no}</div>
+        ${!r.is_approved ? `<button onclick="db.from('riders').update({is_approved:true}).eq('id','${r.id}').then(syncAllData)" class="bg-emerald-600 px-2.5 py-1 rounded font-bold">Approve</button>` : '<span class="text-emerald-400 font-bold">Approved</span>'}
+      </div>`).join('') || '<p class="text-slate-400">No riders yet.</p>');
+  } else if (currentAdminTab === 'delivery_fees') {
+    ws.innerHTML = `
+      <h3 class="font-extrabold text-sm text-orange-400">Cities & Area-Wise Delivery Charges</h3>
+      <input id="cfg-cities" value="${(appConfig.cities || []).join(', ')}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+      <textarea id="cfg-areas" rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">${(appConfig.areas || []).map(a => `${a.area} = ${a.fee}`).join('\n')}</textarea>
+      <button onclick="saveAreasAndCities()" class="aff-btn px-4 py-2 rounded-xl">Save Areas & Cities</button>`;
+  } else if (currentAdminTab === 'financials') {
+    ws.innerHTML = `
+      <h3 class="font-extrabold text-sm text-orange-400">Logo, Call, APK & Commission</h3>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <input id="cfg-logo" value="${appConfig.logo_url || ''}" placeholder="Logo Image URL" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="cfg-call" value="${appConfig.call_phone || ''}" placeholder="Call to Order Phone" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="cfg-comm" type="number" value="${appConfig.commission_percent || 15}" placeholder="Commission %" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="cfg-apk" value="${appConfig.apk_url || ''}" placeholder="APK Download URL" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+      </div>
+      <button onclick="saveFinancialCfg()" class="aff-btn px-4 py-2 rounded-xl">Save Settings</button>`;
   } else {
     ws.innerHTML = `
-      <h3 class="font-extrabold text-sm text-orange-400">Deals, Banners, Notices, Call, APK & Ads</h3>
+      <h3 class="font-extrabold text-sm text-orange-400">Deals, Banners, Notices & Ads</h3>
       <div class="grid sm:grid-cols-2 gap-2">
-        <input id="cfg-deal" value="${appConfig.deal_text || ''}" placeholder="Deal Pill Text" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-banner" value="${appConfig.banner_text || ''}" placeholder="Reward Banner Text" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-notice" value="${appConfig.notice_text || ''}" placeholder="Notice" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-call" value="${appConfig.call_phone || ''}" placeholder="Call to Order Phone" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-apk" value="${appConfig.apk_url || ''}" placeholder="APK Download URL" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-ref" type="number" value="${appConfig.referral_bonus || 50}" placeholder="Referral Bonus Rs." class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-vid-t" value="${appConfig.video_ad_title || ''}" placeholder="Video Ad Title" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
-        <input id="cfg-vid-u" value="${appConfig.video_ad_url || ''}" placeholder="Video Ad URL" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2" />
+        <input id="cfg-deal" value="${appConfig.deal_text || ''}" placeholder="Deal Text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="cfg-banner" value="${appConfig.banner_text || ''}" placeholder="Banner Text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="cfg-notice" value="${appConfig.notice_text || ''}" placeholder="Notice" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="cfg-vid-u" value="${appConfig.video_ad_url || ''}" placeholder="Video Ad URL" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
       </div>
-      <button onclick="saveMarketingCfg()" class="aff-btn px-4 py-2 rounded-xl">Save All</button>`;
+      <button onclick="saveMarketingCfg()" class="aff-btn px-4 py-2 rounded-xl">Save Deals & Ads</button>`;
   }
-}
-
-async function saveQuickSetting(key, val) {
-  await db.from('app_settings').update({ [key]: val }).eq('id', 'default');
-  await loadConfigFromDB();
-  alert('Saved!');
 }
 
 async function saveAreasAndCities() {
@@ -158,43 +136,39 @@ async function saveAreasAndCities() {
     const [a, f] = line.split('=');
     return a && f ? { area: a.trim(), fee: Number(f.replace(/\D/g, '')) || 50 } : null;
   }).filter(Boolean);
-  await db.from('app_settings').update({ cities_json: JSON.stringify(cities), area_fees_json: JSON.stringify(areas) }).eq('id', 'default');
-  await loadConfigFromDB();
-  alert('Areas & Cities saved!');
+  const ok = await persistSettingsPatch({ cities: cities.length ? cities : ['Khangarh'], areas: areas.length ? areas : appConfig.areas });
+  if (ok) alert('✅ Areas & Cities save ho gaye!');
 }
 
 async function saveFinancialCfg() {
-  await db.from('app_settings').update({
+  const ok = await persistSettingsPatch({
+    logo_url: document.getElementById('cfg-logo').value.trim() || appConfig.logo_url,
+    call_phone: document.getElementById('cfg-call').value.trim() || appConfig.call_phone,
     commission_percent: Number(document.getElementById('cfg-comm').value) || 15,
-    platform_fee: Number(document.getElementById('cfg-pfee').value) || 10,
-    logo_url: document.getElementById('cfg-logo').value.trim() || appConfig.logo_url
-  }).eq('id', 'default');
-  await loadConfigFromDB();
-  alert('Financials & Logo saved!');
+    apk_url: document.getElementById('cfg-apk').value.trim()
+  });
+  if (ok) alert('✅ Logo & Settings save ho gayin!');
 }
 
 async function saveMarketingCfg() {
-  await db.from('app_settings').update({
+  const ok = await persistSettingsPatch({
     deal_text: document.getElementById('cfg-deal').value.trim(),
     banner_text: document.getElementById('cfg-banner').value.trim(),
     notice_text: document.getElementById('cfg-notice').value.trim(),
-    call_phone: document.getElementById('cfg-call').value.trim(),
-    apk_url: document.getElementById('cfg-apk').value.trim(),
-    referral_bonus: Number(document.getElementById('cfg-ref').value) || 50,
-    video_ad_title: document.getElementById('cfg-vid-t').value.trim(),
     video_ad_url: document.getElementById('cfg-vid-u').value.trim()
-  }).eq('id', 'default');
-  await loadConfigFromDB();
-  alert('Settings saved!');
+  });
+  if (ok) alert('✅ Deals & Ads save ho gaye!');
 }
 
 async function createShopAdm() {
   const name = document.getElementById('new-sh-name').value.trim();
   const owner_phone = document.getElementById('new-sh-phone').value.trim();
   const category = document.getElementById('new-sh-cat').value.trim() || 'restaurant';
-  const image_url = document.getElementById('new-sh-img').value.trim() || undefined;
+  const offer_text = document.getElementById('new-sh-offer').value.trim();
+  const image_url = document.getElementById('new-sh-img').value.trim() || DISH_PHOTO_BANK.defaultShop;
   if (!name || !owner_phone) return alert('Name aur Mobile lazmi hain.');
-  await db.from('shops').insert([{ name, owner_phone, category, image_url, is_open: true, is_blocked: false }]);
+  const { error } = await db.from('shops').insert([{ name, owner_phone, category, offer_text, image_url, is_open: true, is_blocked: false }]);
+  if (error) return alert('Shop save error: ' + error.message);
   await syncAllData();
 }
 
@@ -202,31 +176,97 @@ async function addDishAdm() {
   const shop_id = document.getElementById('m-shop-sel').value;
   const name = document.getElementById('m-dish-name').value.trim();
   const price = Number(document.getElementById('m-dish-price').value);
+  const customImg = document.getElementById('m-dish-img').value.trim();
   if (!shop_id || !name || !price) return alert('Shop, Dish name aur Price lazmi hain.');
-  await db.from('menu_items').insert([{ shop_id, name, price }]);
+  const { error } = await db.from('menu_items').insert([{ shop_id, name, price, image_url: smartDishImage(name, customImg) }]);
+  if (error) return alert('Dish save error: ' + error.message);
+  document.getElementById('m-dish-name').value = '';
+  document.getElementById('m-dish-price').value = '';
   await syncAllData();
 }
 
-async function parsePdfToMenu() {
+async function scanPdfToDraft() {
   const inp = document.getElementById('adm-pdf-inp');
   const shop_id = document.getElementById('m-shop-sel').value;
-  if (!inp.files.length || !window.pdfjsLib) return alert('PDF file select karein.');
+  const customImg = document.getElementById('m-dish-img').value.trim();
+  if (!shop_id || !inp.files.length || !window.pdfjsLib) return alert('Shop aur PDF file select karein.');
+
   const buf = await inp.files[0].arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-  let txt = '';
+  const lines = [];
   for (let p = 1; p <= pdf.numPages; p++) {
     const pg = await pdf.getPage(p);
     const ct = await pg.getTextContent();
-    txt += ct.items.map(i => i.str).join(' ') + '\n';
+    const rowsByY = new Map();
+    for (const it of ct.items) {
+      const s = (it.str || '').trim();
+      if (!s) continue;
+      const y = Math.round((it.transform && it.transform[5]) || 0);
+      let key = null;
+      for (const k of rowsByY.keys()) { if (Math.abs(k - y) <= 4) { key = k; break; } }
+      const bucket = key !== null ? key : y;
+      if (!rowsByY.has(bucket)) rowsByY.set(bucket, []);
+      rowsByY.get(bucket).push({ x: (it.transform && it.transform[4]) || 0, s });
+    }
+    Array.from(rowsByY.keys()).sort((a, b) => b - a).forEach(k => {
+      lines.push(rowsByY.get(k).sort((a, b) => a.x - b.x).map(w => w.s).join(' ').replace(/\s+/g, ' ').trim());
+    });
   }
-  const rows = [];
-  for (const m of txt.matchAll(/([A-Za-z0-9\s&()'-]{3,45}?)\s*[-:–]?\s*(?:Rs\.?|PKR)?\s*(\d{2,5})\b/gi)) {
-    if (m[1].trim().length >= 2 && Number(m[2]) > 0) rows.push({ shop_id, name: m[1].trim(), price: Number(m[2]) });
+
+  const skipWords = /\b(menu|price list|total|subtotal|tax|discount|phone|mobile|address|khangarh|al fahad|page|rs\.?|pkr)\b/i;
+  pdfDraftRows = [];
+  for (const line of lines) {
+    const m = line.match(/^([A-Za-z][A-Za-z0-9\s&()'+/-]{2,42}?)\s*[-–:|.]*\s*(?:Rs\.?|PKR)?\s*(\d{2,4})\s*$/i);
+    if (!m) continue;
+    const dishName = m[1].trim();
+    const dishPrice = Number(m[2]);
+    if (dishPrice >= 20 && dishPrice <= 9999 && !skipWords.test(dishName)) {
+      pdfDraftRows.push({ shop_id, name: dishName, price: dishPrice, image_url: smartDishImage(dishName, customImg) });
+    }
   }
-  if (!rows.length) return alert('PDF mein price format nahi mila.');
-  await db.from('menu_items').insert(rows);
+  if (!pdfDraftRows.length) return alert('PDF mein clear "Dish Name - Price" lines nahi milein.');
+  renderPdfDraftBox();
+}
+
+function renderPdfDraftBox() {
+  const box = document.getElementById('pdf-draft-box');
+  if (!box) return;
+  if (!pdfDraftRows.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `
+    <div class="bg-slate-950 border border-sky-500/40 rounded-xl p-3 space-y-2 mt-2">
+      <div class="flex justify-between items-center"><b class="text-sky-400">PDF Preview (${pdfDraftRows.length} items) — Check & Confirm</b><button onclick="confirmPdfDraft()" class="bg-emerald-600 px-3 py-1 rounded-lg font-bold">✅ Save All</button></div>
+      ${pdfDraftRows.map((r, i) => `<div class="flex items-center gap-2 bg-slate-900 p-2 rounded-lg">
+        <img src="${r.image_url}" class="w-10 h-10 rounded-lg object-cover" />
+        <input value="${r.name}" onchange="pdfDraftRows[${i}].name=this.value;pdfDraftRows[${i}].image_url=smartDishImage(this.value)" class="flex-1 bg-slate-800 rounded px-2 py-1" />
+        <input type="number" value="${r.price}" onchange="pdfDraftRows[${i}].price=Number(this.value)" class="w-20 bg-slate-800 rounded px-2 py-1" />
+        <button onclick="pdfDraftRows.splice(${i},1);renderPdfDraftBox()" class="text-rose-400 font-bold">✕</button>
+      </div>`).join('')}
+    </div>`;
+}
+
+async function confirmPdfDraft() {
+  if (!pdfDraftRows.length) return;
+  const { error } = await db.from('menu_items').insert(pdfDraftRows);
+  if (error) return alert('Import error: ' + error.message);
+  const count = pdfDraftRows.length;
+  pdfDraftRows = [];
   await syncAllData();
-  alert(`${rows.length} dishes added!`);
+  alert(`✅ ${count} dishes save ho gayin!`);
+}
+
+async function deleteSelectedDishes() {
+  const ids = Array.from(document.querySelectorAll('.bulk-dish-chk:checked')).map(c => c.value);
+  if (!ids.length) return alert('Pehle dishes select karein.');
+  if (!confirm(`${ids.length} selected dishes delete karni hain?`)) return;
+  await db.from('menu_items').delete().in('id', ids);
+  await syncAllData();
+}
+
+async function deleteAllShopDishes() {
+  const shopId = document.getElementById('m-shop-sel').value;
+  if (!shopId || !confirm('Is shop ki tamam dishes delete karni hain?')) return;
+  await db.from('menu_items').delete().eq('shop_id', shopId);
+  await syncAllData();
 }
 
 async function changeOrderAreaAdm(orderId, newArea) {
@@ -247,10 +287,4 @@ async function assignRiderAdm(orderId, riderId) {
 async function setOrdStatusAdm(orderId, status) {
   await db.from('orders').update({ status }).eq('id', orderId);
   await syncAllData();
-}
-
-async function clearCancelledOrders() {
-  await db.from('orders').delete().eq('status', 'Cancelled');
-  await syncAllData();
     }
-  
