@@ -1,4 +1,4 @@
-const SUPABASE_URL = 'https://jomdhwifxmeyyqfhynbi.supabase.co';
+const SUPABASE_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
 const ADMIN_PASS = 'Malik2049$';
 
