@@ -3,7 +3,7 @@ function switchBottomTab(tab) {
     const el = document.getElementById('view-' + t);
     if (el) el.classList.toggle('hidden', t !== tab);
     const nav = document.getElementById('bnav-' + t);
-    if (nav) nav.className = t === tab ? 'text-orange-400 font-bold py-1' : 'text-gray-400 py-1';
+    if (nav) nav.className = t === tab ? 'text-orange-400 font-bold py-1' : 'text-slate-400 py-1';
   });
   if (tab === 'cart') renderCartView();
   if (tab === 'orders') renderOrdersView();
@@ -19,19 +19,34 @@ function focusSearchTab() {
   setTimeout(() => document.getElementById('home-search-input').focus(), 100);
 }
 
+function setCategoryFilter(cat, btnEl) {
+  selectedCategory = cat;
+  document.querySelectorAll('.aff-cat-pill').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderShopsList();
+}
+
 function resetShopFilter() {
+  selectedCategory = 'All';
   document.getElementById('home-search-input').value = '';
+  document.querySelectorAll('.aff-cat-pill').forEach((b, i) => b.classList.toggle('active', i === 0));
   closeShopMenu();
   renderShopsList();
 }
 
 function renderShopsList() {
   const q = (document.getElementById('home-search-input').value || '').toLowerCase().trim();
-  const list = allShops.filter(s => !s.is_blocked && (s.name.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q)));
+  const list = allShops.filter(s => {
+    if (s.is_blocked) return false;
+    const catMatch = selectedCategory === 'All' || (s.category || '').toLowerCase().includes(selectedCategory.toLowerCase());
+    const qMatch = !q || s.name.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q) || (s.offer_text || '').toLowerCase().includes(q);
+    return catMatch && qMatch;
+  });
+
   document.getElementById('shops-grid').innerHTML = list.map(s => `
     <div onclick="openShopMenu('${s.id}')" class="aff-card overflow-hidden cursor-pointer">
       <div class="relative">
-        <img src="${s.image_url || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop'}" class="w-full h-44 object-cover" />
+        <img src="${s.image_url || DISH_PHOTO_BANK.defaultShop}" class="w-full h-44 object-cover" />
         <span class="absolute top-3 left-3 bg-black/75 text-white text-xs font-bold px-2.5 py-1 rounded-full border border-white/15">
           ${s.category || 'restaurant'}
         </span>
@@ -39,17 +54,17 @@ function renderShopsList() {
       <div class="p-3.5 space-y-1.5">
         <div class="flex justify-between items-center">
           <h4 class="font-extrabold text-base">${s.name}</h4>
-          <span class="text-xs font-bold ${s.is_open ? 'text-emerald-400' : 'text-red-400'}">${s.is_open ? 'Open' : 'Closed'}</span>
+          <span class="text-xs font-bold ${s.is_open ? 'text-emerald-400' : 'text-rose-400'}">${s.is_open ? 'Open' : 'Closed'}</span>
         </div>
-        <p class="text-xs text-gray-400">${s.offer_text || 'Fresh & fast local service'}</p>
+        <p class="text-xs text-slate-400">${s.offer_text || 'Fresh & fast local service'}</p>
         <div class="flex justify-between items-center pt-1 text-xs font-bold">
           <span>⭐ 4.5</span>
-          <span class="text-gray-300">🕒 ${s.delivery_time || '30-45 min'}</span>
+          <span class="text-slate-300">🕒 ${s.delivery_time || '30-45 min'}</span>
           <span class="text-orange-400">${s.offer_text ? 'Deal' : 'Order'}</span>
         </div>
       </div>
     </div>
-  `).join('') || '<p class="text-xs text-gray-400">No shops found.</p>';
+  `).join('') || '<p class="text-xs text-slate-400">No shops found.</p>';
 }
 
 function openShopMenu(shopId) {
@@ -68,15 +83,15 @@ function openShopMenu(shopId) {
   const items = allMenu.filter(m => m.shop_id === shopId && m.is_available !== false);
   document.getElementById('shop-menu-grid').innerHTML = items.map(it => `
     <div class="aff-card p-3 flex items-center justify-between gap-3">
-      <img src="${it.image_url || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop'}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+      <img src="${it.image_url || smartDishImage(it.name)}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
       <div class="flex-1">
         <p class="font-bold text-sm">${it.name}</p>
-        <p class="text-xs text-gray-400">${it.description || ''}</p>
+        <p class="text-xs text-slate-400">${it.description || ''}</p>
         <p class="text-orange-400 font-extrabold text-sm mt-0.5">Rs. ${it.price}</p>
       </div>
       <button onclick="addToCart('${it.id}', '${it.name.replace(/'/g, "\\'")}', ${it.price}, '${shop.id}')" class="aff-btn px-3 py-2 rounded-xl text-xs">+ Add</button>
     </div>
-  `).join('') || '<p class="text-xs text-gray-400">No items available.</p>';
+  `).join('') || '<p class="text-xs text-slate-400">No items available.</p>';
 }
 
 function closeShopMenu() {
@@ -107,7 +122,7 @@ function renderCartView() {
   box.classList.remove('hidden');
   const sub = cart.reduce((s, i) => s + i.price, 0);
   box.innerHTML = `
-    ${cart.map((i, idx) => `<div class="flex justify-between py-1 border-b border-neutral-800"><span>${i.name}</span><span>Rs. ${i.price} <button onclick="cart.splice(${idx},1);updateCartBadges();renderCartView()" class="text-red-400 ml-2">✕</button></span></div>`).join('')}
+    ${cart.map((i, idx) => `<div class="flex justify-between py-1.5 border-b border-slate-800"><span>${i.name}</span><span>Rs. ${i.price} <button onclick="cart.splice(${idx},1);updateCartBadges();renderCartView()" class="text-rose-400 ml-2">✕</button></span></div>`).join('')}
     <div class="flex justify-between font-extrabold text-sm pt-2"><span>Items Total</span><span class="text-orange-400">Rs. ${sub}</span></div>
     <button onclick="openCheckoutModal()" class="w-full py-2.5 rounded-xl aff-btn">Proceed to Checkout</button>
   `;
@@ -143,7 +158,6 @@ async function submitCustomerOrder() {
   const sel = document.getElementById('chk-area');
   const area = sel.value || 'Khangarh City';
   const fee = sel.options[sel.selectedIndex] ? Number(sel.options[sel.selectedIndex].getAttribute('data-fee')) : 50;
-
   if (!name || !phone || !email || !address) return alert('Name, Mobile No, Email aur Address lazmi hain.');
 
   const sub = cart.reduce((s, i) => s + i.price, 0);
@@ -153,22 +167,14 @@ async function submitCustomerOrder() {
   const { data, error } = await db.from('orders').insert([{
     shop_id: shopObj ? shopObj.id : null,
     shop_name: shopObj ? shopObj.name : 'Al Fahad Food',
-    customer_name: name,
-    customer_phone: phone,
-    customer_email: email,
-    delivery_area: area,
-    delivery_address: address,
+    customer_name: name, customer_phone: phone, customer_email: email,
+    delivery_area: area, delivery_address: address,
     items_summary: cart.map(i => i.name).join(', '),
-    subtotal: sub,
-    delivery_fee: fee,
-    commission_amount: comm,
-    shop_net_amount: Math.max(0, sub - comm),
-    total_amount: sub + fee,
-    status: 'Pending'
+    subtotal: sub, delivery_fee: fee, commission_amount: comm,
+    shop_net_amount: Math.max(0, sub - comm), total_amount: sub + fee, status: 'Pending'
   }]).select().single();
 
   if (error) return alert('Order error: ' + error.message);
-
   userProfile = { ...userProfile, name, phone, email };
   localStorage.setItem('aff_profile', JSON.stringify(userProfile));
   localStorage.setItem('aff_my_phone', phone);
@@ -188,7 +194,7 @@ function renderOrdersView() {
   document.getElementById('customer-orders-empty').classList.toggle('hidden', mine.length > 0);
   document.getElementById('customer-orders-list').innerHTML = mine.map(o => `
     <div class="aff-card p-3 flex justify-between items-center">
-      <div><b>${o.shop_name}</b> • ${o.delivery_area || ''}<p class="text-gray-400">${o.items_summary} — Rs. ${o.total_amount}</p></div>
+      <div><b>${o.shop_name}</b> • ${o.delivery_area || ''}<p class="text-slate-400">${o.items_summary} — Rs. ${o.total_amount}</p></div>
       <span class="text-orange-400 font-bold">${o.status}</span>
     </div>
   `).join('');
@@ -216,13 +222,5 @@ function openProfileEditModal() {
   renderProfileView();
 }
 
-function showReferralAlert() {
-  alert(`🎁 Refer & Earn: Apne dost ko invite karein aur Rs. ${appConfig.referral_bonus || 50} reward bonus payein!`);
-}
-
-function toggleProfileSection(sec) {
-  document.getElementById('profile-orders-box').classList.toggle('hidden', sec !== 'orders');
-  document.getElementById('profile-wallet-box').classList.toggle('hidden', sec !== 'wallet');
-}
-
 bootApp();
+                                
