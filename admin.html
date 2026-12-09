@@ -3,133 +3,313 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Login — Al Fahad Food</title>
+  <title>Admin Panel — Al Fahad Food</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    body { margin: 0; font-family: Arial, sans-serif; background: #0b0d12; color: #f8fafc; padding: 16px; }
-    .box { max-width: 420px; margin: 30px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
-    .dash { max-width: 900px; margin: 16px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #0b0d12; color: #f8fafc; padding: 14px; }
+    .box { max-width: 420px; margin: 28px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
+    .dash { max-width: 960px; margin: 12px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 16px; }
     .hidden { display: none; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 11px; margin: 8px 0; border-radius: 10px; border: 1px solid #334155; background: #0f131b; color: #fff; font-size: 14px; }
-    button { padding: 10px 14px; border: 0; border-radius: 10px; background: #ff621f; color: #fff; font-weight: bold; cursor: pointer; font-size: 13px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; border-radius: 10px; border: 1px solid #334155; background: #0f131b; color: #fff; font-size: 13px; }
+    button { padding: 9px 13px; border: 0; border-radius: 10px; background: #ff621f; color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; }
     button.sec { background: #263042; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    button.ok { background: #16a34a; }
+    button.info { background: #0284c7; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+    .grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; }
+    .stat { background: #0f131b; border: 1px solid #242c3d; border-radius: 10px; padding: 10px; text-align: center; }
     .card { background: #0f131b; border: 1px solid #242c3d; border-radius: 10px; padding: 12px; margin: 8px 0; }
-    .msg { color: #fda4af; font-size: 13px; margin-top: 8px; }
+    .msg { color: #86efac; font-size: 12px; margin: 6px 0; }
+    .err { color: #fda4af; font-size: 12px; margin: 6px 0; }
   </style>
 </head>
 <body>
 
   <div id="login-screen" class="box">
     <h2 style="margin:0 0 6px;color:#ff621f;">Admin Login</h2>
-    <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">Al Fahad Food — Admin Access</p>
+    <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;">Al Fahad Food — Admin Panel</p>
     <input id="pass-box" type="password" placeholder="Password likhein (Malik2049$)" />
-    <button id="btn-login" type="button" style="width:100%;padding:12px;font-size:15px;">Login</button>
-    <div id="login-status" class="msg"></div>
+    <button id="btn-login" type="button" style="width:100%;padding:12px;font-size:14px;">Login</button>
+    <div id="login-status" class="err"></div>
   </div>
 
   <div id="dash-screen" class="dash hidden">
-    <div class="row" style="justify-content:space-between;align-items:center;">
+    <div class="row" style="justify-content:space-between;">
       <h2 style="margin:0;color:#ff621f;">Al Fahad Food Admin</h2>
       <div class="row" style="margin:0;">
         <button id="btn-refresh" type="button" class="sec">Refresh</button>
         <button id="btn-logout" type="button" class="sec">Logout</button>
       </div>
     </div>
-    <div id="dash-status" class="msg" style="color:#86efac;">Logged in</div>
+    <div id="dash-status" class="msg">Ready</div>
+
+    <div class="grid5">
+      <div class="stat"><b id="st-shops">0</b><div style="font-size:11px;color:#94a3b8;">Shops</div></div>
+      <div class="stat"><b id="st-riders">0</b><div style="font-size:11px;color:#94a3b8;">Riders</div></div>
+      <div class="stat"><b id="st-orders">0</b><div style="font-size:11px;color:#94a3b8;">Orders</div></div>
+      <div class="stat"><b id="st-active">0</b><div style="font-size:11px;color:#94a3b8;">Active</div></div>
+      <div class="stat"><b id="st-rev">Rs. 0</b><div style="font-size:11px;color:#94a3b8;">Revenue</div></div>
+    </div>
 
     <div class="row">
       <button type="button" class="tab-btn" data-tab="orders">Orders</button>
       <button type="button" class="tab-btn sec" data-tab="shops">Hotels & Shops</button>
       <button type="button" class="tab-btn sec" data-tab="riders">Riders</button>
       <button type="button" class="tab-btn sec" data-tab="hisab">Hisab & Print</button>
+      <button type="button" class="tab-btn sec" data-tab="menu">Menu & PDF</button>
       <button type="button" class="tab-btn sec" data-tab="settings">Settings</button>
     </div>
 
-    <div id="tab-content" class="card">Orders tab ready.</div>
+    <div id="tab-content" class="card">Orders load ho rahe hain...</div>
   </div>
 
   <script>
     (function () {
-      var VALID_PASS = ['Malik2049$', 'admin123'];
+      var URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
+      var KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
+      var PASS = ['Malik2049$', 'admin123'];
+      var sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(URL, KEY) : null;
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      var shops = [], riders = [], orders = [], menu = [], payouts = [], pdfItems = [];
+      var curTab = 'orders';
+      var cfg = { commission_percent: 15, platform_fee: 10, areas: [{ area: 'Khangarh City', fee: 50 }] };
+
       var loginScreen = document.getElementById('login-screen');
       var dashScreen = document.getElementById('dash-screen');
       var passBox = document.getElementById('pass-box');
-      var btnLogin = document.getElementById('btn-login');
-      var btnRefresh = document.getElementById('btn-refresh');
-      var btnLogout = document.getElementById('btn-logout');
       var loginStatus = document.getElementById('login-status');
       var dashStatus = document.getElementById('dash-status');
       var tabContent = document.getElementById('tab-content');
 
-      function showTab(name) {
-        document.querySelectorAll('.tab-btn').forEach(function (b) {
-          b.className = 'tab-btn' + (b.getAttribute('data-tab') === name ? '' : ' sec');
+      function setStatus(txt, isErr) {
+        dashStatus.className = isErr ? 'err' : 'msg';
+        dashStatus.textContent = txt;
+      }
+
+      function updateStats() {
+        document.getElementById('st-shops').textContent = shops.length;
+        document.getElementById('st-riders').textContent = riders.length;
+        document.getElementById('st-orders').textContent = orders.length;
+        document.getElementById('st-active').textContent = orders.filter(function (o) { return ['Delivered', 'Return', 'Cancelled'].indexOf(o.status) === -1; }).length;
+        var rev = orders.filter(function (o) { return ['Return', 'Cancelled'].indexOf(o.status) === -1; })
+          .reduce(function (s, o) { return s + Number(o.commission_amount || 0) + Number(cfg.platform_fee || 10); }, 0);
+        document.getElementById('st-rev').textContent = 'Rs. ' + rev;
+      }
+
+      function syncAll(showMsg) {
+        updateStats();
+        if (!sb) { setStatus('Supabase client nahi mila', true); renderTab(curTab); return; }
+        setStatus('Database se data sync ho raha hai...', false);
+        Promise.all([
+          sb.from('shops').select('*').order('created_at', { ascending: false }),
+          sb.from('riders').select('*').order('created_at', { ascending: false }),
+          sb.from('orders').select('*').order('created_at', { ascending: false }),
+          sb.from('menu_items').select('*'),
+          sb.from('payouts').select('*').order('created_at', { ascending: false }),
+          sb.from('app_settings').select('*').eq('id', 'default').maybeSingle()
+        ]).then(function (res) {
+          var errs = res.map(function (r) { return r && r.error; }).filter(Boolean);
+          if (res[0] && res[0].data) shops = res[0].data;
+          if (res[1] && res[1].data) riders = res[1].data;
+          if (res[2] && res[2].data) orders = res[2].data;
+          if (res[3] && res[3].data) menu = res[3].data;
+          if (res[4] && res[4].data) payouts = res[4].data;
+          if (res[5] && res[5].data) {
+            cfg = Object.assign({}, cfg, res[5].data);
+            if (res[5].data.area_fees_json) { try { cfg.areas = JSON.parse(res[5].data.area_fees_json); } catch (e) {} }
+          }
+          updateStats();
+          renderTab(curTab);
+          if (errs.length) {
+            setStatus('Database note: ' + errs[0].message, true);
+            if (showMsg) alert('Database note: ' + errs[0].message);
+          } else {
+            setStatus('Live synced (' + new Date().toLocaleTimeString() + ')', false);
+            if (showMsg) alert('Data refresh ho gaya!');
+          }
+        }).catch(function (e) {
+          setStatus('Sync error: ' + e.message, true);
+          renderTab(curTab);
         });
-        if (name === 'shops') {
-          tabContent.innerHTML = '<b>Hotels & Shops</b><input id="sh-n" placeholder="Shop Name" /><input id="sh-p" placeholder="Mobile Number" /><button id="sh-save" type="button">Add Shop</button><div id="sh-out" class="msg"></div>';
-          document.getElementById('sh-save').onclick = function () {
+      }
+
+      function renderTab(name) {
+        curTab = name || 'orders';
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.className = 'tab-btn' + (b.getAttribute('data-tab') === curTab ? '' : ' sec');
+        });
+
+        if (curTab === 'shops') {
+          tabContent.innerHTML = '<b>Hotels & Shops</b>' +
+            '<input id="sh-n" placeholder="Shop / Hotel Name *" />' +
+            '<input id="sh-p" placeholder="Mobile Number *" />' +
+            '<input id="sh-c" placeholder="Category (restaurant / fast food / grocery)" />' +
+            '<button id="sh-add" type="button">Add Shop</button>' +
+            '<div id="sh-list" style="margin-top:10px;">' +
+            (shops.map(function (s) {
+              return '<div class="card"><b>' + s.name + '</b> (' + (s.owner_phone || '') + ') • ' + (s.category || 'restaurant') + '</div>';
+            }).join('') || '<div class="err">Koi shop save nahi hai.</div>') + '</div>';
+          document.getElementById('sh-add').onclick = function () {
             var n = document.getElementById('sh-n').value.trim();
             var p = document.getElementById('sh-p').value.trim();
-            document.getElementById('sh-out').textContent = (n && p) ? ('Shop ready: ' + n + ' (' + p + ')') : 'Name aur Mobile likhein.';
+            var c = document.getElementById('sh-c').value.trim() || 'restaurant';
+            if (!n || !p) { alert('Shop Name aur Mobile Number likhein.'); return; }
+            if (!sb) { shops.unshift({ id: String(Date.now()), name: n, owner_phone: p, category: c }); updateStats(); renderTab('shops'); return; }
+            sb.from('shops').insert([{ name: n, owner_phone: p, category: c, is_open: true, is_blocked: false }]).then(function (r) {
+              if (r.error) alert('Save error: ' + r.error.message);
+              else syncAll(false);
+            });
           };
-        } else if (name === 'riders') {
-          tabContent.innerHTML = '<b>Riders</b><input id="rd-n" placeholder="Rider Name" /><input id="rd-p" placeholder="Mobile Number" /><button id="rd-save" type="button">Add Rider</button><div id="rd-out" class="msg"></div>';
-          document.getElementById('rd-save').onclick = function () {
+        } else if (curTab === 'riders') {
+          tabContent.innerHTML = '<b>Riders</b>' +
+            '<input id="rd-n" placeholder="Rider Name *" />' +
+            '<input id="rd-p" placeholder="Mobile Number *" />' +
+            '<input id="rd-pct" type="number" value="80" placeholder="Rider Share %" />' +
+            '<button id="rd-add" type="button">Add Rider</button>' +
+            '<div style="margin-top:10px;">' +
+            (riders.map(function (r) {
+              return '<div class="card"><b>' + r.full_name + '</b> (' + (r.mobile_no || '') + ') • Share: ' + (r.commission_percent || 80) + '%</div>';
+            }).join('') || '<div class="err">Koi rider save nahi hai.</div>') + '</div>';
+          document.getElementById('rd-add').onclick = function () {
             var n = document.getElementById('rd-n').value.trim();
             var p = document.getElementById('rd-p').value.trim();
-            document.getElementById('rd-out').textContent = (n && p) ? ('Rider ready: ' + n + ' (' + p + ')') : 'Name aur Mobile likhein.';
+            var pct = Number(document.getElementById('rd-pct').value) || 80;
+            if (!n || !p) { alert('Rider Name aur Mobile likhein.'); return; }
+            if (!sb) { riders.unshift({ id: String(Date.now()), full_name: n, mobile_no: p, commission_percent: pct }); updateStats(); renderTab('riders'); return; }
+            sb.from('riders').insert([{ full_name: n, mobile_no: p, commission_percent: pct, is_approved: true }]).then(function (r) {
+              if (r.error) alert('Save error: ' + r.error.message);
+              else syncAll(false);
+            });
           };
-        } else if (name === 'hisab') {
-          tabContent.innerHTML = '<b>Hisab & Print</b><p class="msg" style="color:#cbd5e1;">Shop aur Rider settlement summary yahan show hogi.</p><button id="do-print" type="button">Print</button>';
-          document.getElementById('do-print').onclick = function () { window.print(); };
-        } else if (name === 'settings') {
-          tabContent.innerHTML = '<b>Settings</b><input id="st-area" placeholder="Area & Fee (e.g. Khangarh City = 50)" /><button id="st-save" type="button">Save</button><div id="st-out" class="msg"></div>';
+        } else if (curTab === 'hisab') {
+          var valid = orders.filter(function (o) { return ['Return', 'Cancelled'].indexOf(o.status) === -1; });
+          var sHtml = shops.map(function (s) {
+            var os = valid.filter(function (o) { return o.shop_id === s.id && !o.shop_settled; });
+            var gross = os.reduce(function (a, b) { return a + Number(b.subtotal || 0); }, 0);
+            var comm = os.reduce(function (a, b) { return a + Number(b.commission_amount || 0); }, 0);
+            var pay = Math.max(0, gross - comm);
+            return '<div class="card"><b>' + s.name + '</b> (' + os.length + ' orders)<br/>Collection: <b>Rs. ' + gross + '</b> • Commission: <b>Rs. ' + comm + '</b> • Pay Shop: <b style="color:#86efac;">Rs. ' + pay + '</b><br/><button type="button" class="ok" style="margin-top:6px;" onclick="window._payShop(\'' + s.id + '\',\'' + String(s.name).replace(/'/g, '') + '\',' + gross + ',' + comm + ',' + pay + ')">Pay Rs. ' + pay + '</button></div>';
+          }).join('') || '<p style="color:#94a3b8;">Pehle Hotels & Shops mein shop add karein.</p>';
+
+          var rHtml = riders.map(function (r) {
+            var os = valid.filter(function (o) { return o.assigned_rider_id === r.id && o.status === 'Delivered' && !o.rider_settled; });
+            var fees = os.reduce(function (a, b) { return a + Number(b.delivery_fee || 0); }, 0);
+            var pct = Number(r.commission_percent || 80);
+            var pay = Math.round((fees * pct) / 100);
+            return '<div class="card"><b>' + r.full_name + '</b> (' + os.length + ' delivered)<br/>Delivery Fees: <b>Rs. ' + fees + '</b> • Pay Rider: <b style="color:#86efac;">Rs. ' + pay + '</b><br/><button type="button" class="ok" style="margin-top:6px;" onclick="window._payRider(\'' + r.id + '\',\'' + String(r.full_name).replace(/'/g, '') + '\',' + fees + ',' + Math.max(0, fees - pay) + ',' + pay + ')">Pay Rs. ' + pay + '</button></div>';
+          }).join('') || '<p style="color:#94a3b8;">Pehle Riders mein rider add karein.</p>';
+
+          tabContent.innerHTML = '<div id="print-area"><div class="row" style="justify-content:space-between;"><b>Hisab & Print Summary</b><button type="button" class="info" onclick="window.print()">Print</button></div>' +
+            '<div style="margin-top:8px;"><b>Shops Hisab</b></div>' + sHtml +
+            '<div style="margin-top:10px;"><b>Riders Hisab</b></div>' + rHtml + '</div>';
+        } else if (curTab === 'menu') {
+          tabContent.innerHTML = '<b>Menu & PDF Scanner</b>' +
+            '<select id="pdf-shop">' + shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') + '</select>' +
+            '<input id="pdf-file" type="file" accept="application/pdf" />' +
+            '<button id="pdf-scan" type="button" class="info">Scan PDF</button>' +
+            '<div id="pdf-out" style="margin-top:10px;">' + pdfItems.map(function (m, i) {
+              return '<div class="card">' + m.name + ' — <b>Rs. ' + m.price + '</b> <button type="button" onclick="window._delPdf(' + i + ')">Remove</button></div>';
+            }).join('') + (pdfItems.length ? '<button id="pdf-save" type="button" class="ok">Save All Dishes</button>' : '') + '</div>';
+
+          document.getElementById('pdf-scan').onclick = async function () {
+            var f = document.getElementById('pdf-file').files[0];
+            var sid = (document.getElementById('pdf-shop') && document.getElementById('pdf-shop').value) || (shops[0] && shops[0].id) || null;
+            if (!f || !window.pdfjsLib) { alert('PDF file chunein.'); return; }
+            var pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+            var text = '';
+            for (var p = 1; p <= pdf.numPages; p++) {
+              var pg = await pdf.getPage(p);
+              var ct = await pg.getTextContent();
+              text += '\n' + ct.items.map(function (it) { return it.str; }).join(' ');
+            }
+            pdfItems = [];
+            text.split(/\n+/).forEach(function (line) {
+              var m = line.match(/([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s&-]{2,35}).*?(\d{2,4})/);
+              if (m && Number(m[2]) >= 50) {
+                pdfItems.push({ shop_id: sid, name: m[1].trim(), price: Number(m[2]) });
+              }
+            });
+            renderTab('menu');
+          };
+          var saveBtn = document.getElementById('pdf-save');
+          if (saveBtn) {
+            saveBtn.onclick = function () {
+              if (!sb) { menu = menu.concat(pdfItems); pdfItems = []; alert('Saved locally'); renderTab('menu'); return; }
+              sb.from('menu_items').insert(pdfItems).then(function (r) {
+                if (r.error) alert('Save error: ' + r.error.message);
+                else { pdfItems = []; alert('Dishes save ho gayin!'); syncAll(false); }
+              });
+            };
+          }
+        } else if (curTab === 'settings') {
+          var firstArea = (cfg.areas && cfg.areas[0]) ? (cfg.areas[0].area + ' = ' + cfg.areas[0].fee) : 'Khangarh City = 50';
+          tabContent.innerHTML = '<b>Settings</b>' +
+            '<input id="st-area" value="' + firstArea + '" placeholder="Area & Fee (e.g. Khangarh City = 50)" />' +
+            '<input id="st-comm" type="number" value="' + (cfg.commission_percent || 15) + '" placeholder="Shop Commission %" />' +
+            '<button id="st-save" type="button">Save</button><div id="st-out" class="msg"></div>';
           document.getElementById('st-save').onclick = function () {
-            document.getElementById('st-out').textContent = 'Saved: ' + document.getElementById('st-area').value;
+            var raw = document.getElementById('st-area').value.trim();
+            var comm = Number(document.getElementById('st-comm').value) || 15;
+            var m = raw.match(/^(.+?)\s*(?:=|:|-)\s*(\d+)\s*$/);
+            var areas = m ? [{ area: m[1].trim(), fee: Number(m[2]) }] : cfg.areas;
+            cfg.commission_percent = comm;
+            cfg.areas = areas;
+            if (!sb) { document.getElementById('st-out').textContent = 'Saved locally'; return; }
+            sb.from('app_settings').upsert({ id: 'default', commission_percent: comm, area_fees_json: JSON.stringify(areas), updated_at: new Date().toISOString() }, { onConflict: 'id' }).then(function (r) {
+              document.getElementById('st-out').textContent = r.error ? ('Error: ' + r.error.message) : 'Database mein save ho gaya!';
+            });
           };
         } else {
-          tabContent.innerHTML = '<b>Orders</b><p class="msg" style="color:#cbd5e1;">Live orders list yahan aayegi.</p>';
+          tabContent.innerHTML = '<b>Orders (' + orders.length + ')</b>' +
+            (orders.map(function (o) {
+              return '<div class="card"><b>' + (o.customer_name || 'Customer') + '</b> (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') + ' • <b>Rs. ' + (o.total_amount || 0) + '</b> • Status: <b>' + (o.status || '') + '</b></div>';
+            }).join('') || '<p style="color:#94a3b8;">Abhi koi order nahi hai.</p>');
         }
       }
 
+      window._delPdf = function (i) { pdfItems.splice(i, 1); renderTab('menu'); };
+      window._payShop = function (sId, sName, gross, comm, pay) {
+        if (!confirm(sName + ' ko Rs. ' + pay + ' pay karna hai?')) return;
+        if (!sb) return;
+        Promise.all([
+          sb.from('payouts').insert([{ entity_type: 'shop', entity_id: sId, entity_name: sName, gross_amount: gross, commission_amount: comm, net_paid: pay, note: 'Shop payout' }]),
+          sb.from('orders').update({ shop_settled: true }).eq('shop_id', sId).eq('shop_settled', false)
+        ]).then(function () { syncAll(false); });
+      };
+      window._payRider = function (rId, rName, fees, comm, pay) {
+        if (!confirm(rName + ' ko Rs. ' + pay + ' pay karna hai?')) return;
+        if (!sb) return;
+        Promise.all([
+          sb.from('payouts').insert([{ entity_type: 'rider', entity_id: rId, entity_name: rName, gross_amount: fees, commission_amount: comm, net_paid: pay, note: 'Rider payout' }]),
+          sb.from('orders').update({ rider_settled: true }).eq('assigned_rider_id', rId).eq('status', 'Delivered').eq('rider_settled', false)
+        ]).then(function () { syncAll(false); });
+      };
+
       function doLogin() {
-        var typed = passBox ? passBox.value.trim() : '';
-        if (VALID_PASS.indexOf(typed) === -1) {
+        var val = passBox ? passBox.value.trim() : '';
+        if (PASS.indexOf(val) === -1) {
           loginStatus.textContent = 'Galat password. Malik2049$ likhein.';
           return;
         }
         loginStatus.textContent = '';
         loginScreen.className = 'box hidden';
         dashScreen.className = 'dash';
-        dashStatus.textContent = 'Login kamyab (' + new Date().toLocaleTimeString() + ')';
-        showTab('orders');
+        renderTab('orders');
+        syncAll(false);
       }
 
-      if (btnLogin) btnLogin.onclick = doLogin;
-      if (passBox) {
-        passBox.onkeydown = function (e) {
-          if (e.key === 'Enter') doLogin();
-        };
-      }
-      if (btnRefresh) {
-        btnRefresh.onclick = function () {
-          dashStatus.textContent = 'Refreshed at ' + new Date().toLocaleTimeString();
-        };
-      }
-      if (btnLogout) {
-        btnLogout.onclick = function () {
-          dashScreen.className = 'dash hidden';
-          loginScreen.className = 'box';
-          if (passBox) passBox.value = '';
-        };
-      }
-      document.querySelectorAll('.tab-btn').forEach(function (btn) {
-        btn.onclick = function () {
-          showTab(btn.getAttribute('data-tab'));
-        };
+      document.getElementById('btn-login').onclick = doLogin;
+      passBox.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
+      document.getElementById('btn-refresh').onclick = function () { syncAll(true); };
+      document.getElementById('btn-logout').onclick = function () { location.reload(); };
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.onclick = function () { renderTab(b.getAttribute('data-tab')); };
       });
     })();
   </script>
 </body>
 </html>
-
