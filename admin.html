@@ -19,7 +19,7 @@
       </div>
       <div class="flex items-center gap-2">
         <a href="./index.html" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl font-bold text-slate-200">← Customer Site</a>
-        <button id="admin-logout-btn" onclick="logoutAdmin()" class="hidden bg-rose-600 px-3 py-1.5 rounded-xl font-bold">Logout</button>
+        <button id="admin-logout-btn" type="button" onclick="window.affLogout()" class="hidden bg-rose-600 px-3 py-1.5 rounded-xl font-bold">Logout</button>
       </div>
     </div>
   </header>
@@ -28,9 +28,9 @@
     <div id="admin-lock-box" class="aff-card p-6 max-w-sm mx-auto mt-10 space-y-4 text-center text-xs">
       <div class="text-4xl">🔐</div>
       <h1 class="text-xl font-black text-orange-400">Admin Panel Login</h1>
-      <input id="admin-pass-input" type="password" onkeydown="if(event.key==='Enter') loginAdmin()" placeholder="Enter Admin Password"
+      <input id="admin-pass-input" type="password" placeholder="Enter Admin Password"
         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
-      <button type="button" onclick="loginAdmin()" class="w-full py-3 rounded-xl aff-btn text-sm">Login to Admin Panel</button>
+      <button id="admin-login-btn" type="button" class="w-full py-3 rounded-xl aff-btn text-sm">Login to Admin Panel</button>
       <p id="admin-login-msg" class="text-rose-400 font-bold"></p>
     </div>
 
@@ -40,7 +40,7 @@
           <h2 class="text-2xl font-black">Admin Dashboard</h2>
           <p id="adm-sync-status" class="text-xs text-slate-400">Ready</p>
         </div>
-        <button type="button" onclick="refreshAdminAll(true)" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold">🔄 Refresh Data</button>
+        <button id="adm-refresh-btn" type="button" onclick="window.affSync(true)" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold">🔄 Refresh Data</button>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
@@ -52,14 +52,14 @@
       </div>
 
       <div id="admin-tabs-bar" class="aff-card p-3 flex flex-wrap gap-1.5">
-        <button type="button" onclick="switchAdmTab('orders')" data-admtab="orders" class="aff-subtab-btn active">Orders</button>
-        <button type="button" onclick="switchAdmTab('settlements')" data-admtab="settlements" class="aff-subtab-btn">💰 Hisab & Print</button>
-        <button type="button" onclick="switchAdmTab('hotels')" data-admtab="hotels" class="aff-subtab-btn">Hotels & Shops</button>
-        <button type="button" onclick="switchAdmTab('menu')" data-admtab="menu" class="aff-subtab-btn">Menu & PDF</button>
-        <button type="button" onclick="switchAdmTab('riders')" data-admtab="riders" class="aff-subtab-btn">Riders</button>
-        <button type="button" onclick="switchAdmTab('delivery_fees')" data-admtab="delivery_fees" class="aff-subtab-btn">Delivery Fees</button>
-        <button type="button" onclick="switchAdmTab('financials')" data-admtab="financials" class="aff-subtab-btn">Logo & APK</button>
-        <button type="button" onclick="switchAdmTab('deals')" data-admtab="deals" class="aff-subtab-btn">Deals & Ads</button>
+        <button type="button" onclick="window.affTab('orders')" data-admtab="orders" class="aff-subtab-btn active">Orders</button>
+        <button type="button" onclick="window.affTab('settlements')" data-admtab="settlements" class="aff-subtab-btn">💰 Hisab & Print</button>
+        <button type="button" onclick="window.affTab('hotels')" data-admtab="hotels" class="aff-subtab-btn">Hotels & Shops</button>
+        <button type="button" onclick="window.affTab('menu')" data-admtab="menu" class="aff-subtab-btn">Menu & PDF</button>
+        <button type="button" onclick="window.affTab('riders')" data-admtab="riders" class="aff-subtab-btn">Riders</button>
+        <button type="button" onclick="window.affTab('delivery_fees')" data-admtab="delivery_fees" class="aff-subtab-btn">Delivery Fees</button>
+        <button type="button" onclick="window.affTab('financials')" data-admtab="financials" class="aff-subtab-btn">Logo & APK</button>
+        <button type="button" onclick="window.affTab('deals')" data-admtab="deals" class="aff-subtab-btn">Deals & Ads</button>
       </div>
 
       <div id="admin-tab-workspace" class="aff-card p-4 space-y-3 text-xs"></div>
@@ -67,216 +67,199 @@
   </main>
 
   <script>
-    const SUPABASE_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
-    const ADMIN_PASS = 'Malik2049$';
-    const ORDER_STATUSES = ['Preparing', 'Ready to Collect', 'On the Way', 'Delivered', 'Return'];
-
-    const sb = (window.supabase && window.supabase.createClient)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
-
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    const PHOTO_BANK = {
-      burger: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop',
-      pizza: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&h=400&fit=crop',
-      biryani: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&h=400&fit=crop',
-      bbq: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&h=400&fit=crop',
-      drink: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=500&h=400&fit=crop',
-      dish: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=400&fit=crop',
-      shop: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop'
-    };
-
-    function pickDishImg(name, customUrl = '') {
-      if (customUrl && customUrl.trim()) return customUrl.trim();
-      const n = (name || '').toLowerCase();
-      if (/burger|zinger/.test(n)) return PHOTO_BANK.burger;
-      if (/pizza/.test(n)) return PHOTO_BANK.pizza;
-      if (/biryani|rice|pulao/.test(n)) return PHOTO_BANK.biryani;
-      if (/bbq|tikka|karahi|kabab|chicken/.test(n)) return PHOTO_BANK.bbq;
-      if (/drink|juice|tea|cola/.test(n)) return PHOTO_BANK.drink;
-      return PHOTO_BANK.dish;
-    }
-
-    let admCfg = {
-      id: 'default', logo_url: PHOTO_BANK.burger, call_phone: '03117562049',
-      whatsapp_admin: '923117562049', apk_url: '', commission_percent: 15, platform_fee: 10,
-      deal_text: 'Aaj Ki Special Deals — Khangarh', banner_text: 'Fresh & Fast Local Delivery in Khangarh',
-      notice_text: 'Al Fahad Food service active!', announcement_text: 'Order directly from local shops & restaurants.',
-      video_ad_title: '', video_ad_url: '',
-      cities: ['Khangarh', 'Shahjamal', 'Kot Addu'],
-      areas: [{ area: 'Khangarh City', fee: 50 }]
-    };
-
-    let admShops = [], admMenu = [], admOrders = [], admRiders = [], admPayouts = [], pdfRows = [], curTab = 'orders';
-
-    async function loginAdmin() {
-      const val = (document.getElementById('admin-pass-input')?.value || '').trim();
-      const msg = document.getElementById('admin-login-msg');
-      if (val !== ADMIN_PASS && val !== 'admin123') {
-        if (msg) msg.innerText = 'Galat password!';
-        return;
+    (function () {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) { r.unregister(); });
+        }).catch(function () {});
       }
-      if (msg) msg.innerText = '';
-      sessionStorage.setItem('aff_adm_auth', '1');
-      document.getElementById('admin-lock-box').classList.add('hidden');
-      document.getElementById('admin-main-box').classList.remove('hidden');
-      document.getElementById('admin-logout-btn').classList.remove('hidden');
-      switchAdmTab('orders');
-      await refreshAdminAll(false);
-    }
 
-    function logoutAdmin() {
-      sessionStorage.removeItem('aff_adm_auth');
-      location.reload();
-    }
+      var SUPABASE_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
+      var SUPABASE_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
+      var PASS_LIST = ['Malik2049$', 'admin123'];
+      var STATUS_LIST = ['Preparing', 'Ready to Collect', 'On the Way', 'Delivered', 'Return'];
 
-    async function refreshAdminAll(showNotice = false) {
-      const stEl = document.getElementById('adm-sync-status');
-      if (stEl) stEl.innerText = 'Syncing with database...';
-      if (!sb) {
-        if (stEl) stEl.innerText = 'Supabase client not loaded';
-        renderAdmStats();
-        switchAdmTab(curTab);
-        return;
-      }
+      var sb = null;
       try {
-        const [cfgRes, sRes, mRes, oRes, rRes, pRes] = await Promise.all([
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+      } catch (e) { sb = null; }
+
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      var PHOTOS = {
+        burger: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop',
+        pizza: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&h=400&fit=crop',
+        biryani: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&h=400&fit=crop',
+        bbq: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&h=400&fit=crop',
+        drink: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=500&h=400&fit=crop',
+        dish: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=400&fit=crop',
+        shop: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop'
+      };
+
+      function dishImg(name, custom) {
+        if (custom && custom.trim()) return custom.trim();
+        var n = (name || '').toLowerCase();
+        if (/burger|zinger/.test(n)) return PHOTOS.burger;
+        if (/pizza/.test(n)) return PHOTOS.pizza;
+        if (/biryani|rice|pulao/.test(n)) return PHOTOS.biryani;
+        if (/bbq|tikka|karahi|kabab|chicken/.test(n)) return PHOTOS.bbq;
+        if (/drink|juice|tea|cola/.test(n)) return PHOTOS.drink;
+        return PHOTOS.dish;
+      }
+
+      var cfg = {
+        id: 'default', logo_url: PHOTOS.burger, call_phone: '03117562049',
+        whatsapp_admin: '923117562049', apk_url: '', commission_percent: 15, platform_fee: 10,
+        deal_text: 'Aaj Ki Special Deals — Khangarh', banner_text: 'Fresh & Fast Local Delivery in Khangarh',
+        notice_text: 'Al Fahad Food service active!', announcement_text: 'Order directly from local shops & restaurants.',
+        cities: ['Khangarh', 'Shahjamal', 'Kot Addu'],
+        areas: [{ area: 'Khangarh City', fee: 50 }]
+      };
+      var shops = [], menu = [], orders = [], riders = [], payouts = [], pdfDraft = [], activeTab = 'orders';
+
+      function openDashboardUI() {
+        var lockBox = document.getElementById('admin-lock-box');
+        var mainBox = document.getElementById('admin-main-box');
+        var outBtn = document.getElementById('admin-logout-btn');
+        if (lockBox) lockBox.classList.add('hidden');
+        if (mainBox) mainBox.classList.remove('hidden');
+        if (outBtn) outBtn.classList.remove('hidden');
+        renderStats();
+        window.affTab(activeTab || 'orders');
+      }
+
+      function handleLoginClick(ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        var inp = document.getElementById('admin-pass-input');
+        var msg = document.getElementById('admin-login-msg');
+        var val = inp ? inp.value.trim() : '';
+        if (PASS_LIST.indexOf(val) === -1) {
+          if (msg) msg.textContent = 'Galat password! Sahi password darj karein.';
+          return false;
+        }
+        if (msg) msg.textContent = '';
+        try { sessionStorage.setItem('aff_adm_session', '1'); } catch (e) {}
+        openDashboardUI();
+        window.affSync(false);
+        return false;
+      }
+
+      var loginBtn = document.getElementById('admin-login-btn');
+      var passInp = document.getElementById('admin-pass-input');
+      if (loginBtn) loginBtn.addEventListener('click', handleLoginClick);
+      if (passInp) {
+        passInp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') handleLoginClick(e);
+        });
+      }
+
+      window.affLogout = function () {
+        try { sessionStorage.removeItem('aff_adm_session'); } catch (e) {}
+        location.reload();
+      };
+
+      function renderStats() {
+        var rev = orders.filter(function (o) { return ['Return', 'Cancelled'].indexOf(o.status) === -1; })
+          .reduce(function (s, o) { return s + Number(o.commission_amount || 0) + Number(cfg.platform_fee || 10); }, 0);
+        var act = orders.filter(function (o) { return ['Delivered', 'Return', 'Cancelled'].indexOf(o.status) === -1; }).length;
+        document.getElementById('adm-stat-shops').textContent = shops.length;
+        document.getElementById('adm-stat-riders').textContent = riders.length;
+        document.getElementById('adm-stat-orders').textContent = orders.length;
+        document.getElementById('adm-stat-active').textContent = act;
+        document.getElementById('adm-stat-revenue').textContent = 'Rs. ' + rev;
+      }
+
+      window.affSync = function (showAlert) {
+        var st = document.getElementById('adm-sync-status');
+        if (!sb) {
+          if (st) st.textContent = 'Offline mode (Supabase client check)';
+          renderStats();
+          window.affTab(activeTab);
+          if (showAlert) alert('Supabase client load nahi hua; page refresh karein.');
+          return;
+        }
+        if (st) st.textContent = 'Syncing...';
+        Promise.all([
           sb.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
           sb.from('shops').select('*').order('created_at', { ascending: false }),
           sb.from('menu_items').select('*'),
           sb.from('orders').select('*').order('created_at', { ascending: false }),
           sb.from('riders').select('*').order('created_at', { ascending: false }),
           sb.from('payouts').select('*').order('created_at', { ascending: false })
-        ]);
-        if (cfgRes.data) {
-          admCfg = { ...admCfg, ...cfgRes.data };
-          if (cfgRes.data.cities_json) { try { admCfg.cities = JSON.parse(cfgRes.data.cities_json); } catch (_) {} }
-          if (cfgRes.data.area_fees_json) { try { admCfg.areas = JSON.parse(cfgRes.data.area_fees_json); } catch (_) {} }
-          if (admCfg.logo_url) document.getElementById('header-logo-img').src = admCfg.logo_url;
-        }
-        if (!sRes.error && sRes.data) admShops = sRes.data;
-        if (!mRes.error && mRes.data) admMenu = mRes.data;
-        if (!oRes.error && oRes.data) admOrders = oRes.data;
-        if (!rRes.error && rRes.data) admRiders = rRes.data;
-        if (!pRes.error && pRes.data) admPayouts = pRes.data;
+        ]).then(function (res) {
+          if (res[0] && res[0].data) {
+            cfg = Object.assign({}, cfg, res[0].data);
+            if (res[0].data.cities_json) { try { cfg.cities = JSON.parse(res[0].data.cities_json); } catch (e) {} }
+            if (res[0].data.area_fees_json) { try { cfg.areas = JSON.parse(res[0].data.area_fees_json); } catch (e) {} }
+            if (cfg.logo_url) document.getElementById('header-logo-img').src = cfg.logo_url;
+          }
+          if (res[1] && res[1].data) shops = res[1].data;
+          if (res[2] && res[2].data) menu = res[2].data;
+          if (res[3] && res[3].data) orders = res[3].data;
+          if (res[4] && res[4].data) riders = res[4].data;
+          if (res[5] && res[5].data) payouts = res[5].data;
 
-        const errs = [cfgRes.error, sRes.error, mRes.error, oRes.error, rRes.error, pRes.error].filter(Boolean);
-        if (stEl) {
-          stEl.innerText = errs.length
-            ? `Synced with note: ${errs[0].message}`
-            : `Updated at ${new Date().toLocaleTimeString()}`;
-        }
-        if (showNotice) alert(errs.length ? `Refresh note: ${errs[0].message}` : '✅ Data refresh ho gaya!');
-      } catch (e) {
-        if (stEl) stEl.innerText = `Refresh error: ${e.message}`;
-        if (showNotice) alert('Refresh error: ' + e.message);
-      }
-      renderAdmStats();
-      switchAdmTab(curTab);
-    }
-
-    function renderAdmStats() {
-      const rev = admOrders.filter(o => !['Return', 'Cancelled'].includes(o.status))
-        .reduce((s, o) => s + Number(o.commission_amount || 0) + Number(admCfg.platform_fee || 10), 0);
-      document.getElementById('adm-stat-shops').innerText = admShops.length;
-      document.getElementById('adm-stat-riders').innerText = admRiders.length;
-      document.getElementById('adm-stat-orders').innerText = admOrders.length;
-      document.getElementById('adm-stat-active').innerText = admOrders.filter(o => !['Delivered', 'Return', 'Cancelled'].includes(o.status)).length;
-      document.getElementById('adm-stat-revenue').innerText = `Rs. ${rev}`;
-    }
-
-    function switchAdmTab(tab) {
-      curTab = tab || 'orders';
-      document.querySelectorAll('#admin-tabs-bar [data-admtab]').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-admtab') === curTab);
-      });
-      const ws = document.getElementById('admin-tab-workspace');
-      if (!ws) return;
-
-      if (curTab === 'orders') {
-        ws.innerHTML = `<h3 class="font-extrabold text-sm text-orange-400">Orders (${admOrders.length})</h3>` + (admOrders.map(o => `
-          <div class="p-3 rounded-xl border ${o.is_flagged ? 'bg-rose-950/60 border-rose-500 ring-1 ring-rose-500' : 'bg-slate-900 border-slate-800'} space-y-2">
-            ${o.is_flagged ? `<div class="bg-rose-600 text-white px-2.5 py-1.5 rounded-lg font-extrabold flex flex-wrap justify-between items-center gap-2">
-              <span>🚨 ${o.flag_reason || 'Repeat Return IP/Location — Admin Review'}</span>
-              <button onclick="approveFlagged('${o.id}')" class="bg-white text-rose-700 px-2.5 py-1 rounded font-black">✅ Put Out to Restaurant</button>
-            </div>` : ''}
-            <div class="flex flex-wrap justify-between gap-2">
-              <div>
-                <b>${o.customer_name}</b> (${o.customer_phone}) • ${o.shop_name} • Rs. <b>${o.total_amount}</b>
-                <p class="text-slate-300">${o.delivery_area || ''} — ${o.delivery_address || ''}</p>
-                <p class="text-slate-400">${o.items_summary} • Status: <b class="text-orange-400">${o.status}</b></p>
-                ${o.customer_ip || o.customer_gps ? `<p class="text-[11px] text-slate-400">IP: ${o.customer_ip || 'N/A'} • GPS: ${o.customer_gps || 'N/A'}</p>` : ''}
-                ${o.return_photo_url ? `<div class="mt-1 flex items-center gap-2"><img src="${o.return_photo_url}" class="w-14 h-14 rounded-lg object-cover border border-rose-500" /><span class="text-rose-300 text-[11px]">📍 Return GPS: ${o.return_gps || ''}</span></div>` : ''}
-              </div>
-              <div class="flex flex-wrap gap-1.5 items-center">
-                <select onchange="assignRider('${o.id}', this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1">
-                  <option value="">Assign Rider</option>
-                  ${admRiders.filter(r => r.is_approved).map(r => `<option value="${r.id}" ${o.assigned_rider_id === r.id ? 'selected' : ''}>${r.full_name}</option>`).join('')}
-                </select>
-                <select onchange="changeOrderStatus('${o.id}', this.value)" class="bg-slate-800 border border-orange-500/60 rounded px-2 py-1 font-bold text-orange-300">
-                  <option value="${o.status}">${o.status}</option>
-                  ${ORDER_STATUSES.filter(st => st !== o.status).map(st => `<option value="${st}">${st}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            <div id="ret-box-${o.id}" class="hidden bg-slate-950 border border-rose-500/50 p-2.5 rounded-xl space-y-2">
-              <p class="font-bold text-rose-400">📸 Return Proof: Delivery Address Pic + Land Location Lazmi</p>
-              <input id="ret-file-${o.id}" type="file" accept="image/*" capture="environment" class="w-full bg-slate-900 rounded p-1" />
-              <button onclick="confirmReturnProof('${o.id}')" class="bg-rose-600 px-3 py-1.5 rounded-lg font-bold">Capture GPS & Confirm Return</button>
-            </div>
-          </div>`).join('') || '<p class="text-slate-400">Abhi koi order nahi aaya.</p>');
-      } else if (curTab === 'settlements') {
-        const valid = admOrders.filter(o => !['Return', 'Cancelled'].includes(o.status));
-        const shopRows = admShops.map(s => {
-          const ords = valid.filter(o => o.shop_id === s.id && !o.shop_settled);
-          const gross = ords.reduce((sum, o) => sum + Number(o.subtotal || 0), 0);
-          const comm = ords.reduce((sum, o) => sum + Number(o.commission_amount || 0), 0);
-          return { shop: s, count: ords.length, gross, comm, payable: Math.max(0, gross - comm) };
+          var errs = res.map(function (r) { return r && r.error; }).filter(Boolean);
+          if (st) st.textContent = errs.length ? ('Note: ' + errs[0].message) : ('Synced: ' + new Date().toLocaleTimeString());
+          renderStats();
+          window.affTab(activeTab);
+          if (showAlert) alert(errs.length ? ('Sync note: ' + errs[0].message) : '✅ Data refresh ho gaya!');
+        }).catch(function (err) {
+          if (st) st.textContent = 'Sync error: ' + err.message;
+          renderStats();
+          window.affTab(activeTab);
+          if (showAlert) alert('Sync error: ' + err.message);
         });
-        const riderRows = admRiders.map(r => {
-          const ords = valid.filter(o => o.assigned_rider_id === r.id && o.status === 'Delivered' && !o.rider_settled);
-          const fees = ords.reduce((sum, o) => sum + Number(o.delivery_fee || 0), 0);
-          const pct = Number(r.commission_percent || 80);
-          const payable = Math.round((fees * pct) / 100);
-          return { rider: r, count: ords.length, fees, adminComm: Math.max(0, fees - payable), payable };
+      };
+
+      window.affTab = function (tab) {
+        activeTab = tab || 'orders';
+        document.querySelectorAll('#admin-tabs-bar [data-admtab]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-admtab') === activeTab);
         });
-        ws.innerHTML = `<div id="print-summary-area" class="space-y-4">
-          <div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-orange-400">💰 Shop & Rider Hisab Summary</h3><button onclick="printSummary()" class="bg-sky-600 px-3 py-1.5 rounded-xl font-bold">🖨️ Print Summary</button></div>
-          <h4 class="font-bold text-amber-300">🏪 Hotels / Shops</h4>
-          ${shopRows.map(x => `<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2">
-            <div><b>${x.shop.name}</b> (${x.count} orders) • Collection: <b>Rs. ${x.gross}</b> • Commission: <b class="text-rose-400">Rs. ${x.comm}</b> • Pay Shop: <b class="text-emerald-400">Rs. ${x.payable}</b></div>
-            <button onclick="settleShop('${x.shop.id}','${String(x.shop.name).replace(/'/g, "\\'")}',${x.gross},${x.comm},${x.payable})" class="bg-emerald-600 px-3 py-1.5 rounded-lg font-bold" ${x.count === 0 ? 'disabled style="opacity:0.4"' : ''}>💸 Pay Rs. ${x.payable}</button>
-          </div>`).join('') || '<p class="text-slate-400">Koi shop nahi.</p>'}
-          <h4 class="font-bold text-sky-300 pt-2 border-t border-slate-800">🛵 Riders</h4>
-          ${riderRows.map(x => `<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2">
-            <div><b>${x.rider.full_name}</b> (${x.count} delivered) • Fees: <b>Rs. ${x.fees}</b> • Admin Comm: <b class="text-rose-400">Rs. ${x.adminComm}</b> • Pay Rider: <b class="text-emerald-400">Rs. ${x.payable}</b></div>
-            <button onclick="settleRider('${x.rider.id}','${String(x.rider.full_name).replace(/'/g, "\\'")}',${x.fees},${x.adminComm},${x.payable})" class="bg-emerald-600 px-3 py-1.5 rounded-lg font-bold" ${x.count === 0 ? 'disabled style="opacity:0.4"' : ''}>💸 Pay Rs. ${x.payable}</button>
-          </div>`).join('') || '<p class="text-slate-400">Koi rider nahi.</p>'}
-        </div>`;
-      } else if (curTab === 'hotels') {
-        ws.innerHTML = `<h3 class="font-extrabold text-sm text-orange-400">Hotels & Shops</h3>
-          <div class="grid sm:grid-cols-2 gap-2">
-            <input id="new-sh-name" placeholder="Shop Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-            <input id="new-sh-phone" placeholder="Mobile *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-            <input id="new-sh-cat" placeholder="Category (restaurant / fast food / grocery / pharmacy)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-            <input id="new-sh-offer" placeholder="Offer Text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
-            <input id="new-sh-img" placeholder="Shop Image URL" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 sm:col-span-2" />
-          </div>
-          <button onclick="addShop()" class="aff-btn px-4 py-2 rounded-xl">+ Add Shop</button>
-          ${admShops.map(s => `<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
-            <div><b>${s.name}</b> (${s.category || 'restaurant'}) • ${s.is_open ? 'Open' : 'Closed'}</div>
-            <div class="flex gap-1.5">
-              <button onclick="sb.from('shops').update({is_open:${!s.is_open}}).eq('id','${s.id}').then(()=>refreshAdminAll(false))" class="bg-slate-700 px-2.5 py-1 rounded font-bold">${s.is_open ? 'Close' : 'Open'}</button>
-              <button onclick="sb.from('shops').update({is_blocked:${!s.is_blocked},is_open:${s.is_blocked}}).eq('id','${s.id}').then(()=>refreshAdminAll(false))" class="${s.is_blocked ? 'bg-emerald-600' : 'bg-rose-600'} px-2.5 py-1 rounded font-bold">${s.is_blocked ? 'Unblock' : 'Block'}</button>
-            </div>
-          </div>`).join('')}`;
-      } else if (curTab === 'menu') {
-        const selId = document.getElementById('m-shop-sel')?.value || (admShops[0] && admShops[0].id) || '';
-        const dishes = admMenu.filter(m => !selId || m.shop_id === selId);
-        ws.innerHTML = `<h3 class="font-extrabold text-sm text-orange-400">Menu, PDF Review & Bulk Delete</h3>
-          <div class="grid sm:grid-cols-2 gap-2">
-            <select id="m-shop-sel" onchange="switchAdmTab('menu')" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">${admShops.map(s => `<option value="${s.id}" ${s.id === selId ? 'selected' : ''}>${s.name}</opt
+        var ws = document.getElementById('admin-tab-workspace');
+        if (!ws) return;
+
+        if (activeTab === 'orders') {
+          ws.innerHTML = '<h3 class="font-extrabold text-sm text-orange-400">Orders (' + orders.length + ')</h3>' +
+            (orders.map(function (o) {
+              return '<div class="p-3 rounded-xl border ' + (o.is_flagged ? 'bg-rose-950/60 border-rose-500' : 'bg-slate-900 border-slate-800') + ' space-y-2">' +
+                (o.is_flagged ? '<div class="bg-rose-600 text-white px-2.5 py-1.5 rounded-lg font-extrabold flex flex-wrap justify-between items-center gap-2"><span>🚨 ' + (o.flag_reason || 'Repeat Return IP/Location — Review') + '</span><button type="button" onclick="window.affApproveFlag(\'' + o.id + '\')" class="bg-white text-rose-700 px-2.5 py-1 rounded font-black">✅ Put Out to Restaurant</button></div>' : '') +
+                '<div class="flex flex-wrap justify-between gap-2"><div><b>' + (o.customer_name || '') + '</b> (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') + ' • Rs. <b>' + (o.total_amount || 0) + '</b><p class="text-slate-300">' + (o.delivery_area || '') + ' — ' + (o.delivery_address || '') + '</p><p class="text-slate-400">' + (o.items_summary || '') + ' • Status: <b class="text-orange-400">' + (o.status || '') + '</b></p>' +
+                (o.return_photo_url ? '<div class="mt-1 flex items-center gap-2"><img src="' + o.return_photo_url + '" class="w-14 h-14 rounded-lg object-cover border border-rose-500" /><span class="text-rose-300 text-[11px]">📍 ' + (o.return_gps || '') + '</span></div>' : '') +
+                '</div><div class="flex flex-wrap gap-1.5 items-center">' +
+                '<select onchange="window.affAssignRider(\'' + o.id + '\', this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1"><option value="">Assign Rider</option>' +
+                riders.filter(function (r) { return r.is_approved; }).map(function (r) {
+                  return '<option value="' + r.id + '"' + (o.assigned_rider_id === r.id ? ' selected' : '') + '>' + r.full_name + '</option>';
+                }).join('') + '</select>' +
+                '<select onchange="window.affStatusChange(\'' + o.id + '\', this.value)" class="bg-slate-800 border border-orange-500/60 rounded px-2 py-1 font-bold text-orange-300"><option value="' + o.status + '">' + o.status + '</option>' +
+                STATUS_LIST.filter(function (st) { return st !== o.status; }).map(function (st) {
+                  return '<option value="' + st + '">' + st + '</option>';
+                }).join('') + '</select></div></div>' +
+                '<div id="ret-box-' + o.id + '" class="hidden bg-slate-950 border border-rose-500/50 p-2.5 rounded-xl space-y-2"><p class="font-bold text-rose-400">📸 Return Proof: Address Pic + GPS Lazmi</p><input id="ret-file-' + o.id + '" type="file" accept="image/*" capture="environment" class="w-full bg-slate-900 rounded p-1" /><button type="button" onclick="window.affConfirmReturn(\'' + o.id + '\')" class="bg-rose-600 px-3 py-1.5 rounded-lg font-bold">Capture GPS & Confirm Return</button></div></div>';
+            }).join('') || '<p class="text-slate-400">Abhi koi order nahi hai.</p>');
+        } else if (activeTab === 'settlements') {
+          var valid = orders.filter(function (o) { return ['Return', 'Cancelled'].indexOf(o.status) === -1; });
+          var sHtml = shops.map(function (s) {
+            var ords = valid.filter(function (o) { return o.shop_id === s.id && !o.shop_settled; });
+            var gross = ords.reduce(function (a, b) { return a + Number(b.subtotal || 0); }, 0);
+            var comm = ords.reduce(function (a, b) { return a + Number(b.commission_amount || 0); }, 0);
+            var pay = Math.max(0, gross - comm);
+            return '<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2"><div><b>' + s.name + '</b> (' + ords.length + ' orders) • Collection: <b>Rs. ' + gross + '</b> • Comm: <b class="text-rose-400">Rs. ' + comm + '</b> • Pay: <b class="text-emerald-400">Rs. ' + pay + '</b></div><button type="button" onclick="window.affPayShop(\'' + s.id + '\',\'' + String(s.name).replace(/'/g, '') + '\',' + gross + ',' + comm + ',' + pay + ')" class="bg-emerald-600 px-3 py-1.5 rounded-lg font-bold" ' + (ords.length ? '' : 'disabled style="opacity:0.4"') + '>💸 Pay Rs. ' + pay + '</button></div>';
+          }).join('') || '<p class="text-slate-400">Koi shop nahi.</p>';
+          var rHtml = riders.map(function (r) {
+            var ords = valid.filter(function (o) { return o.assigned_rider_id === r.id && o.status === 'Delivered' && !o.rider_settled; });
+            var fees = ords.reduce(function (a, b) { return a + Number(b.delivery_fee || 0); }, 0);
+            var pct = Number(r.commission_percent || 80);
+            var pay = Math.round((fees * pct) / 100);
+            return '<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2"><div><b>' + r.full_name + '</b> (' + ords.length + ' delivered) • Fees: <b>Rs. ' + fees + '</b> • Pay: <b class="text-emerald-400">Rs. ' + pay + '</b></div><button type="button" onclick="window.affPayRider(\'' + r.id + '\',\'' + String(r.full_name).replace(/'/g, '') + '\',' + fees + ',' + Math.max(0, fees - pay) + ',' + pay + ')" class="bg-emerald-600 px-3 py-1.5 rounded-lg font-bold" ' + (ords.length ? '' : 'disabled style="opacity:0.4"') + '>💸 Pay Rs. ' + pay + '</button></div>';
+          }).join('') || '<p class="text-slate-400">Koi rider nahi.</p>';
+          ws.innerHTML = '<div id="print-summary-box" class="space-y-3"><div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-orange-400">💰 Shop & Rider Hisab Summary</h3><button type="button" onclick="window.affPrint()" class="bg-sky-600 px-3 py-1.5 rounded-xl font-bold">🖨️ Print Summary</button></div><h4 class="font-bold text-amber-300">🏪 Hotels / Shops</h4>' + sHtml + '<h4 class="font-bold text-sky-300 pt-2 border-t border-slate-800">🛵 Riders</h4>' + rHtml + '</div>';
+        } else if (activeTab === 'hotels') {
+          ws.innerHTML = '<h3 class="font-extrabold text-sm text-orange-400">Hotels & Shops</h3><div class="grid sm:grid-cols-2 gap-2"><input id="new-sh-name" placeholder="Shop Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" /><input id="new-sh-phone" placeholder="Mobile *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" /><input id="new-sh-cat" placeholder="Category (restaurant / fast food / grocery / pharmacy)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" /><input id="new-sh-offer" placeholder="Offer Text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" /><input id="new-sh-img" placeholder="Shop Image URL" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 sm:col-span-2" /></div><button type="button" onclick="window.affAddShop()" class="aff-btn px-4 py-2 rounded-xl">+ Add Shop</button>' +
+            shops.map(function (s) {
+              return '<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2"><div><b>' + s.name + '</b> (' + (s.category || 'restaurant') + ') • ' + (s.is_open ? 'Open' : 'Closed') + '</div><div class="flex gap-1.5"><button type="button" onclick="window.affToggleShop(\'' + s.id + '\',' + (!s.is_
