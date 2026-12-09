@@ -7,45 +7,55 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    body { margin: 0; font-family: Arial, sans-serif; background: #0b0d12; color: #f8fafc; padding: 14px; }
-    .box { max-width: 420px; margin: 28px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
-    .dash { max-width: 960px; margin: 12px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 16px; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #0b0d12; color: #f8fafc; padding: 12px; }
+    .box { max-width: 420px; margin: 32px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
+    .dash { max-width: 1040px; margin: 10px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 16px; }
     .hidden { display: none; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; border-radius: 10px; border: 1px solid #334155; background: #0f131b; color: #fff; font-size: 13px; }
-    button { padding: 9px 13px; border: 0; border-radius: 10px; background: #ff621f; color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px; margin: 5px 0; border-radius: 9px; border: 1px solid #334155; background: #0f131b; color: #fff; font-size: 13px; }
+    button { padding: 8px 12px; border: 0; border-radius: 9px; background: #ff621f; color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; }
     button.sec { background: #263042; }
     button.ok { background: #16a34a; }
+    button.warn { background: #dc2626; }
     button.info { background: #0284c7; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
     .grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; }
     .stat { background: #0f131b; border: 1px solid #242c3d; border-radius: 10px; padding: 10px; text-align: center; }
     .card { background: #0f131b; border: 1px solid #242c3d; border-radius: 10px; padding: 12px; margin: 8px 0; }
-    .msg { color: #86efac; font-size: 12px; margin: 6px 0; }
-    .err { color: #fda4af; font-size: 12px; margin: 6px 0; }
+    .msg { color: #86efac; font-size: 12px; margin: 5px 0; }
+    .err { color: #fda4af; font-size: 12px; font-weight: bold; margin: 5px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    th, td { border: 1px solid #2a3142; padding: 6px; text-align: left; }
+    .doc-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 7px; border: 1px solid #334155; }
   </style>
 </head>
 <body>
 
   <div id="login-screen" class="box">
     <h2 style="margin:0 0 6px;color:#ff621f;">Admin Login</h2>
-    <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;">Al Fahad Food — Admin Panel</p>
-    <input id="pass-box" type="password" placeholder="Password likhein (Malik2049$)" />
-    <button id="btn-login" type="button" style="width:100%;padding:12px;font-size:14px;">Login</button>
+    <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;">Al Fahad Food — Admin Control</p>
+    <input id="pass-box" type="password" placeholder="Enter Admin Password" />
+    <button id="btn-login" type="button" style="width:100%;padding:11px;font-size:14px;">Login</button>
     <div id="login-status" class="err"></div>
   </div>
 
   <div id="dash-screen" class="dash hidden">
     <div class="row" style="justify-content:space-between;">
-      <h2 style="margin:0;color:#ff621f;">Al Fahad Food Admin</h2>
+      <div class="row" style="margin:0;">
+        <img id="adm-brand-logo" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&h=120&fit=crop" class="doc-thumb" />
+        <div>
+          <h2 id="adm-brand-title" style="margin:0;color:#ff621f;">AL FAHAD FOOD — ADMIN</h2>
+          <div id="dash-status" class="msg" style="margin:0;">Ready</div>
+        </div>
+      </div>
       <div class="row" style="margin:0;">
         <button id="btn-refresh" type="button" class="sec">Refresh</button>
         <button id="btn-logout" type="button" class="sec">Logout</button>
       </div>
     </div>
-    <div id="dash-status" class="msg">Ready</div>
 
     <div class="grid5">
-      <div class="stat"><b id="st-shops">0</b><div style="font-size:11px;color:#94a3b8;">Shops</div></div>
+      <div class="stat"><b id="st-shops">0</b><div style="font-size:11px;color:#94a3b8;">Hotels/Shops</div></div>
       <div class="stat"><b id="st-riders">0</b><div style="font-size:11px;color:#94a3b8;">Riders</div></div>
       <div class="stat"><b id="st-orders">0</b><div style="font-size:11px;color:#94a3b8;">Orders</div></div>
       <div class="stat"><b id="st-active">0</b><div style="font-size:11px;color:#94a3b8;">Active</div></div>
@@ -61,7 +71,7 @@
       <button type="button" class="tab-btn sec" data-tab="settings">Settings</button>
     </div>
 
-    <div id="tab-content" class="card">Orders load ho rahe hain...</div>
+    <div id="tab-content" class="card">Loading...</div>
   </div>
 
   <script>
@@ -69,14 +79,27 @@
       var URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
       var KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
       var PASS = ['Malik2049$', 'admin123'];
+      var STATUSES = ['Preparing', 'Ready to Collect', 'On the Way', 'Delivered', 'Return'];
       var sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(URL, KEY) : null;
       if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
 
-      var shops = [], riders = [], orders = [], menu = [], payouts = [], pdfItems = [];
+      var shops = [], riders = [], orders = [], menu = [], payouts = [], pdfDraft = [];
       var curTab = 'orders';
-      var cfg = { commission_percent: 15, platform_fee: 10, areas: [{ area: 'Khangarh City', fee: 50 }] };
+      var cfg = {
+        company_name: 'AL FAHAD FOOD',
+        company_address: 'Khangarh, Punjab',
+        admin_sign_name: 'Muhammad Faisal Mustafa',
+        stamp_text: 'AL FAHAD FOOD — OFFICIAL STAMP',
+        logo_url: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&h=120&fit=crop',
+        call_phone: '03117562049',
+        whatsapp_admin: '923117562049',
+        commission_percent: 15,
+        platform_fee: 10,
+        areas: [{ area: 'Khangarh City', fee: 50 }],
+        rider_area_fees: [{ area: 'Khangarh City', fee: 50 }]
+      };
 
       var loginScreen = document.getElementById('login-screen');
       var dashScreen = document.getElementById('dash-screen');
@@ -85,9 +108,33 @@
       var dashStatus = document.getElementById('dash-status');
       var tabContent = document.getElementById('tab-content');
 
-      function setStatus(txt, isErr) {
-        dashStatus.className = isErr ? 'err' : 'msg';
-        dashStatus.textContent = txt;
+      function readFileBase64(inputEl, cb) {
+        if (!inputEl || !inputEl.files || !inputEl.files[0]) { cb(''); return; }
+        var r = new FileReader();
+        r.onload = function () { cb(r.result || ''); };
+        r.onerror = function () { cb(''); };
+        r.readAsDataURL(inputEl.files[0]);
+      }
+
+      function autoAiDishImage(dishName, shopName, manualUrl) {
+        if (manualUrl && manualUrl.trim()) return manualUrl.trim();
+        var txt = ((dishName || '') + ' ' + (shopName || '')).toLowerCase();
+        var q = 'food';
+        if (/burger|zinger/.test(txt)) q = 'burger';
+        else if (/pizza/.test(txt)) q = 'pizza';
+        else if (/biryani|rice|pulao/.test(txt)) q = 'biryani';
+        else if (/karahi|tikka|bbq|kabab|chicken|mutton/.test(txt)) q = 'bbq,food';
+        else if (/shawarma|roll|paratha/.test(txt)) q = 'wrap,food';
+        else if (/drink|juice|tea|chai|coffee|shake/.test(txt)) q = 'drink,beverage';
+        else if (/grocery|mart|store/.test(txt)) q = 'groceries';
+        else if (/medicine|pharmacy|medical/.test(txt)) q = 'pharmacy';
+        var seed = encodeURIComponent((shopName || 'aff') + '-' + (dishName || 'item'));
+        return 'https://source.unsplash.com/500x400/?' + encodeURIComponent(q) + '&sig=' + seed;
+      }
+
+      function applyHeaderBrand() {
+        if (cfg.logo_url) document.getElementById('adm-brand-logo').src = cfg.logo_url;
+        document.getElementById('adm-brand-title').textContent = (cfg.company_name || 'AL FAHAD FOOD') + ' — ADMIN';
       }
 
       function updateStats() {
@@ -102,17 +149,16 @@
 
       function syncAll(showMsg) {
         updateStats();
-        if (!sb) { setStatus('Supabase client nahi mila', true); renderTab(curTab); return; }
-        setStatus('Database se data sync ho raha hai...', false);
+        if (!sb) { renderTab(curTab); return; }
+        dashStatus.textContent = 'Syncing database...';
         Promise.all([
-          sb.from('shops').select('*').order('created_at', { ascending: false }),
+          sb.from('shops').select('*').order('search_priority', { ascending: false }).order('created_at', { ascending: false }),
           sb.from('riders').select('*').order('created_at', { ascending: false }),
           sb.from('orders').select('*').order('created_at', { ascending: false }),
           sb.from('menu_items').select('*'),
           sb.from('payouts').select('*').order('created_at', { ascending: false }),
           sb.from('app_settings').select('*').eq('id', 'default').maybeSingle()
         ]).then(function (res) {
-          var errs = res.map(function (r) { return r && r.error; }).filter(Boolean);
           if (res[0] && res[0].data) shops = res[0].data;
           if (res[1] && res[1].data) riders = res[1].data;
           if (res[2] && res[2].data) orders = res[2].data;
@@ -121,19 +167,41 @@
           if (res[5] && res[5].data) {
             cfg = Object.assign({}, cfg, res[5].data);
             if (res[5].data.area_fees_json) { try { cfg.areas = JSON.parse(res[5].data.area_fees_json); } catch (e) {} }
+            if (res[5].data.rider_area_fees_json) { try { cfg.rider_area_fees = JSON.parse(res[5].data.rider_area_fees_json); } catch (e) {} }
+            applyHeaderBrand();
           }
+          var errs = res.map(function (r) { return r && r.error; }).filter(Boolean);
+          dashStatus.textContent = errs.length ? ('DB Note: ' + errs[0].message) : ('Synced: ' + new Date().toLocaleTimeString());
           updateStats();
           renderTab(curTab);
-          if (errs.length) {
-            setStatus('Database note: ' + errs[0].message, true);
-            if (showMsg) alert('Database note: ' + errs[0].message);
-          } else {
-            setStatus('Live synced (' + new Date().toLocaleTimeString() + ')', false);
-            if (showMsg) alert('Data refresh ho gaya!');
-          }
+          if (showMsg) alert(errs.length ? ('Note: ' + errs[0].message) : 'Data refresh ho gaya!');
         }).catch(function (e) {
-          setStatus('Sync error: ' + e.message, true);
+          dashStatus.textContent = 'Sync error: ' + e.message;
           renderTab(curTab);
+        });
+      }
+
+      function saveCfg(patch) {
+        cfg = Object.assign({}, cfg, patch);
+        applyHeaderBrand();
+        if (!sb) { alert('Saved locally'); return; }
+        sb.from('app_settings').upsert({
+          id: 'default',
+          company_name: cfg.company_name,
+          company_address: cfg.company_address,
+          admin_sign_name: cfg.admin_sign_name,
+          stamp_text: cfg.stamp_text,
+          logo_url: cfg.logo_url,
+          call_phone: cfg.call_phone,
+          whatsapp_admin: cfg.whatsapp_admin,
+          commission_percent: Number(cfg.commission_percent) || 15,
+          platform_fee: Number(cfg.platform_fee) || 10,
+          area_fees_json: JSON.stringify(cfg.areas || []),
+          rider_area_fees_json: JSON.stringify(cfg.rider_area_fees || []),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' }).then(function (r) {
+          if (r.error) alert('Save error: ' + r.error.message);
+          else { alert('Settings save ho gayin!'); syncAll(false); }
         });
       }
 
@@ -143,173 +211,92 @@
           b.className = 'tab-btn' + (b.getAttribute('data-tab') === curTab ? '' : ' sec');
         });
 
-        if (curTab === 'shops') {
-          tabContent.innerHTML = '<b>Hotels & Shops</b>' +
-            '<input id="sh-n" placeholder="Shop / Hotel Name *" />' +
-            '<input id="sh-p" placeholder="Mobile Number *" />' +
-            '<input id="sh-c" placeholder="Category (restaurant / fast food / grocery)" />' +
-            '<button id="sh-add" type="button">Add Shop</button>' +
-            '<div id="sh-list" style="margin-top:10px;">' +
+        if (curTab === 'orders') {
+          var areaOpts = (cfg.areas || []).map(function (a) { return '<option value="' + a.area + '" data-fee="' + a.fee + '">' + a.area + ' (Rs. ' + a.fee + ')</option>'; }).join('');
+          tabContent.innerHTML = '<b>Orders Management (' + orders.length + ')</b>' +
+            (orders.map(function (o) {
+              var oNo = o.order_no || ('AFF-' + String(o.id || '').slice(0, 6).toUpperCase());
+              return '<div class="card">' +
+                '<div><b>' + oNo + '</b> • <b>' + (o.customer_name || '') + '</b> (' + (o.customer_phone || '') + ') • Shop: <b>' + (o.shop_name || '') + '</b></div>' +
+                '<div style="color:#cbd5e1;margin:4px 0;">Items: ' + (o.items_summary || '-') + ' | Subtotal: <b>Rs. ' + (o.subtotal || 0) + '</b> | Delivery: <b>Rs. ' + (o.delivery_fee || 0) + '</b> | Total: <b style="color:#86efac;">Rs. ' + (o.total_amount || 0) + '</b></div>' +
+                '<div style="color:#94a3b8;">Area: <b>' + (o.delivery_area || '') + '</b> • Address: ' + (o.delivery_address || '') + ' • Status: <b style="color:#fb923c;">' + (o.status || 'Preparing') + '</b></div>' +
+                '<div class="grid2" style="margin-top:8px;">' +
+                '<select id="ord-area-' + o.id + '"><option value="' + (o.delivery_area || '') + '">Current: ' + (o.delivery_area || 'Area') + '</option>' + areaOpts + '</select>' +
+                '<input id="ord-fee-' + o.id + '" type="number" value="' + Number(o.delivery_fee || 0) + '" placeholder="Delivery Charges" />' +
+                '<select id="ord-st-' + o.id + '">' + STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>' +
+                '<button type="button" class="ok" onclick="window._updateOrder(\'' + o.id + '\')">Update Order</button>' +
+                '</div></div>';
+            }).join('') || '<div class="err">Koi order nahi hai.</div>');
+        } else if (curTab === 'shops') {
+          tabContent.innerHTML = '<b>Add New Hotel / Shop</b>' +
+            '<div class="grid2">' +
+            '<input id="sh-name" placeholder="Shop / Hotel Name *" />' +
+            '<input id="sh-owner" placeholder="Owner Name *" />' +
+            '<input id="sh-phone" placeholder="Contact No *" />' +
+            '<input id="sh-cat" placeholder="Category (restaurant / fast food / grocery / pharmacy)" />' +
+            '<input id="sh-pass" placeholder="Shop Owner Login Password" />' +
+            '<label style="font-size:12px;display:flex;align-items:center;gap:6px;"><input id="sh-prio" type="checkbox" style="width:auto;" /> Search Priority (Customer ko pehly nazar aaye)</label>' +
+            '</div>' +
+            '<button id="sh-create" type="button" class="ok">Add Hotel / Shop</button>' +
+            '<div style="margin-top:12px;"><b>All Hotels & Shops (' + shops.length + ')</b></div>' +
             (shops.map(function (s) {
-              return '<div class="card"><b>' + s.name + '</b> (' + (s.owner_phone || '') + ') • ' + (s.category || 'restaurant') + '</div>';
-            }).join('') || '<div class="err">Koi shop save nahi hai.</div>') + '</div>';
-          document.getElementById('sh-add').onclick = function () {
-            var n = document.getElementById('sh-n').value.trim();
-            var p = document.getElementById('sh-p').value.trim();
-            var c = document.getElementById('sh-c').value.trim() || 'restaurant';
-            if (!n || !p) { alert('Shop Name aur Mobile Number likhein.'); return; }
-            if (!sb) { shops.unshift({ id: String(Date.now()), name: n, owner_phone: p, category: c }); updateStats(); renderTab('shops'); return; }
-            sb.from('shops').insert([{ name: n, owner_phone: p, category: c, is_open: true, is_blocked: false }]).then(function (r) {
-              if (r.error) alert('Save error: ' + r.error.message);
-              else syncAll(false);
+              return '<div class="card">' +
+                '<div><b>' + s.name + '</b> • Owner: <b>' + (s.owner_name || '-') + '</b> • Ph: ' + (s.owner_phone || '-') + ' • Cat: ' + (s.category || 'restaurant') + '</div>' +
+                '<div style="font-size:11px;color:#94a3b8;">Approval: <b>' + (s.is_approved !== false ? 'Approved' : 'Pending') + '</b> • Status: <b>' + (s.is_blocked ? 'Blocked' : 'Active') + '</b> • Priority: <b>' + (s.search_priority ? 'YES (Top)' : 'Normal') + '</b></div>' +
+                '<div class="row">' +
+                (s.is_approved === false ? '<button type="button" class="ok" onclick="window._shopAction(\'' + s.id + '\',\'approve\')">Approve</button>' : '') +
+                '<button type="button" class="' + (s.is_blocked ? 'ok' : 'warn') + '" onclick="window._shopAction(\'' + s.id + '\',\'block\')">' + (s.is_blocked ? 'Unblock' : 'Block') + '</button>' +
+                '<button type="button" class="info" onclick="window._shopAction(\'' + s.id + '\',\'priority\')">' + (s.search_priority ? 'Remove Priority' : 'Set Priority') + '</button>' +
+                '</div></div>';
+            }).join('') || '<div class="err">Koi hotel/shop nahi hai.</div>');
+
+          document.getElementById('sh-create').onclick = function () {
+            var name = document.getElementById('sh-name').value.trim();
+            var owner_name = document.getElementById('sh-owner').value.trim();
+            var owner_phone = document.getElementById('sh-phone').value.trim();
+            var category = document.getElementById('sh-cat').value.trim() || 'restaurant';
+            var owner_password = document.getElementById('sh-pass').value.trim() || '123456';
+            var search_priority = document.getElementById('sh-prio').checked;
+            if (!name || !owner_name || !owner_phone) { alert('Shop Name, Owner Name aur Contact No lazmi hain.'); return; }
+            if (!sb) return;
+            sb.from('shops').insert([{
+              name: name, owner_name: owner_name, owner_phone: owner_phone, category: category,
+              owner_password: owner_password, search_priority: search_priority, is_approved: true, is_open: true, is_blocked: false
+            }]).then(function (r) {
+              if (r.error) alert('Error: ' + r.error.message);
+              else { alert('Hotel/Shop add ho gayi!'); syncAll(false); }
             });
           };
         } else if (curTab === 'riders') {
-          tabContent.innerHTML = '<b>Riders</b>' +
-            '<input id="rd-n" placeholder="Rider Name *" />' +
-            '<input id="rd-p" placeholder="Mobile Number *" />' +
-            '<input id="rd-pct" type="number" value="80" placeholder="Rider Share %" />' +
-            '<button id="rd-add" type="button">Add Rider</button>' +
-            '<div style="margin-top:10px;">' +
+          tabContent.innerHTML = '<b>Rider Registration & Fees Setup</b>' +
+            '<div class="grid2">' +
+            '<input id="rd-name" placeholder="Rider Full Name *" />' +
+            '<input id="rd-father" placeholder="Father Name *" />' +
+            '<input id="rd-phone" placeholder="Contact No *" />' +
+            '<input id="rd-bike" placeholder="Bike No *" />' +
+            '<input id="rd-comp" placeholder="Bike Company (e.g. Honda, Suzuki) *" />' +
+            '<select id="rd-mode"><option value="percent">Order Percentage Mode</option><option value="area">Area Wise Fee Mode</option></select>' +
+            '<input id="rd-pct" type="number" value="80" placeholder="Order Percentage %" />' +
+            '<input id="rd-afee" type="number" value="50" placeholder="Area Wise Fee Rs." />' +
+            '</div>' +
+            '<div class="grid2">' +
+            '<label style="font-size:11px;">Self Image <input id="rd-self" type="file" accept="image/*" /></label>' +
+            '<label style="font-size:11px;">ID Card Image <input id="rd-id" type="file" accept="image/*" /></label>' +
+            '<label style="font-size:11px;">Bike Image <input id="rd-bikeimg" type="file" accept="image/*" /></label>' +
+            '<label style="font-size:11px;">Driving Licence Image <input id="rd-dl" type="file" accept="image/*" /></label>' +
+            '</div>' +
+            '<button id="rd-save" type="button" class="ok">Register / Add Rider</button>' +
+            '<div style="margin-top:12px;"><b>All Riders (' + riders.length + ')</b></div>' +
             (riders.map(function (r) {
-              return '<div class="card"><b>' + r.full_name + '</b> (' + (r.mobile_no || '') + ') • Share: ' + (r.commission_percent || 80) + '%</div>';
-            }).join('') || '<div class="err">Koi rider save nahi hai.</div>') + '</div>';
-          document.getElementById('rd-add').onclick = function () {
-            var n = document.getElementById('rd-n').value.trim();
-            var p = document.getElementById('rd-p').value.trim();
-            var pct = Number(document.getElementById('rd-pct').value) || 80;
-            if (!n || !p) { alert('Rider Name aur Mobile likhein.'); return; }
-            if (!sb) { riders.unshift({ id: String(Date.now()), full_name: n, mobile_no: p, commission_percent: pct }); updateStats(); renderTab('riders'); return; }
-            sb.from('riders').insert([{ full_name: n, mobile_no: p, commission_percent: pct, is_approved: true }]).then(function (r) {
-              if (r.error) alert('Save error: ' + r.error.message);
-              else syncAll(false);
-            });
-          };
-        } else if (curTab === 'hisab') {
-          var valid = orders.filter(function (o) { return ['Return', 'Cancelled'].indexOf(o.status) === -1; });
-          var sHtml = shops.map(function (s) {
-            var os = valid.filter(function (o) { return o.shop_id === s.id && !o.shop_settled; });
-            var gross = os.reduce(function (a, b) { return a + Number(b.subtotal || 0); }, 0);
-            var comm = os.reduce(function (a, b) { return a + Number(b.commission_amount || 0); }, 0);
-            var pay = Math.max(0, gross - comm);
-            return '<div class="card"><b>' + s.name + '</b> (' + os.length + ' orders)<br/>Collection: <b>Rs. ' + gross + '</b> • Commission: <b>Rs. ' + comm + '</b> • Pay Shop: <b style="color:#86efac;">Rs. ' + pay + '</b><br/><button type="button" class="ok" style="margin-top:6px;" onclick="window._payShop(\'' + s.id + '\',\'' + String(s.name).replace(/'/g, '') + '\',' + gross + ',' + comm + ',' + pay + ')">Pay Rs. ' + pay + '</button></div>';
-          }).join('') || '<p style="color:#94a3b8;">Pehle Hotels & Shops mein shop add karein.</p>';
-
-          var rHtml = riders.map(function (r) {
-            var os = valid.filter(function (o) { return o.assigned_rider_id === r.id && o.status === 'Delivered' && !o.rider_settled; });
-            var fees = os.reduce(function (a, b) { return a + Number(b.delivery_fee || 0); }, 0);
-            var pct = Number(r.commission_percent || 80);
-            var pay = Math.round((fees * pct) / 100);
-            return '<div class="card"><b>' + r.full_name + '</b> (' + os.length + ' delivered)<br/>Delivery Fees: <b>Rs. ' + fees + '</b> • Pay Rider: <b style="color:#86efac;">Rs. ' + pay + '</b><br/><button type="button" class="ok" style="margin-top:6px;" onclick="window._payRider(\'' + r.id + '\',\'' + String(r.full_name).replace(/'/g, '') + '\',' + fees + ',' + Math.max(0, fees - pay) + ',' + pay + ')">Pay Rs. ' + pay + '</button></div>';
-          }).join('') || '<p style="color:#94a3b8;">Pehle Riders mein rider add karein.</p>';
-
-          tabContent.innerHTML = '<div id="print-area"><div class="row" style="justify-content:space-between;"><b>Hisab & Print Summary</b><button type="button" class="info" onclick="window.print()">Print</button></div>' +
-            '<div style="margin-top:8px;"><b>Shops Hisab</b></div>' + sHtml +
-            '<div style="margin-top:10px;"><b>Riders Hisab</b></div>' + rHtml + '</div>';
-        } else if (curTab === 'menu') {
-          tabContent.innerHTML = '<b>Menu & PDF Scanner</b>' +
-            '<select id="pdf-shop">' + shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') + '</select>' +
-            '<input id="pdf-file" type="file" accept="application/pdf" />' +
-            '<button id="pdf-scan" type="button" class="info">Scan PDF</button>' +
-            '<div id="pdf-out" style="margin-top:10px;">' + pdfItems.map(function (m, i) {
-              return '<div class="card">' + m.name + ' — <b>Rs. ' + m.price + '</b> <button type="button" onclick="window._delPdf(' + i + ')">Remove</button></div>';
-            }).join('') + (pdfItems.length ? '<button id="pdf-save" type="button" class="ok">Save All Dishes</button>' : '') + '</div>';
-
-          document.getElementById('pdf-scan').onclick = async function () {
-            var f = document.getElementById('pdf-file').files[0];
-            var sid = (document.getElementById('pdf-shop') && document.getElementById('pdf-shop').value) || (shops[0] && shops[0].id) || null;
-            if (!f || !window.pdfjsLib) { alert('PDF file chunein.'); return; }
-            var pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
-            var text = '';
-            for (var p = 1; p <= pdf.numPages; p++) {
-              var pg = await pdf.getPage(p);
-              var ct = await pg.getTextContent();
-              text += '\n' + ct.items.map(function (it) { return it.str; }).join(' ');
-            }
-            pdfItems = [];
-            text.split(/\n+/).forEach(function (line) {
-              var m = line.match(/([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s&-]{2,35}).*?(\d{2,4})/);
-              if (m && Number(m[2]) >= 50) {
-                pdfItems.push({ shop_id: sid, name: m[1].trim(), price: Number(m[2]) });
-              }
-            });
-            renderTab('menu');
-          };
-          var saveBtn = document.getElementById('pdf-save');
-          if (saveBtn) {
-            saveBtn.onclick = function () {
-              if (!sb) { menu = menu.concat(pdfItems); pdfItems = []; alert('Saved locally'); renderTab('menu'); return; }
-              sb.from('menu_items').insert(pdfItems).then(function (r) {
-                if (r.error) alert('Save error: ' + r.error.message);
-                else { pdfItems = []; alert('Dishes save ho gayin!'); syncAll(false); }
-              });
-            };
-          }
-        } else if (curTab === 'settings') {
-          var firstArea = (cfg.areas && cfg.areas[0]) ? (cfg.areas[0].area + ' = ' + cfg.areas[0].fee) : 'Khangarh City = 50';
-          tabContent.innerHTML = '<b>Settings</b>' +
-            '<input id="st-area" value="' + firstArea + '" placeholder="Area & Fee (e.g. Khangarh City = 50)" />' +
-            '<input id="st-comm" type="number" value="' + (cfg.commission_percent || 15) + '" placeholder="Shop Commission %" />' +
-            '<button id="st-save" type="button">Save</button><div id="st-out" class="msg"></div>';
-          document.getElementById('st-save').onclick = function () {
-            var raw = document.getElementById('st-area').value.trim();
-            var comm = Number(document.getElementById('st-comm').value) || 15;
-            var m = raw.match(/^(.+?)\s*(?:=|:|-)\s*(\d+)\s*$/);
-            var areas = m ? [{ area: m[1].trim(), fee: Number(m[2]) }] : cfg.areas;
-            cfg.commission_percent = comm;
-            cfg.areas = areas;
-            if (!sb) { document.getElementById('st-out').textContent = 'Saved locally'; return; }
-            sb.from('app_settings').upsert({ id: 'default', commission_percent: comm, area_fees_json: JSON.stringify(areas), updated_at: new Date().toISOString() }, { onConflict: 'id' }).then(function (r) {
-              document.getElementById('st-out').textContent = r.error ? ('Error: ' + r.error.message) : 'Database mein save ho gaya!';
-            });
-          };
-        } else {
-          tabContent.innerHTML = '<b>Orders (' + orders.length + ')</b>' +
-            (orders.map(function (o) {
-              return '<div class="card"><b>' + (o.customer_name || 'Customer') + '</b> (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') + ' • <b>Rs. ' + (o.total_amount || 0) + '</b> • Status: <b>' + (o.status || '') + '</b></div>';
-            }).join('') || '<p style="color:#94a3b8;">Abhi koi order nahi hai.</p>');
-        }
-      }
-
-      window._delPdf = function (i) { pdfItems.splice(i, 1); renderTab('menu'); };
-      window._payShop = function (sId, sName, gross, comm, pay) {
-        if (!confirm(sName + ' ko Rs. ' + pay + ' pay karna hai?')) return;
-        if (!sb) return;
-        Promise.all([
-          sb.from('payouts').insert([{ entity_type: 'shop', entity_id: sId, entity_name: sName, gross_amount: gross, commission_amount: comm, net_paid: pay, note: 'Shop payout' }]),
-          sb.from('orders').update({ shop_settled: true }).eq('shop_id', sId).eq('shop_settled', false)
-        ]).then(function () { syncAll(false); });
-      };
-      window._payRider = function (rId, rName, fees, comm, pay) {
-        if (!confirm(rName + ' ko Rs. ' + pay + ' pay karna hai?')) return;
-        if (!sb) return;
-        Promise.all([
-          sb.from('payouts').insert([{ entity_type: 'rider', entity_id: rId, entity_name: rName, gross_amount: fees, commission_amount: comm, net_paid: pay, note: 'Rider payout' }]),
-          sb.from('orders').update({ rider_settled: true }).eq('assigned_rider_id', rId).eq('status', 'Delivered').eq('rider_settled', false)
-        ]).then(function () { syncAll(false); });
-      };
-
-      function doLogin() {
-        var val = passBox ? passBox.value.trim() : '';
-        if (PASS.indexOf(val) === -1) {
-          loginStatus.textContent = 'Galat password. Malik2049$ likhein.';
-          return;
-        }
-        loginStatus.textContent = '';
-        loginScreen.className = 'box hidden';
-        dashScreen.className = 'dash';
-        renderTab('orders');
-        syncAll(false);
-      }
-
-      document.getElementById('btn-login').onclick = doLogin;
-      passBox.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
-      document.getElementById('btn-refresh').onclick = function () { syncAll(true); };
-      document.getElementById('btn-logout').onclick = function () { location.reload(); };
-      document.querySelectorAll('.tab-btn').forEach(function (b) {
-        b.onclick = function () { renderTab(b.getAttribute('data-tab')); };
-      });
-    })();
-  </script>
-</body>
-</html>
+              return '<div class="card">' +
+                '<div><b>' + r.full_name + '</b> (Father: ' + (r.father_name || '-') + ') • Ph: ' + (r.mobile_no || '-') + '</div>' +
+                '<div style="color:#cbd5e1;">Bike: <b>' + (r.bike_no || '-') + '</b> (' + (r.bike_company || '-') + ') • Mode: <b>' + (r.fee_mode || 'percent') + '</b> • Share: <b>' + (r.commission_percent || 80) + '%</b> • Area Fee: <b>Rs. ' + (r.area_fee || 50) + '</b></div>' +
+                '<div style="font-size:11px;color:#94a3b8;">Approval: <b>' + (r.is_approved ? 'Approved' : 'Pending') + '</b> • Status: <b>' + (r.is_blocked ? 'Blocked' : 'Active') + '</b></div>' +
+                '<div class="row">' +
+                (r.self_photo_url ? '<img src="' + r.self_photo_url + '" class="doc-thumb" title="Self" />' : '') +
+                (r.id_card_url ? '<img src="' + r.id_card_url + '" class="doc-thumb" title="ID" />' : '') +
+                (r.bike_photo_url ? '<img src="' + r.bike_photo_url + '" class="doc-thumb" title="Bike" />' : '') +
+                (r.dl_photo_url ? '<img src="' + r.dl_photo_url + '" class="doc-thumb" title="DL" />' : '') +
+                '</div>' +
+                '<div class="row">' +
+                (!r.i
