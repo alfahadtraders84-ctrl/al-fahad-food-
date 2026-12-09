@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — AL FAHAD FOOD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="min-h-screen pb-16">
+
+  <header class="aff-header-bar sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2">
+        <img id="header-logo-img" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop" class="w-8 h-8 rounded-full object-cover border border-orange-500/50" />
+        <span class="font-black tracking-wider text-orange-400">AL FAHAD FOOD — ADMIN</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl font-bold text-slate-200">← Customer Site</a>
+        <button id="admin-logout-btn" onclick="logoutAdminPage()" class="hidden bg-rose-600 px-3 py-1.5 rounded-xl font-bold">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-3 sm:p-5">
+    <div id="admin-lock-box" class="aff-card p-6 max-w-sm mx-auto mt-10 space-y-4 text-center text-xs">
+      <div class="text-4xl">🔐</div>
+      <h1 class="text-xl font-black text-orange-400">Admin Panel Login</h1>
+      <p class="text-slate-400">Sirf authorized admin ke liye</p>
+      <input id="admin-pass-input" type="password" onkeydown="if(event.key==='Enter') unlockAdminPanel()" placeholder="Enter Admin Password"
+        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
+      <button onclick="unlockAdminPanel()" class="w-full py-3 rounded-xl aff-btn text-sm">Login to Admin Panel</button>
+    </div>
+
+    <div id="admin-main-box" class="hidden space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="text-2xl font-black">Admin Dashboard</h2>
+          <p class="text-xs text-slate-400">Manage orders, shops, menus, payouts & settings</p>
+        </div>
+        <button onclick="syncAllData()" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold">🔄 Refresh Data</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
+        <div class="aff-card p-3.5"><p id="adm-stat-shops" class="text-xl font-black text-orange-400">0</p><p class="text-xs text-slate-400">Total Shops</p></div>
+        <div class="aff-card p-3.5"><p id="adm-stat-riders" class="text-xl font-black text-sky-400">0</p><p class="text-xs text-slate-400">Total Riders</p></div>
+        <div class="aff-card p-3.5"><p id="adm-stat-orders" class="text-xl font-black text-amber-400">0</p><p class="text-xs text-slate-400">Total Orders</p></div>
+        <div class="aff-card p-3.5"><p id="adm-stat-active" class="text-xl font-black text-emerald-400">0</p><p class="text-xs text-slate-400">Active Orders</p></div>
+        <div class="aff-card p-3.5 col-span-2"><p id="adm-stat-revenue" class="text-xl font-black text-orange-400">Rs. 0</p><p class="text-xs text-slate-400">Platform Revenue</p></div>
+      </div>
+
+      <div id="admin-tabs-bar" class="aff-card p-3 flex flex-wrap gap-1.5">
+        <button onclick="openAdminTab('orders')" data-admtab="orders" class="aff-subtab-btn active">Orders</button>
+        <button onclick="openAdminTab('settlements')" data-admtab="settlements" class="aff-subtab-btn">💰 Hisab & Print</button>
+        <button onclick="openAdminTab('hotels')" data-admtab="hotels" class="aff-subtab-btn">Hotels & Shops</button>
+        <button onclick="openAdminTab('menu')" data-admtab="menu" class="aff-subtab-btn">Menu & PDF</button>
+        <button onclick="openAdminTab('riders')" data-admtab="riders" class="aff-subtab-btn">Riders</button>
+        <button onclick="openAdminTab('delivery_fees')" data-admtab="delivery_fees" class="aff-subtab-btn">Delivery Fees</button>
+        <button onclick="openAdminTab('financials')" data-admtab="financials" class="aff-subtab-btn">Logo & APK</button>
+        <button onclick="openAdminTab('deals')" data-admtab="deals" class="aff-subtab-btn">Deals & Ads</button>
+      </div>
+
+      <div id="admin-tab-workspace" class="aff-card p-4 space-y-3 text-xs"></div>
+    </div>
+  </main>
+
+  <script src="./app-config.js"></script>
+  <script src="./app-admin.js"></script>
+  <script>
+    function logoutAdminPage() {
+      sessionStorage.removeItem('aff_admin_ok');
+      location.reload();
+    }
+    bootApp().then(() => {
+      if (sessionStorage.getItem('aff_admin_ok') === '1') {
+        adminUnlocked = true;
+        document.getElementById('admin-lock-box').classList.add('hidden');
+        document.getElementById('admin-main-box').classList.remove('hidden');
+        document.getElementById('admin-logout-btn').classList.remove('hidden');
+        renderAdminStats();
+        openAdminTab('orders');
+      }
+    });
+  </script>
+</body>
+  </html>
+  
