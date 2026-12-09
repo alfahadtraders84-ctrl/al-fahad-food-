@@ -454,3 +454,7 @@ window.renderDealsSection = renderDealsSection;
 window.submitRiderSelfRegistration = submitRiderSelfRegistration;
 window.submitHotelOwnerSelfRegistration = submitHotelOwnerSelfRegistration;
 window.renderProfileSection = renderProfileSection;
+function switchBottomTab(tab) {
+  switchCustomerTab(tab);
+}
+window.switchBottomTab = switchBottomTab;
