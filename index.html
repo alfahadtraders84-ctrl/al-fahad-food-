@@ -202,5 +202,15 @@
 
   <script src="./app-config.js"></script>
   <script src="./app-customer.js"></script>
+<script>
+  (function () {
+    function hideSplash() {
+      var sp = document.getElementById('splash-screen') || document.getElementById('splash') || document.querySelector('[data-splash]');
+      if (sp) sp.style.display = 'none';
+    }
+    setTimeout(hideSplash, 1500);
+    window.addEventListener('load', function () { setTimeout(hideSplash, 400); });
+  })();
+</script>
 </body>
 </html>
