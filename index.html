@@ -10,6 +10,29 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="./style.css" />
 </head>
+  <script>
+  (function () {
+    var bar = document.createElement('div');
+    bar.id = 'aff-diag-bar';
+    bar.style.cssText = 'position:fixed;bottom:8px;left:8px;right:8px;z-index:99999;background:#111827;color:#fde047;border:1px solid #f97316;border-radius:10px;padding:8px 10px;font-size:11px;font-family:monospace;max-height:90px;overflow:auto;';
+    bar.textContent = 'Diag Ready: waiting for clicks...';
+    (document.body || document.documentElement).appendChild(bar);
+
+    function logDiag(msg) {
+      bar.textContent = msg;
+    }
+
+    window.addEventListener('error', function (e) {
+      logDiag('JS ERROR: ' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || ''));
+    });
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('button, a, [role="button"]');
+      var label = btn ? (btn.innerText || btn.id || btn.getAttribute('data-custtab') || btn.getAttribute('data-cat') || 'btn').trim().slice(0, 30) : e.target.tagName;
+      logDiag('CLICKED: ' + label + ' | db=' + (window.db ? 'OK' : 'NULL') + ' | shops=' + (window.allShops ? window.allShops.length : 0));
+    }, true);
+  })();
+  </script>
 <body class="pb-24">
 
   <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0b0d12] px-6 text-center">
