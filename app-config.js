@@ -2,13 +2,10 @@ const SUPABASE_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
 
 let db = null;
-try {
-  if (window.supabase && typeof window.supabase.createClient === 'function') {
-    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
-} catch (e) {
-  db = null;
+if (window.supabase && typeof window.supabase.createClient === 'function') {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }
+window.db = db;
 
 const DISH_PHOTO_BANK = {
   burger: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop',
@@ -79,6 +76,13 @@ let currentAdminTab = 'orders';
 let currentClientIp = '';
 let currentClientGps = '';
 
+window.allShops = allShops;
+window.allMenu = allMenu;
+window.allOrders = allOrders;
+window.allRiders = allRiders;
+window.cart = cart;
+window.appConfig = appConfig;
+
 function normalizeDigits(str) {
   return String(str || '')
     .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
@@ -97,6 +101,7 @@ function hideSplashSafely() {
 }
 
 function applyConfigToUI() {
+  window.appConfig = appConfig;
   const logo = appConfig.logo_url || DISH_PHOTO_BANK.burger;
   if (document.getElementById('splash-logo')) document.getElementById('splash-logo').src = logo;
   if (document.getElementById('header-logo-img')) document.getElementById('header-logo-img').src = logo;
@@ -178,6 +183,10 @@ async function captureClientMeta() {
 }
 
 async function syncAllData() {
+  if (!db && window.supabase && typeof window.supabase.createClient === 'function') {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.db = db;
+  }
   if (!db) {
     if (typeof renderShopsList === 'function') renderShopsList();
     if (typeof renderCartAndSummary === 'function') renderCartAndSummary();
@@ -191,10 +200,10 @@ async function syncAllData() {
       db.from('riders').select('*').order('created_at', { ascending: false }),
       db.from('payouts').select('*').order('created_at', { ascending: false })
     ]);
-    if (!results[0].error && results[0].data) allShops = results[0].data;
-    if (!results[1].error && results[1].data) allMenu = results[1].data;
-    if (!results[2].error && results[2].data) allOrders = results[2].data;
-    if (!results[3].error && results[3].data) allRiders = results[3].data;
+    if (!results[0].error && results[0].data) { allShops = results[0].data; window.allShops = allShops; }
+    if (!results[1].error && results[1].data) { allMenu = results[1].data; window.allMenu = allMenu; }
+    if (!results[2].error && results[2].data) { allOrders = results[2].data; window.allOrders = allOrders; }
+    if (!results[3].error && results[3].data) { allRiders = results[3].data; window.allRiders = allRiders; }
     if (!results[4].error && results[4].data) allPayouts = results[4].data;
   } catch (e) {}
 
@@ -203,13 +212,13 @@ async function syncAllData() {
   if (typeof renderOrdersTracking === 'function') renderOrdersTracking();
 }
 
-setTimeout(hideSplashSafely, 1200);
+setTimeout(hideSplashSafely, 1000);
 
 window.addEventListener('DOMContentLoaded', function () {
   applyConfigToUI();
   if (typeof renderShopsList === 'function') renderShopsList();
   if (typeof renderCartAndSummary === 'function') renderCartAndSummary();
-  setTimeout(hideSplashSafely, 900);
+  setTimeout(hideSplashSafely, 800);
   loadConfigFromDB().then(function () { return syncAllData(); }).then(function () {
     hideSplashSafely();
     captureClientMeta();
@@ -217,4 +226,4 @@ window.addEventListener('DOMContentLoaded', function () {
     hideSplashSafely();
   });
 });
-  
+        
