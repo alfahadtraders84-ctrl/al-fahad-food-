@@ -286,5 +286,203 @@
               return '<div class="card"><b>' + (o.order_no || o.id) + '</b> • ' + (o.customer_name || '') + ' (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') +
                 '<div>Sub: Rs.' + (o.subtotal || 0) + ' | Del: Rs.' + (o.delivery_fee || 0) + ' | Total: <b>Rs.' + (o.total_amount || 0) + '</b> | Area: <b>' + (o.delivery_area || '') + '</b> | Status: <b>' + (o.status || '') + '</b></div>' +
                 '<div class="grid2"><select id="oa-' + o.id + '"><option value="' + (o.delivery_area || '') + '">Area: ' + (o.delivery_area || '') + '</option>' + aOpts + '</select>' +
+                          var aOpts = (cfg.areas || []).map(function (a) { return '<option value="' + a.area + '" data-f="' + a.fee + '">' + a.area + ' (' + a.fee + ')</option>'; }).join('');
+          box.innerHTML = '<b>Orders (' + orders.length + ')</b>' +
+            orders.map(function (o) {
+              return '<div class="card"><b>' + (o.order_no || o.id) + '</b> • ' + (o.customer_name || '') + ' (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') +
+                '<div>Sub: Rs.' + (o.subtotal || 0) + ' | Del: Rs.' + (o.delivery_fee || 0) + ' | Total: <b>Rs.' + (o.total_amount || 0) + '</b> | Area: <b>' + (o.delivery_area || '') + '</b> | Status: <b>' + (o.status || '') + '</b></div>' +
+                '<div class="grid2"><select id="oa-' + o.id + '"><option value="' + (o.delivery_area || '') + '">Area: ' + (o.delivery_area || '') + '</option>' + aOpts + '</select>' +
                 '<input id="of-' + o.id + '" type="number" value="' + Number(o.delivery_fee || 0) + '" />' +
-                '<select id="os-' + o.id + '">' + ['Preparing', 'Ready to Collect', 'On the Way', 'Delivered', 'Return'].map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selecte
+                '<select id="os-' + o.id + '">' + ['Preparing', 'Ready to Collect', 'On the Way', 'Delivered', 'Return'].map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>' +
+                '<button type="button" class="ok" onclick="window.affUpdOrd(\'' + o.id + '\')">Update</button></div></div>';
+            }).join('');
+        }
+      };
+
+      window.affUpdOrd = function (id) {
+        if (!sb) return;
+        var o = orders.find(function (x) { return x.id === id; });
+        var sel = document.getElementById('oa-' + id);
+        var fee = Number(document.getElementById('of-' + id).value) || 0;
+        var st = document.getElementById('os-' + id).value;
+        var tot = Number((o && o.subtotal) || 0) + fee;
+        sb.from('orders').update({ delivery_area: sel.value, delivery_fee: fee, total_amount: tot, status: st }).eq('id', id).then(function () { window.affSync(false); alert('Updated!'); });
+      };
+
+      window.affAddShop = function () {
+        if (!sb) return;
+        var name = document.getElementById('sh-n').value.trim();
+        var owner_name = document.getElementById('sh-o').value.trim();
+        var owner_phone = document.getElementById('sh-p').value.trim();
+        var category = document.getElementById('sh-c').value.trim() || 'restaurant';
+        var owner_password = document.getElementById('sh-pw').value.trim() || '123456';
+        var search_priority = document.getElementById('sh-pr').checked;
+        if (!name || !owner_phone) { alert('Name aur Phone likhein'); return; }
+        sb.from('shops').insert([{ name: name, owner_name: owner_name, owner_phone: owner_phone, category: category, owner_password: owner_password, search_priority: search_priority, is_approved: true, is_open: true, is_blocked: false }]).then(function (r) {
+          if (r.error) alert(r.error.message); else { window.affSync(false); alert('Shop saved!'); }
+        });
+      };
+
+      window.affShopAct = function (id, act) {
+        if (!sb) return;
+        var s = shops.find(function (x) { return x.id === id; }) || {};
+        var p = act === 'app' ? { is_approved: true } : act === 'blk' ? { is_blocked: !s.is_blocked } : { search_priority: !s.search_priority };
+        sb.from('shops').update(p).eq('id', id).then(function () { window.affSync(false); });
+      };
+
+      window.affAddRider = function () {
+        if (!sb) return;
+        var full_name = document.getElementById('rd-n').value.trim();
+        var father_name = document.getElementById('rd-f').value.trim();
+        var mobile_no = document.getElementById('rd-p').value.trim();
+        var bike_no = document.getElementById('rd-b').value.trim();
+        var bike_company = document.getElementById('rd-c').value.trim();
+        var fee_mode = document.getElementById('rd-m').value;
+        var commission_percent = Number(document.getElementById('rd-pct').value) || 80;
+        var area_fee = Number(document.getElementById('rd-af').value) || 50;
+        if (!full_name || !mobile_no) { alert('Name aur Phone likhein'); return; }
+        readImg(document.getElementById('rd-i1'), function (u1) {
+          readImg(document.getElementById('rd-i2'), function (u2) {
+            readImg(document.getElementById('rd-i3'), function (u3) {
+              readImg(document.getElementById('rd-i4'), function (u4) {
+                sb.from('riders').insert([{ full_name: full_name, father_name: father_name, mobile_no: mobile_no, bike_no: bike_no, bike_company: bike_company, fee_mode: fee_mode, commission_percent: commission_percent, area_fee: area_fee, self_photo_url: u1, id_card_url: u2, bike_photo_url: u3, dl_photo_url: u4, is_approved: true, is_blocked: false }]).then(function (r) {
+                  if (r.error) alert(r.error.message); else { window.affSync(false); alert('Rider saved!'); }
+                });
+              });
+            });
+          });
+        });
+      };
+
+      window.affRiderAct = function (id, act) {
+        if (!sb) return;
+        var r = riders.find(function (x) { return x.id === id; }) || {};
+        var p = act === 'app' ? { is_approved: true } : { is_blocked: !r.is_blocked };
+        sb.from('riders').update(p).eq('id', id).then(function () { window.affSync(false); });
+      };
+
+      window.affHotelHisab = function () {
+        var sId = document.getElementById('hs-s').value;
+        var fD = document.getElementById('hs-from').value;
+        var tD = document.getElementById('hs-to').value;
+        if (!sId) { alert('Shop chunein'); return; }
+        var sh = shops.find(function (x) { return x.id === sId; });
+        var list = orders.filter(function (o) {
+          var d = String(o.created_at || '').slice(0, 10);
+          return o.shop_id === sId && o.status !== 'Return' && o.status !== 'Cancelled' && (!fD || d >= fD) && (!tD || d <= tD);
+        });
+        var cSum = 0, cmSum = 0, pSum = 0;
+        var rows = list.map(function (o) {
+          var c = Number(o.subtotal || 0);
+          var cm = Number(o.commission_amount || Math.round(c * Number(cfg.commission_percent || 15) / 100));
+          var py = Math.max(0, c - cm);
+          cSum += c; cmSum += cm; pSum += py;
+          return '<tr><td>' + String(o.created_at || '').replace('T', ' ').slice(0, 16) + '</td><td>' + (o.order_no || o.id) + '</td><td>Rs.' + c + '</td><td>Rs.' + cm + '</td><td><b>Rs.' + py + '</b></td></tr>';
+        }).join('');
+        document.getElementById('hs-out').innerHTML = '<b>' + (sh ? sh.name : '') + ' (' + fD + ' to ' + tD + ')</b><br/><span style="font-size:11px;color:#94a3b8;">Delivery charges shamil nahi hain.</span>' +
+          '<table><tr><th>Date/Time</th><th>Order No</th><th>Collect</th><th>Commission</th><th>Payable to Hotel</th></tr>' + rows + '</table>' +
+          '<div style="margin-top:8px;"><b>Total Orders:</b> ' + list.length + ' | <b>Collection:</b> Rs.' + cSum + ' | <b>Commission:</b> Rs.' + cmSum + ' | <b>Payable to Hotel:</b> Rs.' + pSum + '</div>';
+      };
+
+      window.affDailyReport = function () {
+        var fD = document.getElementById('hs-from').value;
+        var tD = document.getElementById('hs-to').value;
+        var list = orders.filter(function (o) {
+          var d = String(o.created_at || '').slice(0, 10);
+          return o.status !== 'Return' && o.status !== 'Cancelled' && (!fD || d >= fD) && (!tD || d <= tD);
+        });
+        var coll = 0, comm = 0, del = 0, shopPay = 0, riderPay = 0;
+        list.forEach(function (o) {
+          var s = Number(o.subtotal || 0);
+          var cm = Number(o.commission_amount || Math.round(s * Number(cfg.commission_percent || 15) / 100));
+          var df = Number(o.delivery_fee || 0);
+          coll += s; comm += cm; del += df; shopPay += Math.max(0, s - cm); riderPay += Math.round(df * 0.8);
+        });
+        var net = (comm + del) - riderPay;
+        document.getElementById('hs-out').innerHTML = '<b>Admin Daily Report (' + fD + ' to ' + tD + ')</b>' +
+          '<table><tr><td><b>Total Orders</b></td><td>' + list.length + '</td></tr>' +
+          '<tr><td><b>Total Collection</b></td><td>Rs.' + coll + '</td></tr>' +
+          '<tr><td><b>Total Commission</b></td><td>Rs.' + comm + '</td></tr>' +
+          '<tr><td><b>Total Delivery Charges</b></td><td>Rs.' + del + '</td></tr>' +
+          '<tr><td><b>Total Rider Payable</b></td><td>Rs.' + riderPay + '</td></tr>' +
+          '<tr><td><b>Total Shop Payable</b></td><td>Rs.' + shopPay + '</td></tr>' +
+          '<tr><td><b>Net Profit / Loss</b></td><td><b>Rs.' + net + '</b></td></tr></table>' +
+          '<div class="row" style="justify-content:space-between;margin-top:20px;border-top:1px dashed #64748b;padding-top:10px;">' +
+          '<div><b>Sign:</b> ____________ (' + (cfg.admin_sign_name || '') + ')</div><div><b>Stamp:</b> [' + (cfg.stamp_text || '') + ']</div><div><b>Company:</b> ' + (cfg.company_name || '') + '</div></div>';
+      };
+
+      window.affAddDish = function () {
+        if (!sb) return;
+        var shop_id = document.getElementById('mn-s').value;
+        var name = document.getElementById('mn-n').value.trim();
+        var price = Number(document.getElementById('mn-p').value) || 0;
+        var u = document.getElementById('mn-u').value.trim();
+        var sh = shops.find(function (x) { return x.id === shop_id; });
+        if (!name || !price) { alert('Dish aur Price likhein'); return; }
+        sb.from('menu_items').insert([{ shop_id: shop_id, name: name, price: price, image_url: dishImg(name, sh ? sh.name : '', u) }]).then(function () { window.affSync(false); alert('Dish added!'); });
+      };
+
+      window.affScanPdf = function () {
+        var f = document.getElementById('mn-pdf').files[0];
+        var shop_id = document.getElementById('mn-s').value;
+        var sh = shops.find(function (x) { return x.id === shop_id; });
+        if (!f || !window.pdfjsLib) { alert('PDF file chunein'); return; }
+        f.arrayBuffer().then(function (buf) {
+          return window.pdfjsLib.getDocument({ data: buf }).promise;
+        }).then(function (pdf) {
+          var arr = [];
+          for (var p = 1; p <= pdf.numPages; p++) {
+            arr.push(pdf.getPage(p).then(function (pg) {
+              return pg.getTextContent().then(function (ct) {
+                return ct.items.map(function (it) { return it.str; }).join(' ');
+              });
+            }));
+          }
+          return Promise.all(arr);
+        }).then(function (pages) {
+          pdfDraft = [];
+          pages.join('\n').split(/\n+/).forEach(function (line) {
+            var m = line.match(/([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s&-]{2,40}).*?(\d{2,4})/);
+            if (m && Number(m[2]) >= 50) {
+              var nm = m[1].trim();
+              pdfDraft.push({ shop_id: shop_id, name: nm, price: Number(m[2]), image_url: dishImg(nm, sh ? sh.name : '', '') });
+            }
+          });
+          document.getElementById('pdf-out').innerHTML = pdfDraft.length
+            ? ('<div class="card"><b>PDF Items (' + pdfDraft.length + ')</b>' + pdfDraft.map(function (d) { return '<div>' + d.name + ' — Rs.' + d.price + '</div>'; }).join('') + '<button type="button" class="ok" style="margin-top:6px;" onclick="window.affSavePdf()">Save All Dishes</button></div>')
+            : '<div class="err">PDF se text items nahi mile.</div>';
+        });
+      };
+
+      window.affSavePdf = function () {
+        if (!pdfDraft.length || !sb) return;
+        sb.from('menu_items').insert(pdfDraft).then(function () { pdfDraft = []; window.affSync(false); alert('Dishes save ho gayin!'); });
+      };
+
+      window.affDelDish = function (id) { if (sb) sb.from('menu_items').delete().eq('id', id).then(function () { window.affSync(false); }); };
+
+      window.affSaveSet = function () {
+        cfg.company_name = document.getElementById('st-c').value.trim() || 'AL FAHAD FOOD';
+        cfg.call_phone = document.getElementById('st-ph').value.trim();
+        cfg.whatsapp_admin = document.getElementById('st-wa').value.trim();
+        cfg.commission_percent = Number(document.getElementById('st-cm').value) || 15;
+        cfg.admin_sign_name = document.getElementById('st-sn').value.trim();
+        cfg.stamp_text = document.getElementById('st-sp').value.trim();
+        var urlVal = document.getElementById('st-lu').value.trim();
+        readImg(document.getElementById('st-lf'), function (fileData) {
+          cfg.logo_url = fileData || urlVal || cfg.logo_url;
+          if (cfg.logo_url) document.getElementById('adm-logo').src = cfg.logo_url;
+          document.getElementById('adm-title').textContent = cfg.company_name + ' Admin';
+          if (!sb) { alert('Saved locally'); return; }
+          sb.from('app_settings').upsert({
+            id: 'default', company_name: cfg.company_name, call_phone: cfg.call_phone,
+            whatsapp_admin: cfg.whatsapp_admin, commission_percent: cfg.commission_percent,
+            admin_sign_name: cfg.admin_sign_name, stamp_text: cfg.stamp_text, logo_url: cfg.logo_url,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' }).then(function (r) { alert(r.error ? r.error.message : 'Settings saved!'); });
+        });
+      };
+    })();
+  </script>
+</body>
+</html>
