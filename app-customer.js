@@ -406,7 +406,6 @@ async function submitHotelOwnerSelfRegistration() {
   if (typeof syncAllData === 'function') await syncAllData();
   alert('Hotel/Shop registration request submit ho gayi hai! Admin approval ke baad live hogi.');
 }
-
 function renderProfileSection() {
   const box = document.getElementById('profile-registration-box');
   if (!box) return;
