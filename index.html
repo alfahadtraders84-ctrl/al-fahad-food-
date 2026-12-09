@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff621f" />
   <title>AL FAHAD FOOD — Khangarh</title>
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -21,8 +23,8 @@
   </div>
 
   <header class="aff-header-bar sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2 min-w-0">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-1.5 text-xs">
+      <div class="flex items-center gap-1.5 min-w-0">
         <img id="header-logo-img" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop" class="w-8 h-8 rounded-full object-cover border border-orange-500/50 shrink-0" />
         <button onclick="cycleCityArea()" class="flex items-center gap-1 text-orange-400 font-bold truncate">
           <span>📍</span>
@@ -32,13 +34,12 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="toggleUrduMode()" id="urdu-toggle-btn" class="px-2 py-1 rounded-full border border-neutral-700 text-white font-bold">اردو</button>
+        <button onclick="triggerAppDownload()" class="px-2 py-1 rounded-full bg-emerald-600/25 border border-emerald-500/50 text-emerald-300 font-bold">📲 App</button>
+        <button onclick="openPartnerPortal()" class="px-2 py-1 rounded-full bg-sky-600/25 border border-sky-500/50 text-sky-300 font-bold">Hisab</button>
         <button onclick="openWhatsAppAdmin()" class="text-emerald-400 text-base">💬</button>
-        <a id="header-call-btn" href="tel:03117562049" class="text-sky-400 text-base">📞</a>
         <button onclick="switchBottomTab('cart')" class="relative text-gray-200 text-base">
           🛒 <span id="top-cart-badge" class="text-[10px] bg-orange-500 text-white px-1 rounded-full">0</span>
         </button>
-        <button onclick="openNoticesModal()" class="text-gray-200 text-base">🔔</button>
         <button onclick="switchBottomTab('admin')" class="px-2.5 py-1 rounded-full aff-btn text-xs">Admin</button>
         <button onclick="openDrawerMenu()" class="text-gray-200 text-lg font-bold">☰</button>
       </div>
@@ -59,20 +60,14 @@
         <span class="px-3 py-1 rounded-full text-xs font-bold bg-orange-500/15 border border-orange-500/40 text-orange-400">🕒 Fast Local Delivery</span>
         <span id="hero-deal-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300">🏷️ Aaj Ki Special Deals</span>
       </div>
-
       <h2 id="hero-heading" class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
         Your Favorite Food, <span class="text-orange-500">Delivered</span> Fast
       </h2>
-      <p id="hero-sub" class="text-sm text-slate-300 max-w-xl">
-        Order from trusted restaurants, bakeries, and local stores across Khangarh.
-      </p>
-
       <div class="flex gap-2">
         <input id="home-search-input" oninput="renderShopsList()" type="text" placeholder="Search restaurants, dishes, or shops..."
           class="flex-1 bg-[#0f131b] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
         <button onclick="renderShopsList()" class="aff-btn px-5 py-2.5 rounded-xl text-sm">Search</button>
       </div>
-
       <div id="home-video-ad-box" class="hidden bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 text-xs">
         <p id="home-video-ad-title" class="font-bold text-orange-400 mb-1"></p>
         <p id="home-video-ad-url" class="text-slate-300 break-all"></p>
@@ -125,7 +120,6 @@
     <div id="cart-empty-box" class="aff-card p-8 text-center space-y-3">
       <div class="text-5xl">🛒</div>
       <p class="text-lg font-extrabold">Your cart is empty</p>
-      <p class="text-xs text-slate-400">Add items from a restaurant to get started</p>
       <button onclick="switchBottomTab('home')" class="aff-btn px-5 py-2.5 rounded-xl text-xs">Browse Restaurants</button>
     </div>
     <div id="cart-items-box" class="hidden aff-card p-4 space-y-3 text-xs"></div>
@@ -148,6 +142,10 @@
         <div class="bg-slate-900/90 p-2 rounded-xl"><p id="stat-wallet" class="font-extrabold text-sm">Rs.0.0k</p><p class="text-[10px] text-slate-400">Wallet</p></div>
       </div>
     </div>
+    <div class="grid grid-cols-2 gap-2 text-xs">
+      <button onclick="openPartnerPortal()" class="py-3 rounded-xl bg-sky-600 font-bold">🏪 Hotel / Rider Hisab</button>
+      <button onclick="triggerAppDownload()" class="py-3 rounded-xl bg-emerald-600 font-bold">📲 Download App</button>
+    </div>
     <button onclick="switchBottomTab('admin')" class="w-full py-3 rounded-xl aff-btn text-xs">🛠️ Open Admin Panel</button>
     <div id="profile-orders-box" class="aff-card p-5 text-center space-y-2 text-xs">
       <p id="profile-history-empty" class="text-slate-400">No orders yet</p>
@@ -155,6 +153,26 @@
     </div>
   </section>
 
+  <!-- HOTEL & RIDER HISAB PORTAL VIEW -->
+  <section id="view-partner" class="hidden max-w-5xl mx-auto p-3 space-y-4 text-xs">
+    <div class="aff-card p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-black text-sky-400">🏪 Hotel & 🛵 Rider Hisab Portal</h2>
+        <button onclick="switchBottomTab('home')" class="bg-slate-800 px-3 py-1 rounded-lg font-bold">← Home</button>
+      </div>
+      <div class="flex gap-2">
+        <select id="partner-role-sel" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
+          <option value="shop">Hotel / Shop Owner</option>
+          <option value="rider">Delivery Rider</option>
+        </select>
+        <input id="partner-phone-inp" type="tel" placeholder="Apna Registered Mobile No darj karein" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <button onclick="loadPartnerStatement()" class="aff-btn px-4 py-2 rounded-xl">Check Hisab</button>
+      </div>
+    </div>
+    <div id="partner-statement-box" class="space-y-3"></div>
+  </section>
+
+  <!-- ADMIN PANEL VIEW -->
   <section id="view-admin" class="hidden max-w-5xl mx-auto p-3 space-y-4">
     <div id="admin-lock-box" class="aff-card p-5 max-w-sm mx-auto space-y-3 text-center text-xs">
       <h2 class="text-lg font-extrabold text-orange-400">Admin Panel Unlock</h2>
@@ -165,23 +183,24 @@
     <div id="admin-main-box" class="hidden space-y-4">
       <div>
         <h2 class="text-2xl font-black">Admin Panel</h2>
-        <p class="text-xs text-slate-400">Manage shops, menus, areas, pricing & settings</p>
+        <p class="text-xs text-slate-400">Manage orders, menus, shop/rider payouts & settings</p>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
         <div class="aff-card p-3.5"><p id="adm-stat-shops" class="text-xl font-black text-orange-400">0</p><p class="text-xs text-slate-400">Total Shops</p></div>
         <div class="aff-card p-3.5"><p id="adm-stat-riders" class="text-xl font-black text-sky-400">0</p><p class="text-xs text-slate-400">Total Riders</p></div>
         <div class="aff-card p-3.5"><p id="adm-stat-orders" class="text-xl font-black text-amber-400">0</p><p class="text-xs text-slate-400">Total Orders</p></div>
         <div class="aff-card p-3.5"><p id="adm-stat-active" class="text-xl font-black text-emerald-400">0</p><p class="text-xs text-slate-400">Active Orders</p></div>
-        <div class="aff-card p-3.5 col-span-2 sm:col-span-2"><p id="adm-stat-revenue" class="text-xl font-black text-orange-400">Rs. 0</p><p class="text-xs text-slate-400">Platform Revenue</p></div>
+        <div class="aff-card p-3.5 col-span-2"><p id="adm-stat-revenue" class="text-xl font-black text-orange-400">Rs. 0</p><p class="text-xs text-slate-400">Platform Revenue</p></div>
       </div>
 
       <div id="admin-tabs-bar" class="aff-card p-3 flex flex-wrap gap-1.5">
         <button onclick="openAdminTab('orders')" data-admtab="orders" class="aff-subtab-btn active">Orders</button>
+        <button onclick="openAdminTab('settlements')" data-admtab="settlements" class="aff-subtab-btn">💰 Hisab & Print Summary</button>
         <button onclick="openAdminTab('hotels')" data-admtab="hotels" class="aff-subtab-btn">Hotels & Shops</button>
         <button onclick="openAdminTab('menu')" data-admtab="menu" class="aff-subtab-btn">Menu & PDF Review</button>
         <button onclick="openAdminTab('riders')" data-admtab="riders" class="aff-subtab-btn">Riders</button>
         <button onclick="openAdminTab('delivery_fees')" data-admtab="delivery_fees" class="aff-subtab-btn">Delivery Fees & Cities</button>
-        <button onclick="openAdminTab('financials')" data-admtab="financials" class="aff-subtab-btn">Logo, Commission & Settings</button>
+        <button onclick="openAdminTab('financials')" data-admtab="financials" class="aff-subtab-btn">Logo, APK & Settings</button>
         <button onclick="openAdminTab('deals')" data-admtab="deals" class="aff-subtab-btn">Deals, Banners & Ads</button>
       </div>
 
@@ -206,13 +225,6 @@
         <button onclick="closeCheckoutModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 font-bold">Cancel</button>
         <button onclick="submitCustomerOrder()" class="w-1/2 py-2.5 rounded-xl aff-btn">Confirm Order</button>
       </div>
-    </div>
-  </div>
-
-  <div class="fixed bottom-14 left-0 right-0 z-20 bg-[#0b0d12]/95 border-t border-orange-500/25 py-1.5 overflow-hidden">
-    <div class="aff-ticker-run text-[11px] font-bold text-orange-300 whitespace-nowrap">
-      <span>🏍️💨</span>
-      <span class="aff-ticker-urdu" dir="rtl">ال فہد فوڈ رائیڈر آرڈر لے کر واپس آ رہا ہے — کھنگڑھ میں تیز ترین ڈیلیوری</span>
     </div>
   </div>
 
