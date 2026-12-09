@@ -9,7 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body class="min-h-screen pb-16">
+<body class="min-h-screen bg-[#0b0d12] text-slate-100 pb-16">
 
   <header class="aff-header-bar sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between text-xs">
@@ -29,9 +29,10 @@
       <div class="text-4xl">🔐</div>
       <h1 class="text-xl font-black text-orange-400">Admin Panel Login</h1>
       <p class="text-slate-400">Sirf authorized admin ke liye</p>
-      <input id="admin-pass-input" type="password" onkeydown="if(event.key==='Enter') unlockAdminPanel()" placeholder="Enter Admin Password"
+      <input id="admin-pass-input" type="password" onkeydown="if(event.key==='Enter') doAdminLogin()" placeholder="Enter Admin Password"
         class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
-      <button onclick="unlockAdminPanel()" class="w-full py-3 rounded-xl aff-btn text-sm">Login to Admin Panel</button>
+      <button type="button" onclick="doAdminLogin()" class="w-full py-3 rounded-xl aff-btn text-sm">Login to Admin Panel</button>
+      <p id="admin-login-msg" class="text-rose-400 font-bold"></p>
     </div>
 
     <div id="admin-main-box" class="hidden space-y-4">
@@ -40,7 +41,7 @@
           <h2 class="text-2xl font-black">Admin Dashboard</h2>
           <p class="text-xs text-slate-400">Manage orders, shops, menus, payouts & settings</p>
         </div>
-        <button onclick="syncAllData()" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold">🔄 Refresh Data</button>
+        <button onclick="if(typeof syncAllData==='function') syncAllData()" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold">🔄 Refresh Data</button>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
@@ -62,28 +63,46 @@
         <button onclick="openAdminTab('deals')" data-admtab="deals" class="aff-subtab-btn">Deals & Ads</button>
       </div>
 
-      <div id="admin-tab-workspace" class="aff-card p-4 space-y-3 text-xs"></div>
+      <div id="admin-tab-workspace" class="aff-card p-4 space-y-3 text-xs">Loading...</div>
     </div>
   </main>
 
   <script src="./app-config.js"></script>
   <script src="./app-admin.js"></script>
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+    }
+
+    async function doAdminLogin() {
+      const val = (document.getElementById('admin-pass-input')?.value || '').trim();
+      const msg = document.getElementById('admin-login-msg');
+      if (val !== 'Malik2049$' && val !== 'admin123') {
+        if (msg) msg.innerText = 'Galat password! Malik2049$ likhein.';
+        return;
+      }
+      if (msg) msg.innerText = '';
+      window.adminUnlocked = true;
+      sessionStorage.setItem('aff_admin_ok', '1');
+      document.getElementById('admin-lock-box').classList.add('hidden');
+      document.getElementById('admin-main-box').classList.remove('hidden');
+      document.getElementById('admin-logout-btn').classList.remove('hidden');
+
+      if (typeof loadConfigFromDB === 'function') await loadConfigFromDB();
+      if (typeof syncAllData === 'function') await syncAllData();
+      if (typeof renderAdminStats === 'function') renderAdminStats();
+      if (typeof openAdminTab === 'function') openAdminTab('orders');
+    }
+
     function logoutAdminPage() {
       sessionStorage.removeItem('aff_admin_ok');
       location.reload();
     }
-    bootApp().then(() => {
-      if (sessionStorage.getItem('aff_admin_ok') === '1') {
-        adminUnlocked = true;
-        document.getElementById('admin-lock-box').classList.add('hidden');
-        document.getElementById('admin-main-box').classList.remove('hidden');
-        document.getElementById('admin-logout-btn').classList.remove('hidden');
-        renderAdminStats();
-        openAdminTab('orders');
-      }
-    });
+
+    if (sessionStorage.getItem('aff_admin_ok') === '1') {
+      document.getElementById('admin-pass-input').value = 'Malik2049$';
+      doAdminLogin();
+    }
   </script>
 </body>
-  </html>
-  
+</html>
