@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel — Al Fahad Food</title>
+  <title>Al Fahad Food — Admin Panel</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     body { margin: 0; font-family: Arial, sans-serif; background: #0b0d12; color: #f8fafc; padding: 12px; }
-    .box { max-width: 420px; margin: 32px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
-    .dash { max-width: 1000px; margin: 10px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 16px; }
+    .box { max-width: 420px; margin: 34px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
+    .dash { max-width: 1020px; margin: 10px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 16px; }
     .hidden { display: none; }
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px; margin: 5px 0; border-radius: 9px; border: 1px solid #334155; background: #0f131b; color: #fff; font-size: 13px; }
     button { padding: 8px 12px; border: 0; border-radius: 9px; background: #ff621f; color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; }
@@ -34,8 +34,8 @@
   <div id="login-screen" class="box">
     <h2 style="margin:0 0 6px;color:#ff621f;">Admin Login</h2>
     <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;">Al Fahad Food — Admin Control</p>
-    <input id="pass-box" type="password" placeholder="Enter Admin Password" />
-    <button id="btn-login" type="button" style="width:100%;padding:11px;font-size:14px;">Login</button>
+    <input id="pass-box" type="password" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter')window.affLogin()" />
+    <button type="button" onclick="window.affLogin()" style="width:100%;padding:11px;font-size:14px;">Login</button>
     <div id="login-status" class="err"></div>
   </div>
 
@@ -45,7 +45,7 @@
         <img id="adm-logo" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&h=120&fit=crop" class="thumb" />
         <div>
           <h2 id="adm-title" style="margin:0;color:#ff621f;">Al Fahad Food Admin</h2>
-          <div id="dash-status" class="msg" style="margin:0;">Dashboard open ho gaya!</div>
+          <div id="dash-status" class="msg" style="margin:0;">Ready</div>
         </div>
       </div>
       <div class="row" style="margin:0;">
@@ -71,7 +71,7 @@
       <button type="button" id="t-settings" class="sec" onclick="window.affTab('settings')">Settings</button>
     </div>
 
-    <div id="tab-content" class="card">Dashboard open ho gaya!</div>
+    <div id="tab-content" class="card">Loading...</div>
   </div>
 
   <script>
@@ -87,8 +87,7 @@
         }
       } catch (e) {}
 
-      var shops = [], riders = [], orders = [], menu = [], pdfDraft = [];
-      var curTab = 'orders';
+      var shops = [], riders = [], orders = [], menu = [], pdfDraft = [], curTab = 'orders';
       var cfg = {
         company_name: 'AL FAHAD FOOD',
         company_address: 'Khangarh, Punjab',
@@ -101,26 +100,6 @@
         platform_fee: 10,
         areas: [{ area: 'Khangarh City', fee: 50 }]
       };
-
-      var btnLogin = document.getElementById('btn-login');
-      var passBox = document.getElementById('pass-box');
-      var loginStatus = document.getElementById('login-status');
-
-      function openAdmin() {
-        var val = passBox ? passBox.value.trim() : '';
-        if (PASS.indexOf(val) === -1) {
-          loginStatus.textContent = 'Wrong Password';
-          return;
-        }
-        loginStatus.textContent = '';
-        document.getElementById('login-screen').className = 'box hidden';
-        document.getElementById('dash-screen').className = 'dash';
-        window.affTab('orders');
-        window.affSync(false);
-      }
-
-      if (btnLogin) btnLogin.addEventListener('click', openAdmin);
-      if (passBox) passBox.addEventListener('keydown', function (e) { if (e.key === 'Enter') openAdmin(); });
 
       function dishImg(name, shop, custom) {
         if (custom && custom.trim()) return custom.trim();
@@ -151,6 +130,21 @@
           .reduce(function (s, o) { return s + Number(o.commission_amount || 0) + Number(cfg.platform_fee || 10); }, 0);
         document.getElementById('st-rev').textContent = 'Rs. ' + rev;
       }
+
+      window.affLogin = function () {
+        var box = document.getElementById('pass-box');
+        var err = document.getElementById('login-status');
+        var val = box ? box.value.trim() : '';
+        if (PASS.indexOf(val) === -1) {
+          err.textContent = 'Wrong Password';
+          return;
+        }
+        err.textContent = '';
+        document.getElementById('login-screen').className = 'box hidden';
+        document.getElementById('dash-screen').className = 'dash';
+        window.affTab('orders');
+        window.affSync(false);
+      };
 
       window.affSync = function (showAlert) {
         stats();
@@ -188,14 +182,10 @@
           if (b) b.className = k === curTab ? '' : 'sec';
         });
         var box = document.getElementById('tab-content');
-
         if (curTab === 'shops') {
-          box.innerHTML = '<b>Add New Hotel / Shop</b>' +
-            '<div class="grid2">' +
-            '<input id="sh-n" placeholder="Shop / Hotel Name *" />' +
-            '<input id="sh-o" placeholder="Owner Name *" />' +
-            '<input id="sh-p" placeholder="Contact No *" />' +
-            '<input id="sh-c" placeholder="Category (restaurant / grocery / pharmacy)" />' +
+          box.innerHTML = '<b>Add New Hotel / Shop</b><div class="grid2">' +
+            '<input id="sh-n" placeholder="Shop / Hotel Name *" /><input id="sh-o" placeholder="Owner Name *" />' +
+            '<input id="sh-p" placeholder="Contact No *" /><input id="sh-c" placeholder="Category (restaurant / grocery / pharmacy)" />' +
             '<input id="sh-pw" placeholder="Shop Owner Login Password" />' +
             '<label style="font-size:12px;"><input id="sh-pr" type="checkbox" style="width:auto;" /> Search Priority (Pehly nazar aaye)</label>' +
             '</div><button type="button" class="ok" onclick="window.affAddShop()">Save Shop</button>' +
@@ -203,90 +193,57 @@
             shops.map(function (s) {
               return '<div class="card"><b>' + s.name + '</b> • Owner: ' + (s.owner_name || '-') + ' • Ph: ' + (s.owner_phone || '-') +
                 '<div style="font-size:11px;color:#94a3b8;">Approved: ' + (s.is_approved !== false ? 'Yes' : 'No') + ' • Blocked: ' + (s.is_blocked ? 'Yes' : 'No') + ' • Priority: ' + (s.search_priority ? 'YES' : 'No') + '</div>' +
-                '<div class="row">' +
-                (s.is_approved === false ? '<button type="button" class="ok" onclick="window.affShopAct(\'' + s.id + '\',\'app\')">Approve</button>' : '') +
+                '<div class="row">' + (s.is_approved === false ? '<button type="button" class="ok" onclick="window.affShopAct(\'' + s.id + '\',\'app\')">Approve</button>' : '') +
                 '<button type="button" class="' + (s.is_blocked ? 'ok' : 'warn') + '" onclick="window.affShopAct(\'' + s.id + '\',\'blk\')">' + (s.is_blocked ? 'Unblock' : 'Block') + '</button>' +
-                '<button type="button" class="info" onclick="window.affShopAct(\'' + s.id + '\',\'prio\')">Toggle Priority</button>' +
-                '</div></div>';
+                '<button type="button" class="info" onclick="window.affShopAct(\'' + s.id + '\',\'prio\')">Toggle Priority</button></div></div>';
             }).join('');
         } else if (curTab === 'riders') {
-          box.innerHTML = '<b>Add / Approve Rider</b>' +
-            '<div class="grid2">' +
-            '<input id="rd-n" placeholder="Rider Full Name *" />' +
-            '<input id="rd-f" placeholder="Father Name *" />' +
-            '<input id="rd-p" placeholder="Contact No *" />' +
-            '<input id="rd-b" placeholder="Bike No *" />' +
-            '<input id="rd-c" placeholder="Bike Company *" />' +
-            '<select id="rd-m"><option value="percent">Order Percentage</option><option value="area">Area Wise Fee</option></select>' +
-            '<input id="rd-pct" type="number" value="80" placeholder="Order %" />' +
-            '<input id="rd-af" type="number" value="50" placeholder="Area Fee Rs." />' +
-            '</div>' +
-            '<div class="grid2">' +
-            '<label style="font-size:11px;">Self Image <input id="rd-i1" type="file" accept="image/*" /></label>' +
+          box.innerHTML = '<b>Add / Approve Rider</b><div class="grid2">' +
+            '<input id="rd-n" placeholder="Rider Full Name *" /><input id="rd-f" placeholder="Father Name *" />' +
+            '<input id="rd-p" placeholder="Contact No *" /><input id="rd-b" placeholder="Bike No *" />' +
+            '<input id="rd-c" placeholder="Bike Company *" /><select id="rd-m"><option value="percent">Order Percentage</option><option value="area">Area Wise Fee</option></select>' +
+            '<input id="rd-pct" type="number" value="80" placeholder="Order %" /><input id="rd-af" type="number" value="50" placeholder="Area Fee Rs." /></div>' +
+            '<div class="grid2"><label style="font-size:11px;">Self Image <input id="rd-i1" type="file" accept="image/*" /></label>' +
             '<label style="font-size:11px;">ID Card <input id="rd-i2" type="file" accept="image/*" /></label>' +
             '<label style="font-size:11px;">Bike Image <input id="rd-i3" type="file" accept="image/*" /></label>' +
-            '<label style="font-size:11px;">DL Image <input id="rd-i4" type="file" accept="image/*" /></label>' +
-            '</div><button type="button" class="ok" onclick="window.affAddRider()">Save Rider</button>' +
+            '<label style="font-size:11px;">DL Image <input id="rd-i4" type="file" accept="image/*" /></label></div>' +
+            '<button type="button" class="ok" onclick="window.affAddRider()">Save Rider</button>' +
             '<div style="margin-top:10px;"><b>Riders (' + riders.length + ')</b></div>' +
             riders.map(function (r) {
               return '<div class="card"><b>' + r.full_name + '</b> (' + (r.father_name || '') + ') • Ph: ' + (r.mobile_no || '') + ' • Bike: ' + (r.bike_no || '') + ' (' + (r.bike_company || '') + ')' +
                 '<div style="font-size:11px;color:#94a3b8;">Mode: ' + (r.fee_mode || 'percent') + ' • %: ' + (r.commission_percent || 80) + ' • Area Fee: Rs.' + (r.area_fee || 50) + ' • Approved: ' + (r.is_approved ? 'Yes' : 'No') + ' • Blocked: ' + (r.is_blocked ? 'Yes' : 'No') + '</div>' +
-                '<div class="row">' +
-                (r.self_photo_url ? '<img src="' + r.self_photo_url + '" class="thumb" />' : '') +
-                (r.id_card_url ? '<img src="' + r.id_card_url + '" class="thumb" />' : '') +
-                (r.bike_photo_url ? '<img src="' + r.bike_photo_url + '" class="thumb" />' : '') +
-                (r.dl_photo_url ? '<img src="' + r.dl_photo_url + '" class="thumb" />' : '') +
-                '</div><div class="row">' +
-                (!r.is_approved ? '<button type="button" class="ok" onclick="window.affRiderAct(\'' + r.id + '\',\'app\')">Approve</button>' : '') +
-                '<button type="button" class="' + (r.is_blocked ? 'ok' : 'warn') + '" onclick="window.affRiderAct(\'' + r.id + '\',\'blk\')">' + (r.is_blocked ? 'Unblock' : 'Block') + '</button>' +
-                '</div></div>';
+                '<div class="row">' + (r.self_photo_url ? '<img src="' + r.self_photo_url + '" class="thumb" />' : '') + (r.id_card_url ? '<img src="' + r.id_card_url + '" class="thumb" />' : '') +
+                (r.bike_photo_url ? '<img src="' + r.bike_photo_url + '" class="thumb" />' : '') + (r.dl_photo_url ? '<img src="' + r.dl_photo_url + '" class="thumb" />' : '') + '</div>' +
+                '<div class="row">' + (!r.is_approved ? '<button type="button" class="ok" onclick="window.affRiderAct(\'' + r.id + '\',\'app\')">Approve</button>' : '') +
+                '<button type="button" class="' + (r.is_blocked ? 'ok' : 'warn') + '" onclick="window.affRiderAct(\'' + r.id + '\',\'blk\')">' + (r.is_blocked ? 'Unblock' : 'Block') + '</button></div></div>';
             }).join('');
         } else if (curTab === 'hisab') {
           var td = new Date().toISOString().slice(0, 10);
-          box.innerHTML = '<b>Hisab & Print</b>' +
-            '<div class="grid2">' +
-            '<select id="hs-s"><option value="">-- Select Hotel / Shop --</option>' + shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') + '</select>' +
-            '<input id="hs-from" type="date" value="' + td + '" /><input id="hs-to" type="date" value="' + td + '" />' +
-            '</div><div class="row">' +
-            '<button type="button" class="info" onclick="window.affHotelHisab()">Hotel Hisab</button>' +
+          box.innerHTML = '<b>Hisab & Print</b><div class="grid2"><select id="hs-s"><option value="">-- Select Hotel / Shop --</option>' +
+            shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') + '</select>' +
+            '<input id="hs-from" type="date" value="' + td + '" /><input id="hs-to" type="date" value="' + td + '" /></div>' +
+            '<div class="row"><button type="button" class="info" onclick="window.affHotelHisab()">Hotel Hisab</button>' +
             '<button type="button" class="ok" onclick="window.affDailyReport()">Admin Daily Report</button>' +
-            '<button type="button" class="sec" onclick="window.print()">Print</button>' +
-            '</div><div id="hs-out" class="card">Report button dabayein.</div>';
+            '<button type="button" class="sec" onclick="window.print()">Print</button></div><div id="hs-out" class="card">Report button dabayein.</div>';
         } else if (curTab === 'menu') {
-          box.innerHTML = '<b>Add Dish, Scan PDF & Auto Image</b>' +
-            '<div class="grid2">' +
-            '<select id="mn-s">' + shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') + '</select>' +
-            '<input id="mn-n" placeholder="Dish / Product Name *" /><input id="mn-p" type="number" placeholder="Price Rs. *" />' +
-            '<input id="mn-u" placeholder="Optional Image URL" />' +
-            '</div><div class="row">' +
-            '<button type="button" class="ok" onclick="window.affAddDish()">Add Dish</button>' +
-            '<input id="mn-pdf" type="file" accept="application/pdf" style="max-width:250px;" />' +
-            '<button type="button" class="info" onclick="window.affScanPdf()">Scan PDF</button>' +
-            '</div><div id="pdf-out"></div>' +
+          box.innerHTML = '<b>Add Dish, Scan PDF & Auto Image</b><div class="grid2"><select id="mn-s">' +
+            shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') + '</select>' +
+            '<input id="mn-n" placeholder="Dish / Product Name *" /><input id="mn-p" type="number" placeholder="Price Rs. *" /><input id="mn-u" placeholder="Optional Image URL" /></div>' +
+            '<div class="row"><button type="button" class="ok" onclick="window.affAddDish()">Add Dish</button>' +
+            '<input id="mn-pdf" type="file" accept="application/pdf" style="max-width:250px;" /><button type="button" class="info" onclick="window.affScanPdf()">Scan PDF</button></div><div id="pdf-out"></div>' +
             menu.map(function (m) {
               var sh = shops.find(function (x) { return x.id === m.shop_id; });
               return '<div class="card row" style="justify-content:space-between;"><div class="row" style="margin:0;"><img src="' + (m.image_url || dishImg(m.name, sh ? sh.name : '', '')) + '" class="thumb" /><div><b>' + m.name + '</b> — Rs.' + m.price + '</div></div><button type="button" class="warn" onclick="window.affDelDish(\'' + m.id + '\')">Delete</button></div>';
             }).join('');
         } else if (curTab === 'settings') {
-          box.innerHTML = '<b>Settings (Logo, Contact, WhatsApp, Company)</b>' +
-            '<div class="grid2">' +
-            '<input id="st-c" value="' + (cfg.company_name || '') + '" placeholder="Company Name" />' +
-            '<input id="st-ph" value="' + (cfg.call_phone || '') + '" placeholder="Contact No" />' +
-            '<input id="st-wa" value="' + (cfg.whatsapp_admin || '') + '" placeholder="WhatsApp No" />' +
-            '<input id="st-cm" type="number" value="' + (cfg.commission_percent || 15) + '" placeholder="Commission %" />' +
-            '<input id="st-sn" value="' + (cfg.admin_sign_name || '') + '" placeholder="Admin Sign" />' +
-            '<input id="st-sp" value="' + (cfg.stamp_text || '') + '" placeholder="Stamp Text" />' +
-            '<input id="st-lu" value="' + (cfg.logo_url || '') + '" placeholder="Logo URL" />' +
-            '<label style="font-size:11px;">Upload Logo <input id="st-lf" type="file" accept="image/*" /></label>' +
-            '</div><button type="button" class="ok" onclick="window.affSaveSet()">Save Settings</button>';
+          box.innerHTML = '<b>Settings (Logo, Contact, WhatsApp, Company)</b><div class="grid2">' +
+            '<input id="st-c" value="' + (cfg.company_name || '') + '" placeholder="Company Name" /><input id="st-ph" value="' + (cfg.call_phone || '') + '" placeholder="Contact No" />' +
+            '<input id="st-wa" value="' + (cfg.whatsapp_admin || '') + '" placeholder="WhatsApp No" /><input id="st-cm" type="number" value="' + (cfg.commission_percent || 15) + '" placeholder="Commission %" />' +
+            '<input id="st-sn" value="' + (cfg.admin_sign_name || '') + '" placeholder="Admin Sign" /><input id="st-sp" value="' + (cfg.stamp_text || '') + '" placeholder="Stamp Text" />' +
+            '<input id="st-lu" value="' + (cfg.logo_url || '') + '" placeholder="Logo URL" /><label style="font-size:11px;">Upload Logo <input id="st-lf" type="file" accept="image/*" /></label></div>' +
+            '<button type="button" class="ok" onclick="window.affSaveSet()">Save Settings</button>';
         } else {
-          var aOpts = (cfg.areas || []).map(function (a) { return '<option value="' + a.area + '" data-f="' + a.fee + '">' + a.area + ' (' + a.fee + ')</option>'; }).join('');
-          box.innerHTML = '<b>Orders (' + orders.length + ')</b>' +
-            orders.map(function (o) {
-              return '<div class="card"><b>' + (o.order_no || o.id) + '</b> • ' + (o.customer_name || '') + ' (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') +
-                '<div>Sub: Rs.' + (o.subtotal || 0) + ' | Del: Rs.' + (o.delivery_fee || 0) + ' | Total: <b>Rs.' + (o.total_amount || 0) + '</b> | Area: <b>' + (o.delivery_area || '') + '</b> | Status: <b>' + (o.status || '') + '</b></div>' +
-                '<div class="grid2"><select id="oa-' + o.id + '"><option value="' + (o.delivery_area || '') + '">Area: ' + (o.delivery_area || '') + '</option>' + aOpts + '</select>' +
-                          var aOpts = (cfg.areas || []).map(function (a) { return '<option value="' + a.area + '" data-f="' + a.fee + '">' + a.area + ' (' + a.fee + ')</option>'; }).join('');
+              var aOpts = (cfg.areas || []).map(function (a) { return '<option value="' + a.area + '" data-f="' + a.fee + '">' + a.area + ' (' + a.fee + ')</option>'; }).join('');
           box.innerHTML = '<b>Orders (' + orders.length + ')</b>' +
             orders.map(function (o) {
               return '<div class="card"><b>' + (o.order_no || o.id) + '</b> • ' + (o.customer_name || '') + ' (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') +
