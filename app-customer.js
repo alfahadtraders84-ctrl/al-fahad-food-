@@ -457,3 +457,13 @@ function switchBottomTab(tab) {
   switchCustomerTab(tab);
 }
 window.switchBottomTab = switchBottomTab;
+function resetShopFilter() {
+  window.selectedCategory = 'All';
+  const searchEl = document.getElementById('shop-search-input');
+  if (searchEl) searchEl.value = '';
+  document.querySelectorAll('[data-cat]').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-cat') === 'All');
+  });
+  if (typeof renderShopsList === 'function') renderShopsList();
+}
+window.resetShopFilter = resetShopFilter;
