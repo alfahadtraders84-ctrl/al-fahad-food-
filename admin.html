@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel — Al Fahad Food</title>
+  <title>Admin Login — Al Fahad Food</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -77,15 +77,15 @@
 
   <script>
     (function () {
-      var URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
-      var KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
+      var SUPA_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
+      var SUPA_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
       var PASS = ['Malik2049$', 'admin123'];
       var STATUSES = ['Preparing', 'Ready to Collect', 'On the Way', 'Delivered', 'Return'];
 
       var sb = null;
       try {
         if (window.supabase && typeof window.supabase.createClient === 'function') {
-          sb = window.supabase.createClient(URL, KEY);
+          sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
         }
       } catch (e) { sb = null; }
 
@@ -95,7 +95,7 @@
         }
       } catch (e) {}
 
-      var shops = [], riders = [], orders = [], menu = [], payouts = [], pdfDraft = [];
+      var shops = [], riders = [], orders = [], menu = [], pdfDraft = [];
       var curTab = 'orders';
       var cfg = {
         company_name: 'AL FAHAD FOOD',
@@ -116,6 +116,14 @@
       var loginStatus = document.getElementById('login-status');
       var dashStatus = document.getElementById('dash-status');
       var tabContent = document.getElementById('tab-content');
+
+      window.onerror = function (m, u, l) {
+        if (loginStatus && !loginScreen.className.match(/hidden/)) {
+          loginStatus.textContent = 'Error (Line ' + l + '): ' + m;
+        } else if (dashStatus) {
+          dashStatus.textContent = 'Error (Line ' + l + '): ' + m;
+        }
+      };
 
       function readFileBase64(inputEl, cb) {
         if (!inputEl || !inputEl.files || !inputEl.files[0]) { cb(''); return; }
@@ -165,17 +173,15 @@
           sb.from('riders').select('*').order('created_at', { ascending: false }),
           sb.from('orders').select('*').order('created_at', { ascending: false }),
           sb.from('menu_items').select('*'),
-          sb.from('payouts').select('*').order('created_at', { ascending: false }),
           sb.from('app_settings').select('*').eq('id', 'default').maybeSingle()
         ]).then(function (res) {
           if (res[0] && res[0].data) shops = res[0].data;
           if (res[1] && res[1].data) riders = res[1].data;
           if (res[2] && res[2].data) orders = res[2].data;
           if (res[3] && res[3].data) menu = res[3].data;
-          if (res[4] && res[4].data) payouts = res[4].data;
-          if (res[5] && res[5].data) {
-            cfg = Object.assign({}, cfg, res[5].data);
-            if (res[5].data.area_fees_json) { try { cfg.areas = JSON.parse(res[5].data.area_fees_json); } catch (e) {} }
+          if (res[4] && res[4].data) {
+            cfg = Object.assign({}, cfg, res[4].data);
+            if (res[4].data.area_fees_json) { try { cfg.areas = JSON.parse(res[4].data.area_fees_json); } catch (e) {} }
             applyHeaderBrand();
           }
           var errs = res.map(function (r) { return r && r.error; }).filter(Boolean);
@@ -303,7 +309,4 @@
                 (r.self_photo_url ? '<img src="' + r.self_photo_url + '" class="doc-thumb" title="Self" />' : '') +
                 (r.id_card_url ? '<img src="' + r.id_card_url + '" class="doc-thumb" title="ID" />' : '') +
                 (r.bike_photo_url ? '<img src="' + r.bike_photo_url + '" class="doc-thumb" title="Bike" />' : '') +
-                (r.dl_photo_url ? '<img src="' + r.dl_photo_url + '" class="doc-thumb" title="DL" />' : '') +
-                '</div>' +
-                '<div class="row">' +
-                (!r.is_approved ? '<button type="button" class="ok" onclick="window._rid
+                (r.dl_photo_url ? '<img src="' + r.dl_photo_url + '" class="doc-thumb" title="DL" />
