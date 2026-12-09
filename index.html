@@ -8,10 +8,9 @@
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body class="pb-28">
+<body class="pb-24">
 
   <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0b0d12] px-6 text-center">
     <img id="splash-logo" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop" class="w-16 h-16 rounded-2xl object-cover mb-4 border border-orange-500/50" />
@@ -23,8 +22,8 @@
   </div>
 
   <header class="aff-header-bar sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-1.5 text-xs">
-      <div class="flex items-center gap-1.5 min-w-0">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
         <img id="header-logo-img" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop" class="w-8 h-8 rounded-full object-cover border border-orange-500/50 shrink-0" />
         <button onclick="cycleCityArea()" class="flex items-center gap-1 text-orange-400 font-bold truncate">
           <span>📍</span>
@@ -33,15 +32,13 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="triggerAppDownload()" class="px-2 py-1 rounded-full bg-emerald-600/25 border border-emerald-500/50 text-emerald-300 font-bold">📲 App</button>
-        <button onclick="openPartnerPortal()" class="px-2 py-1 rounded-full bg-sky-600/25 border border-sky-500/50 text-sky-300 font-bold">Hisab</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="triggerAppDownload()" class="px-2.5 py-1 rounded-full bg-emerald-600/25 border border-emerald-500/50 text-emerald-300 font-bold">📲 App</button>
+        <button onclick="openPartnerPortal()" class="px-2.5 py-1 rounded-full bg-sky-600/25 border border-sky-500/50 text-sky-300 font-bold">Hisab</button>
         <button onclick="openWhatsAppAdmin()" class="text-emerald-400 text-base">💬</button>
         <button onclick="switchBottomTab('cart')" class="relative text-gray-200 text-base">
-          🛒 <span id="top-cart-badge" class="text-[10px] bg-orange-500 text-white px-1 rounded-full">0</span>
+          🛒 <span id="top-cart-badge" class="text-[10px] bg-orange-500 text-white px-1.5 rounded-full">0</span>
         </button>
-        <button onclick="switchBottomTab('admin')" class="px-2.5 py-1 rounded-full aff-btn text-xs">Admin</button>
-        <button onclick="openDrawerMenu()" class="text-gray-200 text-lg font-bold">☰</button>
       </div>
     </div>
 
@@ -146,14 +143,12 @@
       <button onclick="openPartnerPortal()" class="py-3 rounded-xl bg-sky-600 font-bold">🏪 Hotel / Rider Hisab</button>
       <button onclick="triggerAppDownload()" class="py-3 rounded-xl bg-emerald-600 font-bold">📲 Download App</button>
     </div>
-    <button onclick="switchBottomTab('admin')" class="w-full py-3 rounded-xl aff-btn text-xs">🛠️ Open Admin Panel</button>
     <div id="profile-orders-box" class="aff-card p-5 text-center space-y-2 text-xs">
       <p id="profile-history-empty" class="text-slate-400">No orders yet</p>
       <p id="profile-wallet-detail" class="text-slate-300"></p>
     </div>
   </section>
 
-  <!-- HOTEL & RIDER HISAB PORTAL VIEW -->
   <section id="view-partner" class="hidden max-w-5xl mx-auto p-3 space-y-4 text-xs">
     <div class="aff-card p-4 space-y-3">
       <div class="flex justify-between items-center">
@@ -165,47 +160,11 @@
           <option value="shop">Hotel / Shop Owner</option>
           <option value="rider">Delivery Rider</option>
         </select>
-        <input id="partner-phone-inp" type="tel" placeholder="Apna Registered Mobile No darj karein" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
+        <input id="partner-phone-inp" type="tel" placeholder="Registered Mobile No" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" />
         <button onclick="loadPartnerStatement()" class="aff-btn px-4 py-2 rounded-xl">Check Hisab</button>
       </div>
     </div>
     <div id="partner-statement-box" class="space-y-3"></div>
-  </section>
-
-  <!-- ADMIN PANEL VIEW -->
-  <section id="view-admin" class="hidden max-w-5xl mx-auto p-3 space-y-4">
-    <div id="admin-lock-box" class="aff-card p-5 max-w-sm mx-auto space-y-3 text-center text-xs">
-      <h2 class="text-lg font-extrabold text-orange-400">Admin Panel Unlock</h2>
-      <input id="admin-pass-input" type="password" placeholder="Enter Admin Password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-      <button onclick="unlockAdminPanel()" class="w-full py-2.5 rounded-xl aff-btn">Open Admin Panel</button>
-    </div>
-
-    <div id="admin-main-box" class="hidden space-y-4">
-      <div>
-        <h2 class="text-2xl font-black">Admin Panel</h2>
-        <p class="text-xs text-slate-400">Manage orders, menus, shop/rider payouts & settings</p>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
-        <div class="aff-card p-3.5"><p id="adm-stat-shops" class="text-xl font-black text-orange-400">0</p><p class="text-xs text-slate-400">Total Shops</p></div>
-        <div class="aff-card p-3.5"><p id="adm-stat-riders" class="text-xl font-black text-sky-400">0</p><p class="text-xs text-slate-400">Total Riders</p></div>
-        <div class="aff-card p-3.5"><p id="adm-stat-orders" class="text-xl font-black text-amber-400">0</p><p class="text-xs text-slate-400">Total Orders</p></div>
-        <div class="aff-card p-3.5"><p id="adm-stat-active" class="text-xl font-black text-emerald-400">0</p><p class="text-xs text-slate-400">Active Orders</p></div>
-        <div class="aff-card p-3.5 col-span-2"><p id="adm-stat-revenue" class="text-xl font-black text-orange-400">Rs. 0</p><p class="text-xs text-slate-400">Platform Revenue</p></div>
-      </div>
-
-      <div id="admin-tabs-bar" class="aff-card p-3 flex flex-wrap gap-1.5">
-        <button onclick="openAdminTab('orders')" data-admtab="orders" class="aff-subtab-btn active">Orders</button>
-        <button onclick="openAdminTab('settlements')" data-admtab="settlements" class="aff-subtab-btn">💰 Hisab & Print Summary</button>
-        <button onclick="openAdminTab('hotels')" data-admtab="hotels" class="aff-subtab-btn">Hotels & Shops</button>
-        <button onclick="openAdminTab('menu')" data-admtab="menu" class="aff-subtab-btn">Menu & PDF Review</button>
-        <button onclick="openAdminTab('riders')" data-admtab="riders" class="aff-subtab-btn">Riders</button>
-        <button onclick="openAdminTab('delivery_fees')" data-admtab="delivery_fees" class="aff-subtab-btn">Delivery Fees & Cities</button>
-        <button onclick="openAdminTab('financials')" data-admtab="financials" class="aff-subtab-btn">Logo, APK & Settings</button>
-        <button onclick="openAdminTab('deals')" data-admtab="deals" class="aff-subtab-btn">Deals, Banners & Ads</button>
-      </div>
-
-      <div id="admin-tab-workspace" class="aff-card p-4 space-y-3 text-xs"></div>
-    </div>
   </section>
 
   <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 overflow-y-auto">
@@ -243,39 +202,5 @@
 
   <script src="./app-config.js"></script>
   <script src="./app-customer.js"></script>
-  <script src="./app-admin.js"></script>
-  <script src="./app-config.js"></script>
-  <script src="./app-customer.js"></script>
-  <script src="./app-admin.js"></script>
-  <script>
-    // Guaranteed Admin Open & Unlock Fallback
-    window.openAdminSafe = function () {
-      ['home', 'orders', 'cart', 'profile', 'partner', 'admin'].forEach(t => {
-        const el = document.getElementById('view-' + t);
-        if (el) el.classList.toggle('hidden', t !== 'admin');
-      });
-    };
-    document.querySelectorAll('button').forEach(btn => {
-      if ((btn.innerText || '').trim().includes('Admin')) {
-        btn.onclick = window.openAdminSafe;
-      }
-    });
-    if (typeof unlockAdminPanel !== 'function') {
-      window.unlockAdminPanel = function () {
-        const val = (document.getElementById('admin-pass-input')?.value || '').trim();
-        if (val === 'Malik2049$' || val === 'admin123') {
-          window.adminUnlocked = true;
-          document.getElementById('admin-lock-box')?.classList.add('hidden');
-          document.getElementById('admin-main-box')?.classList.remove('hidden');
-          if (typeof renderAdminStats === 'function') renderAdminStats();
-          if (typeof openAdminTab === 'function') openAdminTab('orders');
-        } else {
-          alert('Galat password!');
-        }
-      };
-    }
-  </script>
-</body>
-  
 </body>
 </html>
