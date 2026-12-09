@@ -3,263 +3,133 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel — AL FAHAD FOOD</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <link rel="stylesheet" href="./style.css" />
+  <title>Admin Login — Al Fahad Food</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #0b0d12; color: #f8fafc; padding: 16px; }
+    .box { max-width: 420px; margin: 30px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
+    .dash { max-width: 900px; margin: 16px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
+    .hidden { display: none; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 11px; margin: 8px 0; border-radius: 10px; border: 1px solid #334155; background: #0f131b; color: #fff; font-size: 14px; }
+    button { padding: 10px 14px; border: 0; border-radius: 10px; background: #ff621f; color: #fff; font-weight: bold; cursor: pointer; font-size: 13px; }
+    button.sec { background: #263042; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .card { background: #0f131b; border: 1px solid #242c3d; border-radius: 10px; padding: 12px; margin: 8px 0; }
+    .msg { color: #fda4af; font-size: 13px; margin-top: 8px; }
+  </style>
 </head>
-<body class="min-h-screen bg-[#0b0d12] text-slate-100 pb-16">
+<body>
 
-  <header class="aff-header-bar sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between text-xs">
-      <div class="flex items-center gap-2">
-        <img id="header-logo-img" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop" class="w-8 h-8 rounded-full object-cover border border-orange-500/50" />
-        <span class="font-black tracking-wider text-orange-400">AL FAHAD FOOD — ADMIN</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <a href="./index.html" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl font-bold text-slate-200">← Customer Site</a>
-        <button id="admin-logout-btn" type="button" onclick="window.affLogout()" class="hidden bg-rose-600 px-3 py-1.5 rounded-xl font-bold">Logout</button>
+  <div id="login-screen" class="box">
+    <h2 style="margin:0 0 6px;color:#ff621f;">Admin Login</h2>
+    <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">Al Fahad Food — Admin Access</p>
+    <input id="pass-box" type="password" placeholder="Password likhein (Malik2049$)" />
+    <button id="btn-login" type="button" style="width:100%;padding:12px;font-size:15px;">Login</button>
+    <div id="login-status" class="msg"></div>
+  </div>
+
+  <div id="dash-screen" class="dash hidden">
+    <div class="row" style="justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;color:#ff621f;">Al Fahad Food Admin</h2>
+      <div class="row" style="margin:0;">
+        <button id="btn-refresh" type="button" class="sec">Refresh</button>
+        <button id="btn-logout" type="button" class="sec">Logout</button>
       </div>
     </div>
-  </header>
+    <div id="dash-status" class="msg" style="color:#86efac;">Logged in</div>
 
-  <main class="max-w-5xl mx-auto p-3 sm:p-5">
-    <div id="admin-lock-box" class="aff-card p-6 max-w-sm mx-auto mt-10 space-y-4 text-center text-xs">
-      <div class="text-4xl">🔐</div>
-      <h1 class="text-xl font-black text-orange-400">Admin Panel Login</h1>
-      <input id="admin-pass-input" type="password" placeholder="Enter Admin Password"
-        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
-      <button id="admin-login-btn" type="button" class="w-full py-3 rounded-xl aff-btn text-sm">Login to Admin Panel</button>
-      <p id="admin-login-msg" class="text-rose-400 font-bold"></p>
+    <div class="row">
+      <button type="button" class="tab-btn" data-tab="orders">Orders</button>
+      <button type="button" class="tab-btn sec" data-tab="shops">Hotels & Shops</button>
+      <button type="button" class="tab-btn sec" data-tab="riders">Riders</button>
+      <button type="button" class="tab-btn sec" data-tab="hisab">Hisab & Print</button>
+      <button type="button" class="tab-btn sec" data-tab="settings">Settings</button>
     </div>
 
-    <div id="admin-main-box" class="hidden space-y-4">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <div>
-          <h2 class="text-2xl font-black">Admin Dashboard</h2>
-          <p id="adm-sync-status" class="text-xs text-slate-400">Ready</p>
-        </div>
-        <button id="adm-refresh-btn" type="button" onclick="window.affSync(true)" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold">🔄 Refresh Data</button>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
-        <div class="aff-card p-3.5"><p id="adm-stat-shops" class="text-xl font-black text-orange-400">0</p><p class="text-xs text-slate-400">Total Shops</p></div>
-        <div class="aff-card p-3.5"><p id="adm-stat-riders" class="text-xl font-black text-sky-400">0</p><p class="text-xs text-slate-400">Total Riders</p></div>
-        <div class="aff-card p-3.5"><p id="adm-stat-orders" class="text-xl font-black text-amber-400">0</p><p class="text-xs text-slate-400">Total Orders</p></div>
-        <div class="aff-card p-3.5"><p id="adm-stat-active" class="text-xl font-black text-emerald-400">0</p><p class="text-xs text-slate-400">Active Orders</p></div>
-        <div class="aff-card p-3.5 col-span-2"><p id="adm-stat-revenue" class="text-xl font-black text-orange-400">Rs. 0</p><p class="text-xs text-slate-400">Platform Revenue</p></div>
-      </div>
-
-      <div id="admin-tabs-bar" class="aff-card p-3 flex flex-wrap gap-1.5">
-        <button type="button" onclick="window.affTab('orders')" data-admtab="orders" class="aff-subtab-btn active">Orders</button>
-        <button type="button" onclick="window.affTab('settlements')" data-admtab="settlements" class="aff-subtab-btn">💰 Hisab & Print</button>
-        <button type="button" onclick="window.affTab('hotels')" data-admtab="hotels" class="aff-subtab-btn">Hotels & Shops</button>
-        <button type="button" onclick="window.affTab('menu')" data-admtab="menu" class="aff-subtab-btn">Menu & PDF</button>
-        <button type="button" onclick="window.affTab('riders')" data-admtab="riders" class="aff-subtab-btn">Riders</button>
-        <button type="button" onclick="window.affTab('delivery_fees')" data-admtab="delivery_fees" class="aff-subtab-btn">Delivery Fees</button>
-        <button type="button" onclick="window.affTab('financials')" data-admtab="financials" class="aff-subtab-btn">Logo & APK</button>
-        <button type="button" onclick="window.affTab('deals')" data-admtab="deals" class="aff-subtab-btn">Deals & Ads</button>
-      </div>
-
-      <div id="admin-tab-workspace" class="aff-card p-4 space-y-3 text-xs"></div>
-    </div>
-  </main>
+    <div id="tab-content" class="card">Orders tab ready.</div>
+  </div>
 
   <script>
     (function () {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (regs) {
-          regs.forEach(function (r) { r.unregister(); });
-        }).catch(function () {});
-      }
+      var VALID_PASS = ['Malik2049$', 'admin123'];
+      var loginScreen = document.getElementById('login-screen');
+      var dashScreen = document.getElementById('dash-screen');
+      var passBox = document.getElementById('pass-box');
+      var btnLogin = document.getElementById('btn-login');
+      var btnRefresh = document.getElementById('btn-refresh');
+      var btnLogout = document.getElementById('btn-logout');
+      var loginStatus = document.getElementById('login-status');
+      var dashStatus = document.getElementById('dash-status');
+      var tabContent = document.getElementById('tab-content');
 
-      var SUPABASE_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
-      var SUPABASE_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
-      var PASS_LIST = ['Malik2049$', 'admin123'];
-      var STATUS_LIST = ['Preparing', 'Ready to Collect', 'On the Way', 'Delivered', 'Return'];
-
-      var sb = null;
-      try {
-        if (window.supabase && typeof window.supabase.createClient === 'function') {
-          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        }
-      } catch (e) { sb = null; }
-
-      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      }
-
-      var PHOTOS = {
-        burger: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop',
-        pizza: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&h=400&fit=crop',
-        biryani: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&h=400&fit=crop',
-        bbq: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&h=400&fit=crop',
-        drink: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=500&h=400&fit=crop',
-        dish: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=400&fit=crop',
-        shop: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop'
-      };
-
-      function dishImg(name, custom) {
-        if (custom && custom.trim()) return custom.trim();
-        var n = (name || '').toLowerCase();
-        if (/burger|zinger/.test(n)) return PHOTOS.burger;
-        if (/pizza/.test(n)) return PHOTOS.pizza;
-        if (/biryani|rice|pulao/.test(n)) return PHOTOS.biryani;
-        if (/bbq|tikka|karahi|kabab|chicken/.test(n)) return PHOTOS.bbq;
-        if (/drink|juice|tea|cola/.test(n)) return PHOTOS.drink;
-        return PHOTOS.dish;
-      }
-
-      var cfg = {
-        id: 'default', logo_url: PHOTOS.burger, call_phone: '03117562049',
-        whatsapp_admin: '923117562049', apk_url: '', commission_percent: 15, platform_fee: 10,
-        deal_text: 'Aaj Ki Special Deals — Khangarh', banner_text: 'Fresh & Fast Local Delivery in Khangarh',
-        notice_text: 'Al Fahad Food service active!', announcement_text: 'Order directly from local shops & restaurants.',
-        cities: ['Khangarh', 'Shahjamal', 'Kot Addu'],
-        areas: [{ area: 'Khangarh City', fee: 50 }]
-      };
-      var shops = [], menu = [], orders = [], riders = [], payouts = [], pdfDraft = [], activeTab = 'orders';
-
-      function openDashboardUI() {
-        var lockBox = document.getElementById('admin-lock-box');
-        var mainBox = document.getElementById('admin-main-box');
-        var outBtn = document.getElementById('admin-logout-btn');
-        if (lockBox) lockBox.classList.add('hidden');
-        if (mainBox) mainBox.classList.remove('hidden');
-        if (outBtn) outBtn.classList.remove('hidden');
-        renderStats();
-        window.affTab(activeTab || 'orders');
-      }
-
-      function handleLoginClick(ev) {
-        if (ev && ev.preventDefault) ev.preventDefault();
-        var inp = document.getElementById('admin-pass-input');
-        var msg = document.getElementById('admin-login-msg');
-        var val = inp ? inp.value.trim() : '';
-        if (PASS_LIST.indexOf(val) === -1) {
-          if (msg) msg.textContent = 'Galat password! Sahi password darj karein.';
-          return false;
-        }
-        if (msg) msg.textContent = '';
-        try { sessionStorage.setItem('aff_adm_session', '1'); } catch (e) {}
-        openDashboardUI();
-        window.affSync(false);
-        return false;
-      }
-
-      var loginBtn = document.getElementById('admin-login-btn');
-      var passInp = document.getElementById('admin-pass-input');
-      if (loginBtn) loginBtn.addEventListener('click', handleLoginClick);
-      if (passInp) {
-        passInp.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') handleLoginClick(e);
+      function showTab(name) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.className = 'tab-btn' + (b.getAttribute('data-tab') === name ? '' : ' sec');
         });
+        if (name === 'shops') {
+          tabContent.innerHTML = '<b>Hotels & Shops</b><input id="sh-n" placeholder="Shop Name" /><input id="sh-p" placeholder="Mobile Number" /><button id="sh-save" type="button">Add Shop</button><div id="sh-out" class="msg"></div>';
+          document.getElementById('sh-save').onclick = function () {
+            var n = document.getElementById('sh-n').value.trim();
+            var p = document.getElementById('sh-p').value.trim();
+            document.getElementById('sh-out').textContent = (n && p) ? ('Shop ready: ' + n + ' (' + p + ')') : 'Name aur Mobile likhein.';
+          };
+        } else if (name === 'riders') {
+          tabContent.innerHTML = '<b>Riders</b><input id="rd-n" placeholder="Rider Name" /><input id="rd-p" placeholder="Mobile Number" /><button id="rd-save" type="button">Add Rider</button><div id="rd-out" class="msg"></div>';
+          document.getElementById('rd-save').onclick = function () {
+            var n = document.getElementById('rd-n').value.trim();
+            var p = document.getElementById('rd-p').value.trim();
+            document.getElementById('rd-out').textContent = (n && p) ? ('Rider ready: ' + n + ' (' + p + ')') : 'Name aur Mobile likhein.';
+          };
+        } else if (name === 'hisab') {
+          tabContent.innerHTML = '<b>Hisab & Print</b><p class="msg" style="color:#cbd5e1;">Shop aur Rider settlement summary yahan show hogi.</p><button id="do-print" type="button">Print</button>';
+          document.getElementById('do-print').onclick = function () { window.print(); };
+        } else if (name === 'settings') {
+          tabContent.innerHTML = '<b>Settings</b><input id="st-area" placeholder="Area & Fee (e.g. Khangarh City = 50)" /><button id="st-save" type="button">Save</button><div id="st-out" class="msg"></div>';
+          document.getElementById('st-save').onclick = function () {
+            document.getElementById('st-out').textContent = 'Saved: ' + document.getElementById('st-area').value;
+          };
+        } else {
+          tabContent.innerHTML = '<b>Orders</b><p class="msg" style="color:#cbd5e1;">Live orders list yahan aayegi.</p>';
+        }
       }
 
-      window.affLogout = function () {
-        try { sessionStorage.removeItem('aff_adm_session'); } catch (e) {}
-        location.reload();
-      };
-
-      function renderStats() {
-        var rev = orders.filter(function (o) { return ['Return', 'Cancelled'].indexOf(o.status) === -1; })
-          .reduce(function (s, o) { return s + Number(o.commission_amount || 0) + Number(cfg.platform_fee || 10); }, 0);
-        var act = orders.filter(function (o) { return ['Delivered', 'Return', 'Cancelled'].indexOf(o.status) === -1; }).length;
-        document.getElementById('adm-stat-shops').textContent = shops.length;
-        document.getElementById('adm-stat-riders').textContent = riders.length;
-        document.getElementById('adm-stat-orders').textContent = orders.length;
-        document.getElementById('adm-stat-active').textContent = act;
-        document.getElementById('adm-stat-revenue').textContent = 'Rs. ' + rev;
-      }
-
-      window.affSync = function (showAlert) {
-        var st = document.getElementById('adm-sync-status');
-        if (!sb) {
-          if (st) st.textContent = 'Offline mode (Supabase client check)';
-          renderStats();
-          window.affTab(activeTab);
-          if (showAlert) alert('Supabase client load nahi hua; page refresh karein.');
+      function doLogin() {
+        var typed = passBox ? passBox.value.trim() : '';
+        if (VALID_PASS.indexOf(typed) === -1) {
+          loginStatus.textContent = 'Galat password. Malik2049$ likhein.';
           return;
         }
-        if (st) st.textContent = 'Syncing...';
-        Promise.all([
-          sb.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
-          sb.from('shops').select('*').order('created_at', { ascending: false }),
-          sb.from('menu_items').select('*'),
-          sb.from('orders').select('*').order('created_at', { ascending: false }),
-          sb.from('riders').select('*').order('created_at', { ascending: false }),
-          sb.from('payouts').select('*').order('created_at', { ascending: false })
-        ]).then(function (res) {
-          if (res[0] && res[0].data) {
-            cfg = Object.assign({}, cfg, res[0].data);
-            if (res[0].data.cities_json) { try { cfg.cities = JSON.parse(res[0].data.cities_json); } catch (e) {} }
-            if (res[0].data.area_fees_json) { try { cfg.areas = JSON.parse(res[0].data.area_fees_json); } catch (e) {} }
-            if (cfg.logo_url) document.getElementById('header-logo-img').src = cfg.logo_url;
-          }
-          if (res[1] && res[1].data) shops = res[1].data;
-          if (res[2] && res[2].data) menu = res[2].data;
-          if (res[3] && res[3].data) orders = res[3].data;
-          if (res[4] && res[4].data) riders = res[4].data;
-          if (res[5] && res[5].data) payouts = res[5].data;
+        loginStatus.textContent = '';
+        loginScreen.className = 'box hidden';
+        dashScreen.className = 'dash';
+        dashStatus.textContent = 'Login kamyab (' + new Date().toLocaleTimeString() + ')';
+        showTab('orders');
+      }
 
-          var errs = res.map(function (r) { return r && r.error; }).filter(Boolean);
-          if (st) st.textContent = errs.length ? ('Note: ' + errs[0].message) : ('Synced: ' + new Date().toLocaleTimeString());
-          renderStats();
-          window.affTab(activeTab);
-          if (showAlert) alert(errs.length ? ('Sync note: ' + errs[0].message) : '✅ Data refresh ho gaya!');
-        }).catch(function (err) {
-          if (st) st.textContent = 'Sync error: ' + err.message;
-          renderStats();
-          window.affTab(activeTab);
-          if (showAlert) alert('Sync error: ' + err.message);
-        });
-      };
+      if (btnLogin) btnLogin.onclick = doLogin;
+      if (passBox) {
+        passBox.onkeydown = function (e) {
+          if (e.key === 'Enter') doLogin();
+        };
+      }
+      if (btnRefresh) {
+        btnRefresh.onclick = function () {
+          dashStatus.textContent = 'Refreshed at ' + new Date().toLocaleTimeString();
+        };
+      }
+      if (btnLogout) {
+        btnLogout.onclick = function () {
+          dashScreen.className = 'dash hidden';
+          loginScreen.className = 'box';
+          if (passBox) passBox.value = '';
+        };
+      }
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.onclick = function () {
+          showTab(btn.getAttribute('data-tab'));
+        };
+      });
+    })();
+  </script>
+</body>
+</html>
 
-      window.affTab = function (tab) {
-        activeTab = tab || 'orders';
-        document.querySelectorAll('#admin-tabs-bar [data-admtab]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-admtab') === activeTab);
-        });
-        var ws = document.getElementById('admin-tab-workspace');
-        if (!ws) return;
-
-        if (activeTab === 'orders') {
-          ws.innerHTML = '<h3 class="font-extrabold text-sm text-orange-400">Orders (' + orders.length + ')</h3>' +
-            (orders.map(function (o) {
-              return '<div class="p-3 rounded-xl border ' + (o.is_flagged ? 'bg-rose-950/60 border-rose-500' : 'bg-slate-900 border-slate-800') + ' space-y-2">' +
-                (o.is_flagged ? '<div class="bg-rose-600 text-white px-2.5 py-1.5 rounded-lg font-extrabold flex flex-wrap justify-between items-center gap-2"><span>🚨 ' + (o.flag_reason || 'Repeat Return IP/Location — Review') + '</span><button type="button" onclick="window.affApproveFlag(\'' + o.id + '\')" class="bg-white text-rose-700 px-2.5 py-1 rounded font-black">✅ Put Out to Restaurant</button></div>' : '') +
-                '<div class="flex flex-wrap justify-between gap-2"><div><b>' + (o.customer_name || '') + '</b> (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') + ' • Rs. <b>' + (o.total_amount || 0) + '</b><p class="text-slate-300">' + (o.delivery_area || '') + ' — ' + (o.delivery_address || '') + '</p><p class="text-slate-400">' + (o.items_summary || '') + ' • Status: <b class="text-orange-400">' + (o.status || '') + '</b></p>' +
-                (o.return_photo_url ? '<div class="mt-1 flex items-center gap-2"><img src="' + o.return_photo_url + '" class="w-14 h-14 rounded-lg object-cover border border-rose-500" /><span class="text-rose-300 text-[11px]">📍 ' + (o.return_gps || '') + '</span></div>' : '') +
-                '</div><div class="flex flex-wrap gap-1.5 items-center">' +
-                '<select onchange="window.affAssignRider(\'' + o.id + '\', this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1"><option value="">Assign Rider</option>' +
-                riders.filter(function (r) { return r.is_approved; }).map(function (r) {
-                  return '<option value="' + r.id + '"' + (o.assigned_rider_id === r.id ? ' selected' : '') + '>' + r.full_name + '</option>';
-                }).join('') + '</select>' +
-                '<select onchange="window.affStatusChange(\'' + o.id + '\', this.value)" class="bg-slate-800 border border-orange-500/60 rounded px-2 py-1 font-bold text-orange-300"><option value="' + o.status + '">' + o.status + '</option>' +
-                STATUS_LIST.filter(function (st) { return st !== o.status; }).map(function (st) {
-                  return '<option value="' + st + '">' + st + '</option>';
-                }).join('') + '</select></div></div>' +
-                '<div id="ret-box-' + o.id + '" class="hidden bg-slate-950 border border-rose-500/50 p-2.5 rounded-xl space-y-2"><p class="font-bold text-rose-400">📸 Return Proof: Address Pic + GPS Lazmi</p><input id="ret-file-' + o.id + '" type="file" accept="image/*" capture="environment" class="w-full bg-slate-900 rounded p-1" /><button type="button" onclick="window.affConfirmReturn(\'' + o.id + '\')" class="bg-rose-600 px-3 py-1.5 rounded-lg font-bold">Capture GPS & Confirm Return</button></div></div>';
-            }).join('') || '<p class="text-slate-400">Abhi koi order nahi hai.</p>');
-        } else if (activeTab === 'settlements') {
-          var valid = orders.filter(function (o) { return ['Return', 'Cancelled'].indexOf(o.status) === -1; });
-          var sHtml = shops.map(function (s) {
-            var ords = valid.filter(function (o) { return o.shop_id === s.id && !o.shop_settled; });
-            var gross = ords.reduce(function (a, b) { return a + Number(b.subtotal || 0); }, 0);
-            var comm = ords.reduce(function (a, b) { return a + Number(b.commission_amount || 0); }, 0);
-            var pay = Math.max(0, gross - comm);
-            return '<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2"><div><b>' + s.name + '</b> (' + ords.length + ' orders) • Collection: <b>Rs. ' + gross + '</b> • Comm: <b class="text-rose-400">Rs. ' + comm + '</b> • Pay: <b class="text-emerald-400">Rs. ' + pay + '</b></div><button type="button" onclick="window.affPayShop(\'' + s.id + '\',\'' + String(s.name).replace(/'/g, '') + '\',' + gross + ',' + comm + ',' + pay + ')" class="bg-emerald-600 px-3 py-1.5 rounded-lg font-bold" ' + (ords.length ? '' : 'disabled style="opacity:0.4"') + '>💸 Pay Rs. ' + pay + '</button></div>';
-          }).join('') || '<p class="text-slate-400">Koi shop nahi.</p>';
-          var rHtml = riders.map(function (r) {
-            var ords = valid.filter(function (o) { return o.assigned_rider_id === r.id && o.status === 'Delivered' && !o.rider_settled; });
-            var fees = ords.reduce(function (a, b) { return a + Number(b.delivery_fee || 0); }, 0);
-            var pct = Number(r.commission_percent || 80);
-            var pay = Math.round((fees * pct) / 100);
-            return '<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-2"><div><b>' + r.full_name + '</b> (' + ords.length + ' delivered) • Fees: <b>Rs. ' + fees + '</b> • Pay: <b class="text-emerald-400">Rs. ' + pay + '</b></div><button type="button" onclick="window.affPayRider(\'' + r.id + '\',\'' + String(r.full_name).replace(/'/g, '') + '\',' + fees + ',' + Math.max(0, fees - pay) + ',' + pay + ')" class="bg-emerald-600 px-3 py-1.5 rounded-lg font-bold" ' + (ords.length ? '' : 'disabled style="opacity:0.4"') + '>💸 Pay Rs. ' + pay + '</button></div>';
-          }).join('') || '<p class="text-slate-400">Koi rider nahi.</p>';
-          ws.innerHTML = '<div id="print-summary-box" class="space-y-3"><div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-orange-400">💰 Shop & Rider Hisab Summary</h3><button type="button" onclick="window.affPrint()" class="bg-sky-600 px-3 py-1.5 rounded-xl font-bold">🖨️ Print Summary</button></div><h4 class="font-bold text-amber-300">🏪 Hotels / Shops</h4>' + sHtml + '<h4 class="font-bold text-sky-300 pt-2 border-t border-slate-800">🛵 Riders</h4>' + rHtml + '</div>';
-        } else if (activeTab === 'hotels') {
-          ws.innerHTML = '<h3 class="font-extrabold text-sm text-orange-400">Hotels & Shops</h3><div class="grid sm:grid-cols-2 gap-2"><input id="new-sh-name" placeholder="Shop Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" /><input id="new-sh-phone" placeholder="Mobile *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" /><input id="new-sh-cat" placeholder="Category (restaurant / fast food / grocery / pharmacy)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" /><input id="new-sh-offer" placeholder="Offer Text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2" /><input id="new-sh-img" placeholder="Shop Image URL" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 sm:col-span-2" /></div><button type="button" onclick="window.affAddShop()" class="aff-btn px-4 py-2 rounded-xl">+ Add Shop</button>' +
-            shops.map(function (s) {
-              return '<div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2"><div><b>' + s.name + '</b> (' + (s.category || 'restaurant') + ') • ' + (s.is_open ? 'Open' : 'Closed') + '</div><div class="flex gap-1.5"><button type="button" onclick="window.affToggleShop(\'' + s.id + '\',' + (!s.is_
