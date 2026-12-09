@@ -54,9 +54,19 @@ let appConfig = {
   ]
 };
 
-let allShops = [], allMenu = [], allOrders = [], allRiders = [];
-let selectedShop = null, selectedCategory = 'All', cart = [], urduMode = false, adminUnlocked = false, currentAdminTab = 'orders';
+let allShops = [], allMenu = [], allOrders = [], allRiders = [], allPayouts = [];
+let selectedShop = null, selectedCategory = 'All', cart = [], adminUnlocked = false, currentAdminTab = 'orders';
+let deferredInstallPrompt = null;
 let userProfile = JSON.parse(localStorage.getItem('aff_profile') || '{"name":"AL FAHAD","email":"alfahad12food@gmail.com","phone":"","wallet":0}');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 
 async function bootApp() {
   setTimeout(() => { const b = document.getElementById('splash-bar'); if (b) b.style.width = '100%'; }, 100);
@@ -67,7 +77,7 @@ async function bootApp() {
   } catch (err) {
     console.error('Boot error:', err);
   }
-  renderProfileView();
+  if (typeof renderProfileView === 'function') renderProfileView();
 }
 
 async function loadConfigFromDB() {
@@ -117,7 +127,7 @@ async function persistSettingsPatch(patch) {
 
   const { error } = await db.from('app_settings').upsert(row, { onConflict: 'id' });
   if (error) {
-    alert('Database save error: ' + error.message + ' (Changes local cache mein save ho gayi hain)');
+    alert('Database save note: ' + error.message + ' (Changes local cache mein save ho gayi hain)');
     return false;
   }
   await loadConfigFromDB();
@@ -137,16 +147,13 @@ function applyConfigToUI() {
   if (sCity) sCity.innerText = city;
   if (hArea) hArea.innerText = city;
 
-  const callBtn = document.getElementById('header-call-btn');
-  if (callBtn) callBtn.href = `tel:${(appConfig.call_phone || '03000000000').replace(/\s+/g, '')}`;
-
   const dealPill = document.getElementById('hero-deal-pill');
   if (dealPill) dealPill.innerText = `🏷️ ${appConfig.deal_text || 'Aaj Ki Special Deals'}`;
 
   const rTitle = document.getElementById('reward-title');
   const rSub = document.getElementById('reward-sub');
   if (rTitle && appConfig.banner_text) rTitle.innerText = appConfig.banner_text;
-  if (rSub) rSub.innerText = appConfig.announcement_text || 'Order directly from local shops & restaurants.';
+  if (rSub) rSub.innerText = appConfig.announcement_text || '';
 
   const chkArea = document.getElementById('chk-area');
   if (chkArea) {
@@ -158,8 +165,10 @@ function applyConfigToUI() {
   if (adBox) {
     if (appConfig.video_ad_title || appConfig.video_ad_url) {
       adBox.classList.remove('hidden');
-      document.getElementById('home-video-ad-title').innerText = appConfig.video_ad_title || 'Featured Video';
-      document.getElementById('home-video-ad-url').innerText = appConfig.video_ad_url || '';
+      const tEl = document.getElementById('home-video-ad-title');
+      const uEl = document.getElementById('home-video-ad-url');
+      if (tEl) tEl.innerText = appConfig.video_ad_title || 'Featured Video';
+      if (uEl) uEl.innerText = appConfig.video_ad_url || '';
     } else {
       adBox.classList.add('hidden');
     }
@@ -167,21 +176,24 @@ function applyConfigToUI() {
 }
 
 async function syncAllData() {
-  const [sRes, mRes, oRes, rRes] = await Promise.all([
+  const [sRes, mRes, oRes, rRes, pRes] = await Promise.all([
     db.from('shops').select('*').order('created_at', { ascending: false }),
     db.from('menu_items').select('*'),
     db.from('orders').select('*').order('created_at', { ascending: false }),
-    db.from('riders').select('*').order('created_at', { ascending: false })
+    db.from('riders').select('*').order('created_at', { ascending: false }),
+    db.from('payouts').select('*').order('created_at', { ascending: false })
   ]);
-  allShops = sRes.data || [];
-  allMenu = mRes.data || [];
-  allOrders = oRes.data || [];
-  allRiders = rRes.data || [];
 
-  renderShopsList();
-  renderOrdersView();
-  renderProfileView();
-  if (adminUnlocked) {
+  if (sRes.data) allShops = sRes.data;
+  if (mRes.data) allMenu = mRes.data;
+  if (oRes.data) allOrders = oRes.data;
+  if (rRes.data) allRiders = rRes.data;
+  if (pRes.data) allPayouts = pRes.data;
+
+  if (typeof renderShopsList === 'function') renderShopsList();
+  if (typeof renderOrdersView === 'function') renderOrdersView();
+  if (typeof renderProfileView === 'function') renderProfileView();
+  if (adminUnlocked && typeof renderAdminStats === 'function' && typeof openAdminTab === 'function') {
     renderAdminStats();
     openAdminTab(currentAdminTab);
   }
@@ -189,42 +201,34 @@ async function syncAllData() {
 
 function cycleCityArea() {
   const cities = appConfig.cities && appConfig.cities.length ? appConfig.cities : ['Khangarh'];
-  const cur = document.getElementById('header-area-label').innerText;
-  document.getElementById('header-area-label').innerText = cities[(cities.indexOf(cur) + 1) % cities.length];
-}
-
-function toggleUrduMode() {
-  urduMode = !urduMode;
-  document.getElementById('urdu-toggle-btn').innerText = urduMode ? 'EN' : 'اردو';
-  document.getElementById('hero-heading').innerHTML = urduMode
-    ? 'آپ کا پسندیدہ کھانا، <span class="text-orange-500">تیز ڈیلیوری</span> کے ساتھ'
-    : 'Your Favorite Food, <span class="text-orange-500">Delivered</span> Fast';
+  const el = document.getElementById('header-area-label');
+  if (!el) return;
+  const cur = el.innerText;
+  el.innerText = cities[(cities.indexOf(cur) + 1) % cities.length];
 }
 
 function openWhatsAppAdmin() {
-  window.open(`https://wa.me/${appConfig.whatsapp_admin || '923000000000'}`, '_blank');
-}
-
-function openNoticesModal() {
-  alert(`📢 Notice: ${appConfig.notice_text}\n🔔 Announcement: ${appConfig.announcement_text}`);
+  window.open(`https://wa.me/${appConfig.whatsapp_admin || '923117562049'}`, '_blank');
 }
 
 function openDrawerMenu() {
-  const choice = prompt('Menu:\n1 = Admin Panel\n2 = Download App\n3 = Call to Order', '1');
-  if (choice === '1') switchBottomTab('admin');
+  const choice = prompt('1 = Admin Panel\n2 = Download / Install App\n3 = Hotel / Rider Hisab', '1');
+  if (choice === '1' && typeof switchBottomTab === 'function') switchBottomTab('admin');
   else if (choice === '2') triggerAppDownload();
-  else if (choice === '3') window.location.href = `tel:${appConfig.call_phone || '03000000000'}`;
+  else if (choice === '3' && typeof openPartnerPortal === 'function') openPartnerPortal();
 }
 
-function triggerAppDownload() {
+async function triggerAppDownload() {
   if (appConfig.apk_url && appConfig.apk_url.trim()) {
-    const a = document.createElement('a');
-    a.href = appConfig.apk_url.trim();
-    a.download = 'Al-Fahad-Food.apk';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  } else {
-    alert('📲 Admin Panel se APK link add karein, ya browser menu se Add to Home Screen dabayein.');
+    window.open(appConfig.apk_url.trim(), '_blank');
+    return;
   }
-                                                       }
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    return;
+  }
+  alert('📲 Browser ke ⋮ menu se "Install app" ya "Add to Home screen" dabayein.');
+  }
+  
