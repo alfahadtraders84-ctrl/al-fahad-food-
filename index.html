@@ -17,6 +17,10 @@
   </style>
 </head>
 <body>
+  <div id="aff-success-toast" class="hidden fixed top-16 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+    <div id="aff-success-toast-text" class="bg-emerald-600 text-white font-black text-xs px-4 py-2.5 rounded-full shadow-lg border border-emerald-300/40">Success</div>
+  </div>
+
   <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090d16] px-6 text-center">
     <img id="splash-logo" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop" alt="Al Fahad Food" class="w-20 h-20 rounded-2xl object-cover border border-orange-500/40 mb-3" />
     <h1 class="text-xl font-black tracking-wide text-orange-400">AL FAHAD FOOD</h1>
@@ -40,7 +44,7 @@
         <button type="button" onclick="triggerAppDownload()" class="bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-bold px-2.5 py-1.5 rounded-xl">📲 App</button>
         <button type="button" onclick="openPartnerPortal('hisab')" class="bg-blue-600/20 border border-blue-500/40 text-blue-300 font-bold px-2.5 py-1.5 rounded-xl">Hisab</button>
         <button type="button" onclick="openWhatsAppAdmin()" aria-label="WhatsApp Support" class="bg-slate-800 border border-slate-700 text-slate-200 font-bold px-2.5 py-1.5 rounded-xl">💬</button>
-        <button type="button" onclick="switchBottomTab('home')" class="relative bg-slate-800 border border-slate-700 text-white font-bold px-2.5 py-1.5 rounded-xl">
+        <button type="button" onclick="openCheckoutView()" class="relative bg-slate-800 border border-slate-700 text-white font-bold px-2.5 py-1.5 rounded-xl">
           🛒 <span id="cart-badge-count" class="text-orange-400 font-black">0</span>
         </button>
       </div>
@@ -74,13 +78,16 @@
       <div class="space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-black text-white">All Shops</h3>
-            <p class="text-[11px] text-slate-400">Restaurants, pharmacies, grocery &amp; local stores</p>
+            <h3 id="shops-heading-title" class="text-base font-black text-white">All Shops</h3>
+            <p id="shops-heading-sub" class="text-[11px] text-slate-400">Tap any shop to view its products &amp; menu</p>
           </div>
-          <button type="button" onclick="resetShopFilter()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl">View All</button>
+          <div class="flex gap-1.5">
+            <button id="back-to-shops-btn" type="button" onclick="backToAllShops()" class="hidden bg-orange-500/20 border border-orange-500/40 text-orange-300 text-xs font-bold px-3 py-1.5 rounded-xl">← All Shops</button>
+            <button type="button" onclick="resetShopFilter()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl">View All</button>
+          </div>
         </div>
 
-        <div class="flex gap-2 overflow-x-auto pb-1 text-xs">
+        <div id="category-filter-bar" class="flex gap-2 overflow-x-auto pb-1 text-xs">
           <button type="button" data-cat="All" onclick="setCategoryFilter('All')" class="cat-pill active px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 font-bold shrink-0">All</button>
           <button type="button" data-cat="Restaurant" onclick="setCategoryFilter('Restaurant')" class="cat-pill px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 font-bold shrink-0">🍽️ Restaurant</button>
           <button type="button" data-cat="Fast Food" onclick="setCategoryFilter('Fast Food')" class="cat-pill px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 font-bold shrink-0">🍔 Fast Food</button>
@@ -90,28 +97,38 @@
       </div>
 
       <div id="shops-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="selected-shop-products-box" class="hidden space-y-3"></div>
+    </section>
 
+    <section id="tab-sec-checkout" class="hidden space-y-3">
       <div class="aff-card p-4 space-y-3">
-        <h3 class="text-sm font-black text-orange-400">🛍️ Cart &amp; Checkout</h3>
-        <div id="cart-items-list" class="space-y-2"></div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
-          <div class="flex justify-between"><span class="text-slate-400">Subtotal</span><span id="cart-subtotal" class="font-bold">Rs. 0</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Delivery Fee</span><span id="cart-delivery-fee" class="font-bold">Rs. 0</span></div>
-          <div class="flex justify-between text-sm pt-1 border-t border-slate-800"><span class="font-black text-white">Total</span><span id="cart-total" class="font-black text-orange-400">Rs. 0</span></div>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-orange-400">🛍️ Cart &amp; Checkout</h3>
+          <button type="button" onclick="switchBottomTab('home')" class="bg-slate-800 border border-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl">← Continue Shopping</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div id="cart-items-list" class="space-y-2"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
           <input id="chk-name" type="text" placeholder="Customer Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="chk-phone" type="tel" placeholder="Mobile Number (03xx...) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="chk-email" type="email" placeholder="Email (Optional)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <select id="chk-area" onchange="if(typeof renderCartAndSummary==='function')renderCartAndSummary()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
-            <option value="Khangarh City">Khangarh City — Rs. 50</option>
-            <option value="Shahjamal Road">Shahjamal Road — Rs. 80</option>
-            <option value="Kot Addu Bypass">Kot Addu Bypass — Rs. 120</option>
+            <option value="">-- Pehle Location / Area Select Karein --</option>
+            <option value="Khangarh City">Khangarh City</option>
+            <option value="Shahjamal Road">Shahjamal Road</option>
+            <option value="Kot Addu Bypass">Kot Addu Bypass</option>
           </select>
         </div>
         <textarea id="chk-address" rows="2" placeholder="Complete Delivery Address in Khangarh *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-slate-400">Subtotal</span><span id="cart-subtotal" class="font-bold">Rs. 0</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Delivery Fee</span><span id="cart-delivery-fee" class="font-bold text-amber-300">Pehle area select karein</span></div>
+          <div class="flex justify-between text-sm pt-1 border-t border-slate-800"><span class="font-black text-white">Total</span><span id="cart-total" class="font-black text-orange-400">Rs. 0</span></div>
+        </div>
+
         <div class="flex gap-2">
-          <button type="button" onclick="closeCheckoutModal()" class="bg-slate-800 border border-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Clear</button>
+          <button type="button" onclick="closeCheckoutModal()" class="bg-slate-800 border border-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Clear Cart</button>
           <button type="button" onclick="submitCustomerOrder()" class="flex-1 aff-btn py-2.5 rounded-xl text-xs">Place Order</button>
         </div>
       </div>
@@ -154,7 +171,7 @@
     <div class="max-w-5xl mx-auto grid grid-cols-5 items-center gap-1 text-[11px] font-bold">
       <button type="button" data-custtab="home" onclick="switchBottomTab('home')" class="cust-nav-btn active flex flex-col items-center py-1.5 rounded-xl">🏠<span>Home</span></button>
       <button type="button" data-custtab="deals" onclick="switchBottomTab('deals')" class="cust-nav-btn flex flex-col items-center py-1.5 rounded-xl">🏷️<span>Deals</span></button>
-      <button type="button" onclick="switchBottomTab('home')" class="flex flex-col items-center justify-center -mt-4">
+      <button type="button" data-custtab="checkout" onclick="switchBottomTab('checkout')" class="flex flex-col items-center justify-center -mt-4">
         <span class="aff-cart-fab w-12 h-12 rounded-full flex items-center justify-center text-base font-black text-white">🛒</span>
         <span class="text-slate-300 text-[10px] mt-0.5">Cart</span>
       </button>
