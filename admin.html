@@ -25,7 +25,7 @@
     <input id="adm-user" type="text" placeholder="Admin Username" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
     <input id="adm-pass" type="password" placeholder="Admin Password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
     <button type="button" onclick="adminLogin()" class="w-full btn-orange py-2.5 rounded-xl text-xs">Login</button>
-    <p class="text-[11px] text-slate-500">Default: admin / 1234</p>
+    <p class="text-[11px] text-slate-500">Username: Malik1211 | Password: Malik@1211</p>
   </div>
 
   <div id="admin-panel-box" class="hidden max-w-6xl mx-auto space-y-4">
@@ -158,7 +158,7 @@
     function adminLogin() {
       const u = (document.getElementById('adm-user').value || '').trim();
       const p = (document.getElementById('adm-pass').value || '').trim();
-      if (u === 'admin' && p === '1234') {
+      if (u === 'Malik1211' && p === 'Malik@1211') {
         try { sessionStorage.setItem('aff_adm_auth', '1'); } catch (e) {}
         showAdminPanel();
       } else {
@@ -516,4 +516,69 @@
       const payload = {
         id: 'default',
         company_name: (document.getElementById('set-company').value || 'AL FAHAD FOOD').trim(),
-        company_address: (document.getElementById('set-address').value || 
+                '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800 font-bold">' +
+          '<div>Subtotal: Rs. ' + sumSub + '</div>' +
+          '<div>Commission: Rs. ' + sumComm + '</div>' +
+          '<div>Shop Payable: Rs. ' + sumShopPayable + '</div>' +
+          '<div>Grand Total: Rs. ' + sumTotal + '</div>' +
+        '</div>' +
+        '<div class="pt-4 flex flex-wrap items-end justify-between gap-4 border-t border-slate-800">' +
+          '<div class="border border-orange-500/50 px-3 py-2 rounded-xl font-black text-orange-300">' + (admConfig.stamp_text || 'AL FAHAD FOOD — OFFICIAL STAMP') + '</div>' +
+          '<div class="text-right">' +
+            '<p class="font-bold">' + (admConfig.admin_sign_name || 'Muhammad Faisal Mustafa') + '</p>' +
+            '<p class="text-slate-400 text-[11px]">Authorized Signature</p>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function fillSettingsForm() {
+      if (!document.getElementById('set-company')) return;
+      document.getElementById('set-company').value = admConfig.company_name || '';
+      document.getElementById('set-address').value = admConfig.company_address || '';
+      document.getElementById('set-sign').value = admConfig.admin_sign_name || '';
+      document.getElementById('set-stamp').value = admConfig.stamp_text || '';
+      document.getElementById('set-phone').value = admConfig.call_phone || '';
+      document.getElementById('set-wa').value = admConfig.whatsapp_admin || '';
+      document.getElementById('set-comm').value = admConfig.commission_percent || 15;
+      document.getElementById('set-banner').value = admConfig.banner_text || '';
+      document.getElementById('set-deal').value = admConfig.deal_text || '';
+      document.getElementById('set-areas-json').value = JSON.stringify(admConfig.areas || [], null, 2);
+    }
+
+    async function saveAdminSettings() {
+      if (!admDb) return;
+      let parsedAreas = admConfig.areas || [];
+      try {
+        parsedAreas = JSON.parse(document.getElementById('set-areas-json').value || '[]');
+      } catch (e) {
+        alert('Area Delivery Fees JSON sahi nahi hai.');
+        return;
+      }
+      const payload = {
+        id: 'default',
+        company_name: (document.getElementById('set-company').value || 'AL FAHAD FOOD').trim(),
+        company_address: (document.getElementById('set-address').value || 'Khangarh, Punjab').trim(),
+        admin_sign_name: (document.getElementById('set-sign').value || 'Muhammad Faisal Mustafa').trim(),
+        stamp_text: (document.getElementById('set-stamp').value || 'AL FAHAD FOOD — OFFICIAL STAMP').trim(),
+        call_phone: (document.getElementById('set-phone').value || '').trim(),
+        whatsapp_admin: (document.getElementById('set-wa').value || '').trim(),
+        commission_percent: Number(document.getElementById('set-comm').value || 15),
+        banner_text: (document.getElementById('set-banner').value || '').trim(),
+        deal_text: (document.getElementById('set-deal').value || '').trim(),
+        area_fees_json: JSON.stringify(parsedAreas),
+        updated_at: new Date().toISOString()
+      };
+      const res = await admDb.from('app_settings').upsert(payload);
+      if (res.error) { alert(res.error.message); return; }
+      await refreshAdminData();
+      alert('Settings save ho gayi hain.');
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      try {
+        if (sessionStorage.getItem('aff_adm_auth') === '1') showAdminPanel();
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
