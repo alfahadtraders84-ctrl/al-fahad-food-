@@ -1,3 +1,17 @@
+window.selectedShopId = null;
+
+function showSuccessToast(msg) {
+  const wrap = document.getElementById('aff-success-toast');
+  const txt = document.getElementById('aff-success-toast-text');
+  if (!wrap || !txt) return;
+  txt.innerText = msg || 'Success';
+  wrap.classList.remove('hidden');
+  clearTimeout(window.__affToastTimer);
+  window.__affToastTimer = setTimeout(function () {
+    wrap.classList.add('hidden');
+  }, 1800);
+}
+
 function readImageAsBase64(inputEl) {
   return new Promise(function (resolve) {
     if (!inputEl || !inputEl.files || !inputEl.files[0]) {
@@ -37,22 +51,43 @@ function openPartnerPortal(mode) {
   }
 }
 
+function openCheckoutView() {
+  switchCustomerTab('checkout');
+}
+
 function switchCustomerTab(tab) {
-  window.currentTab = tab || 'home';
-  ['home', 'orders', 'deals', 'profile'].forEach(function (t) {
+  const target = tab || 'home';
+  window.currentTab = target;
+  ['home', 'checkout', 'orders', 'deals', 'profile'].forEach(function (t) {
     const sec = document.getElementById('tab-sec-' + t);
-    if (sec) sec.classList.toggle('hidden', t !== window.currentTab);
+    if (sec) sec.classList.toggle('hidden', t !== target);
     const navBtn = document.querySelector('[data-custtab="' + t + '"]');
-    if (navBtn) navBtn.classList.toggle('active', t === window.currentTab);
+    if (navBtn) navBtn.classList.toggle('active', t === target);
   });
-  if (window.currentTab === 'home') renderShopsList();
-  if (window.currentTab === 'orders') renderOrdersTracking();
-  if (window.currentTab === 'deals') renderDealsSection();
-  if (window.currentTab === 'profile') renderProfileSection();
+  if (target === 'home') renderShopsList();
+  if (target === 'checkout') renderCartAndSummary();
+  if (target === 'orders') renderOrdersTracking();
+  if (target === 'deals') renderDealsSection();
+  if (target === 'profile') renderProfileSection();
+}
+
+function switchBottomTab(tab) {
+  switchCustomerTab(tab);
+}
+
+function openShopMenu(shopId) {
+  window.selectedShopId = shopId || null;
+  renderShopsList();
+}
+
+function backToAllShops() {
+  window.selectedShopId = null;
+  renderShopsList();
 }
 
 function selectCategory(cat) {
   window.selectedCategory = cat || 'All';
+  window.selectedShopId = null;
   document.querySelectorAll('[data-cat]').forEach(function (btn) {
     btn.classList.toggle('active', btn.getAttribute('data-cat') === window.selectedCategory);
   });
@@ -63,9 +98,34 @@ function setCategoryFilter(cat) {
   selectCategory(cat);
 }
 
+function resetShopFilter() {
+  window.selectedCategory = 'All';
+  window.selectedShopId = null;
+  const searchEl = document.getElementById('shop-search-input');
+  if (searchEl) searchEl.value = '';
+  document.querySelectorAll('[data-cat]').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-cat') === 'All');
+  });
+  renderShopsList();
+}
+
+function getShopCommissionPercent(shop) {
+  const shopComm = shop ? Number(shop.commission_percent) : NaN;
+  if (!Number.isNaN(shopComm) && shopComm >= 0 && shop.commission_percent !== null && shop.commission_percent !== undefined && String(shop.commission_percent).trim() !== '') {
+    return shopComm;
+  }
+  return Number((window.appConfig && window.appConfig.commission_percent) || 15);
+}
+
 function renderShopsList() {
   const container = document.getElementById('shops-list');
-  if (!container) return;
+  const prodBox = document.getElementById('selected-shop-products-box');
+  const backBtn = document.getElementById('back-to-shops-btn');
+  const catBar = document.getElementById('category-filter-bar');
+  const titleEl = document.getElementById('shops-heading-title');
+  const subEl = document.getElementById('shops-heading-sub');
+  if (!container || !prodBox) return;
+
   const searchInput = document.getElementById('shop-search-input');
   const searchVal = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
   const shopsList = Array.isArray(window.allShops) ? window.allShops : [];
@@ -84,34 +144,37 @@ function renderShopsList() {
     })
     .sort(function (a, b) { return Number(Boolean(b.search_priority)) - Number(Boolean(a.search_priority)); });
 
-  if (!visibleShops.length) {
-    container.innerHTML = '<div class="aff-card p-4 text-xs text-slate-400">Is waqt koi hotel/shop available nahi hai.</div>';
-    return;
-  }
+  const activeShop = window.selectedShopId ? visibleShops.find(function (s) { return String(s.id) === String(window.selectedShopId); }) : null;
 
-  container.innerHTML = visibleShops.map(function (shop) {
-    const shopMenu = menuList.filter(function (m) { return m.shop_id === shop.id; });
-    const shopImg = shop.image_url || (window.DISH_PHOTO_BANK && window.DISH_PHOTO_BANK.defaultShop) || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop';
-    const isOpen = shop.is_open !== false;
-    return (
+  if (activeShop) {
+    container.classList.add('hidden');
+    prodBox.classList.remove('hidden');
+    if (backBtn) backBtn.classList.remove('hidden');
+    if (catBar) catBar.classList.add('hidden');
+    if (titleEl) titleEl.innerText = activeShop.name;
+    if (subEl) subEl.innerText = (activeShop.category || 'Restaurant') + ' • ' + cityName;
+
+    const shopMenu = menuList.filter(function (m) { return String(m.shop_id) === String(activeShop.id); });
+    const shopImg = activeShop.image_url || (window.DISH_PHOTO_BANK && window.DISH_PHOTO_BANK.defaultShop) || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop';
+    const isOpen = activeShop.is_open !== false;
+
+    prodBox.innerHTML =
       '<div class="aff-card p-3.5 space-y-3">' +
-        '<div class="flex gap-3 items-start">' +
-          '<img src="' + shopImg + '" alt="' + shop.name + '" class="w-20 h-20 rounded-xl object-cover border border-slate-800 shrink-0" />' +
+        '<div class="flex gap-3 items-center">' +
+          '<img src="' + shopImg + '" alt="' + activeShop.name + '" class="w-16 h-16 rounded-xl object-cover border border-slate-800 shrink-0" />' +
           '<div class="flex-1 min-w-0 text-xs">' +
             '<div class="flex flex-wrap items-center gap-1.5">' +
-              '<h3 class="font-black text-sm text-white truncate">' + shop.name + '</h3>' +
-              (shop.search_priority ? '<span class="bg-orange-500/20 text-orange-300 border border-orange-500/40 px-2 py-0.5 rounded-full text-[10px] font-bold">⭐ Featured</span>' : '') +
+              '<h4 class="font-black text-sm text-white truncate">' + activeShop.name + '</h4>' +
               '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isOpen ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + (isOpen ? 'Open' : 'Closed') + '</span>' +
             '</div>' +
-            '<p class="text-slate-400 mt-0.5">' + (shop.category || 'Restaurant') + ' • ' + cityName + '</p>' +
-            (shop.offer_text ? '<p class="text-amber-300 font-bold mt-1">🎁 ' + shop.offer_text + '</p>' : '') +
+            (activeShop.offer_text ? '<p class="text-amber-300 font-bold mt-1">🎁 ' + activeShop.offer_text + '</p>' : '') +
           '</div>' +
         '</div>' +
         '<div class="space-y-2 pt-2 border-t border-slate-800/80">' +
           (shopMenu.length ? shopMenu.map(function (item) {
-            const dishImg = item.image_url || (typeof smartDishImage === 'function' ? smartDishImage(item.name, '', shop.name) : 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=400&fit=crop');
+            const dishImg = item.image_url || (typeof smartDishImage === 'function' ? smartDishImage(item.name, '', activeShop.name) : 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=400&fit=crop');
             return (
-              '<div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-xs">' +
+              '<div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-xs">' +
                 '<div class="flex items-center gap-2.5 min-w-0">' +
                   '<img src="' + dishImg + '" alt="' + item.name + '" class="w-12 h-12 rounded-lg object-cover shrink-0" />' +
                   '<div class="min-w-0">' +
@@ -119,31 +182,68 @@ function renderShopsList() {
                     '<p class="text-orange-400 font-extrabold">Rs. ' + Number(item.price || 0) + '</p>' +
                   '</div>' +
                 '</div>' +
-                '<button type="button" onclick="addToCart(\'' + item.id + '\', \'' + shop.id + '\')" ' + (!isOpen ? 'disabled style="opacity:0.4"' : '') + ' class="aff-btn px-3 py-1.5 rounded-lg shrink-0">+ Add</button>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                  '<button type="button" onclick="addToCart(\'' + item.id + '\', \'' + activeShop.id + '\', false)" ' + (!isOpen ? 'disabled style="opacity:0.4"' : '') + ' class="bg-slate-800 border border-slate-700 text-white font-bold px-2.5 py-1.5 rounded-lg">+ Add</button>' +
+                  '<button type="button" onclick="addToCart(\'' + item.id + '\', \'' + activeShop.id + '\', true)" ' + (!isOpen ? 'disabled style="opacity:0.4"' : '') + ' class="aff-btn px-3 py-1.5 rounded-lg">Buy</button>' +
+                '</div>' +
               '</div>'
             );
-          }).join('') : '<p class="text-[11px] text-slate-400">Menu items jald update honge.</p>') +
+          }).join('') : '<p class="text-xs text-slate-400">Is shop ki products jald add hongi.</p>') +
         '</div>' +
-      '</div>'
+      '</div>';
+    return;
+  }
+
+  container.classList.remove('hidden');
+  prodBox.classList.add('hidden');
+  prodBox.innerHTML = '';
+  if (backBtn) backBtn.classList.add('hidden');
+  if (catBar) catBar.classList.remove('hidden');
+  if (titleEl) titleEl.innerText = 'All Shops';
+  if (subEl) subEl.innerText = 'Tap any shop to view its products & menu';
+
+  if (!visibleShops.length) {
+    container.innerHTML = '<div class="aff-card p-4 text-xs text-slate-400">Is waqt koi hotel/shop available nahi hai.</div>';
+    return;
+  }
+
+  container.innerHTML = visibleShops.map(function (shop) {
+    const countItems = menuList.filter(function (m) { return String(m.shop_id) === String(shop.id); }).length;
+    const shopImg = shop.image_url || (window.DISH_PHOTO_BANK && window.DISH_PHOTO_BANK.defaultShop) || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&h=500&fit=crop';
+    const isOpen = shop.is_open !== false;
+    return (
+      '<button type="button" onclick="openShopMenu(\'' + shop.id + '\')" class="aff-card p-3.5 flex gap-3 items-center text-left w-full hover:border-orange-500/60 transition">' +
+        '<img src="' + shopImg + '" alt="' + shop.name + '" class="w-16 h-16 rounded-xl object-cover border border-slate-800 shrink-0" />' +
+        '<div class="flex-1 min-w-0 text-xs">' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<h3 class="font-black text-sm text-white truncate">' + shop.name + '</h3>' +
+            (shop.search_priority ? '<span class="bg-orange-500/20 text-orange-300 border border-orange-500/40 px-2 py-0.5 rounded-full text-[10px] font-bold">⭐ Featured</span>' : '') +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isOpen ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + (isOpen ? 'Open' : 'Closed') + '</span>' +
+          '</div>' +
+          '<p class="text-slate-400 mt-0.5">' + (shop.category || 'Restaurant') + ' • ' + cityName + ' • ' + countItems + ' items</p>' +
+          (shop.offer_text ? '<p class="text-amber-300 font-bold mt-1">🎁 ' + shop.offer_text + '</p>' : '') +
+        '</div>' +
+        '<span class="text-orange-400 font-black text-xs shrink-0">Open →</span>' +
+      '</button>'
     );
   }).join('');
 }
 
-function addToCart(dishId, shopId) {
+function addToCart(dishId, shopId, goCheckout) {
   const menuList = Array.isArray(window.allMenu) ? window.allMenu : [];
   const shopsList = Array.isArray(window.allShops) ? window.allShops : [];
   let currentCart = Array.isArray(window.cart) ? window.cart : [];
 
-  const dish = menuList.find(function (m) { return m.id === dishId; });
-  const shop = shopsList.find(function (s) { return s.id === shopId; });
+  const dish = menuList.find(function (m) { return String(m.id) === String(dishId); });
+  const shop = shopsList.find(function (s) { return String(s.id) === String(shopId); });
   if (!dish || !shop) return;
 
-  if (currentCart.length && currentCart[0].shop_id !== shopId) {
+  if (currentCart.length && String(currentCart[0].shop_id) !== String(shopId)) {
     if (!confirm('Aapki cart mein pehle se "' + currentCart[0].shop_name + '" ke items hain. Kya naye shop "' + shop.name + '" ke liye cart clear karni hai?')) return;
     currentCart = [];
   }
 
-  const existing = currentCart.find(function (c) { return c.dish_id === dish.id; });
+  const existing = currentCart.find(function (c) { return String(c.dish_id) === String(dish.id); });
   if (existing) {
     existing.qty += 1;
   } else {
@@ -158,6 +258,8 @@ function addToCart(dishId, shopId) {
   }
   window.cart = currentCart;
   renderCartAndSummary();
+  showSuccessToast('Success');
+  if (goCheckout) openCheckoutView();
 }
 
 function changeCartQty(idx, delta) {
@@ -169,31 +271,43 @@ function changeCartQty(idx, delta) {
   renderCartAndSummary();
 }
 
+function closeCheckoutModal() {
+  window.cart = [];
+  ['chk-name', 'chk-phone', 'chk-email', 'chk-address', 'cust-name', 'cust-phone', 'cust-address'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const areaEl = document.getElementById('chk-area');
+  if (areaEl) areaEl.value = '';
+  renderCartAndSummary();
+}
+
 function renderCartAndSummary() {
   const currentCart = Array.isArray(window.cart) ? window.cart : [];
-  const cfg = window.appConfig || {};
   const listEl = document.getElementById('cart-items-list');
   const subEl = document.getElementById('cart-subtotal');
   const feeEl = document.getElementById('cart-delivery-fee');
   const totEl = document.getElementById('cart-total');
   const badgeEl = document.getElementById('cart-badge-count');
 
-  const areaEl = document.getElementById('cust-area');
-  const defaultArea = (cfg.areas && cfg.areas[0] && cfg.areas[0].area) ? cfg.areas[0].area : 'Khangarh City';
-  const areaName = (areaEl && areaEl.value) ? areaEl.value : defaultArea;
+  const areaEl = document.getElementById('chk-area') || document.getElementById('cust-area');
+  const areaName = (areaEl && areaEl.value) ? areaEl.value : '';
+  const hasArea = Boolean(areaName);
 
   const subtotal = currentCart.reduce(function (sum, item) { return sum + Number(item.price || 0) * Number(item.qty || 1); }, 0);
-  const deliveryFee = currentCart.length ? (typeof getAreaFee === 'function' ? getAreaFee(areaName) : 50) : 0;
+  const deliveryFee = (currentCart.length && hasArea) ? (typeof getAreaFee === 'function' ? getAreaFee(areaName) : 50) : 0;
   const total = subtotal + deliveryFee;
 
   if (badgeEl) badgeEl.innerText = String(currentCart.reduce(function (s, i) { return s + i.qty; }, 0));
   if (subEl) subEl.innerText = 'Rs. ' + subtotal;
-  if (feeEl) feeEl.innerText = 'Rs. ' + deliveryFee;
+  if (feeEl) {
+    feeEl.innerText = !currentCart.length ? 'Rs. 0' : (!hasArea ? 'Pehle area select karein' : ('Rs. ' + deliveryFee));
+  }
   if (totEl) totEl.innerText = 'Rs. ' + total;
 
   if (!listEl) return;
   if (!currentCart.length) {
-    listEl.innerHTML = '<p class="text-xs text-slate-400">Cart khali hai. Kisi hotel/shop se item add karein.</p>';
+    listEl.innerHTML = '<p class="text-xs text-slate-400">Cart khali hai. Kisi shop par click kar ke item add karein.</p>';
     return;
   }
 
@@ -201,7 +315,7 @@ function renderCartAndSummary() {
     return (
       '<div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl p-2 text-xs">' +
         '<div>' +
-          '<p class="font-bold text-white">' + item.name + '</p>' +
+          '<p class="font-bold text-white">' + item.name + ' <span class="text-slate-400 font-normal">(' + item.shop_name + ')</span></p>' +
           '<p class="text-slate-400">Rs. ' + item.price + ' x ' + item.qty + ' = <b class="text-orange-400">Rs. ' + (item.price * item.qty) + '</b></p>' +
         '</div>' +
         '<div class="flex items-center gap-1.5">' +
@@ -216,19 +330,34 @@ function renderCartAndSummary() {
 
 async function placeCustomerOrder() {
   const currentCart = Array.isArray(window.cart) ? window.cart : [];
-  const cfg = window.appConfig || {};
+  const shopsList = Array.isArray(window.allShops) ? window.allShops : [];
   const database = window.db || (typeof db !== 'undefined' ? db : null);
 
-  if (!currentCart.length) { alert('Pehle cart mein koi dish/item add karein.'); return; }
-  const customer_name = (document.getElementById('cust-name') ? document.getElementById('cust-name').value : '').trim();
-  const rawPhone = document.getElementById('cust-phone') ? document.getElementById('cust-phone').value : '';
-  const customer_phone = (typeof normalizeDigits === 'function' ? normalizeDigits(rawPhone) : String(rawPhone)).trim();
-  const defaultArea = (cfg.areas && cfg.areas[0] && cfg.areas[0].area) ? cfg.areas[0].area : 'Khangarh City';
-  const delivery_area = (document.getElementById('cust-area') && document.getElementById('cust-area').value) || defaultArea;
-  const delivery_address = (document.getElementById('cust-address') ? document.getElementById('cust-address').value : '').trim();
+  if (!currentCart.length) { alert('Pehle cart mein koi item add karein.'); return; }
 
-  if (!customer_name || !customer_phone || !delivery_address) {
-    alert('Customer Name, Mobile Number aur Delivery Address lazmi likhein.');
+  const nameEl = document.getElementById('chk-name') || document.getElementById('cust-name');
+  const phoneEl = document.getElementById('chk-phone') || document.getElementById('cust-phone');
+  const emailEl = document.getElementById('chk-email');
+  const areaEl = document.getElementById('chk-area') || document.getElementById('cust-area');
+  const addrEl = document.getElementById('chk-address') || document.getElementById('cust-address');
+
+  const customer_name = (nameEl ? nameEl.value : '').trim();
+  const rawPhone = phoneEl ? phoneEl.value : '';
+  const customer_phone = (typeof normalizeDigits === 'function' ? normalizeDigits(rawPhone) : String(rawPhone)).trim();
+  const customer_email = (emailEl ? emailEl.value : '').trim();
+  const delivery_area = (areaEl ? areaEl.value : '').trim();
+  const delivery_address = (addrEl ? addrEl.value : '').trim();
+
+  if (!customer_name || !customer_phone) {
+    alert('Customer Name aur Mobile Number lazmi likhein.');
+    return;
+  }
+  if (!delivery_area) {
+    alert('Pehle Location / Area select karein taake delivery charges show hon.');
+    return;
+  }
+  if (!delivery_address) {
+    alert('Complete Delivery Address lazmi likhein.');
     return;
   }
 
@@ -237,11 +366,12 @@ async function placeCustomerOrder() {
   const subtotal = currentCart.reduce(function (s, i) { return s + Number(i.price || 0) * Number(i.qty || 1); }, 0);
   const delivery_fee = typeof getAreaFee === 'function' ? getAreaFee(delivery_area) : 50;
   const total_amount = subtotal + delivery_fee;
-  const commPct = Number(cfg.commission_percent || 15);
-  const commission_amount = Math.round((subtotal * commPct) / 100);
-  const items_summary = currentCart.map(function (i) { return i.name + ' x' + i.qty; }).join(', ');
   const shop_id = currentCart[0].shop_id;
   const shop_name = currentCart[0].shop_name;
+  const shopObj = shopsList.find(function (s) { return String(s.id) === String(shop_id); });
+  const commPct = getShopCommissionPercent(shopObj);
+  const commission_amount = Math.round((subtotal * commPct) / 100);
+  const items_summary = currentCart.map(function (i) { return i.name + ' x' + i.qty; }).join(', ');
   const order_no = 'AFF-' + Date.now().toString().slice(-6);
 
   if (!database) { alert('Database connection available nahi hai.'); return; }
@@ -252,11 +382,13 @@ async function placeCustomerOrder() {
     shop_name: shop_name,
     customer_name: customer_name,
     customer_phone: customer_phone,
+    customer_email: customer_email,
     delivery_area: delivery_area,
     delivery_address: delivery_address,
     items_summary: items_summary,
     subtotal: subtotal,
     delivery_fee: delivery_fee,
+    commission_percent: commPct,
     commission_amount: commission_amount,
     total_amount: total_amount,
     status: 'Preparing',
@@ -268,11 +400,16 @@ async function placeCustomerOrder() {
 
   try { localStorage.setItem('aff_last_phone', customer_phone); } catch (e) {}
   window.cart = [];
-  if (document.getElementById('cust-address')) document.getElementById('cust-address').value = '';
+  if (addrEl) addrEl.value = '';
   renderCartAndSummary();
   if (typeof syncAllData === 'function') await syncAllData();
+  showSuccessToast('Success');
   alert('Order ' + order_no + ' place ho gaya! Total: Rs. ' + total_amount);
   switchCustomerTab('orders');
+}
+
+async function submitCustomerOrder() {
+  await placeCustomerOrder();
 }
 
 function renderOrdersTracking() {
@@ -293,7 +430,7 @@ function renderOrdersTracking() {
     return;
   }
 
-  box.innerHTML = list.map(function (o) {
+    box.innerHTML = list.map(function (o) {
     const oNo = o.order_no || ('AFF-' + String(o.id || '').slice(0, 6).toUpperCase());
     return (
       '<div class="aff-card p-3 text-xs space-y-1">' +
@@ -372,6 +509,7 @@ async function submitRiderSelfRegistration() {
 
   if (res.error) { alert('Rider registration error: ' + res.error.message); return; }
   if (typeof syncAllData === 'function') await syncAllData();
+  showSuccessToast('Success');
   alert('Rider registration request submit ho gayi hai! Admin approval ke baad active hogi.');
 }
 
@@ -404,8 +542,10 @@ async function submitHotelOwnerSelfRegistration() {
 
   if (res.error) { alert('Hotel/Shop registration error: ' + res.error.message); return; }
   if (typeof syncAllData === 'function') await syncAllData();
+  showSuccessToast('Success');
   alert('Hotel/Shop registration request submit ho gayi hai! Admin approval ke baad live hogi.');
 }
+
 function renderProfileSection() {
   const box = document.getElementById('profile-registration-box');
   if (!box) return;
@@ -437,33 +577,29 @@ function renderProfileSection() {
   );
 }
 
+window.showSuccessToast = showSuccessToast;
 window.triggerAppDownload = triggerAppDownload;
 window.openWhatsAppAdmin = openWhatsAppAdmin;
 window.openPartnerPortal = openPartnerPortal;
+window.openCheckoutView = openCheckoutView;
 window.switchCustomerTab = switchCustomerTab;
+window.switchBottomTab = switchBottomTab;
+window.openShopMenu = openShopMenu;
+window.backToAllShops = backToAllShops;
 window.selectCategory = selectCategory;
 window.setCategoryFilter = setCategoryFilter;
+window.resetShopFilter = resetShopFilter;
+window.getShopCommissionPercent = getShopCommissionPercent;
 window.renderShopsList = renderShopsList;
 window.addToCart = addToCart;
 window.changeCartQty = changeCartQty;
+window.closeCheckoutModal = closeCheckoutModal;
 window.renderCartAndSummary = renderCartAndSummary;
 window.placeCustomerOrder = placeCustomerOrder;
+window.submitCustomerOrder = submitCustomerOrder;
 window.renderOrdersTracking = renderOrdersTracking;
 window.renderDealsSection = renderDealsSection;
 window.submitRiderSelfRegistration = submitRiderSelfRegistration;
 window.submitHotelOwnerSelfRegistration = submitHotelOwnerSelfRegistration;
 window.renderProfileSection = renderProfileSection;
-function switchBottomTab(tab) {
-  switchCustomerTab(tab);
-}
-window.switchBottomTab = switchBottomTab;
-function resetShopFilter() {
-  window.selectedCategory = 'All';
-  const searchEl = document.getElementById('shop-search-input');
-  if (searchEl) searchEl.value = '';
-  document.querySelectorAll('[data-cat]').forEach(function (btn) {
-    btn.classList.toggle('active', btn.getAttribute('data-cat') === 'All');
-  });
-  if (typeof renderShopsList === 'function') renderShopsList();
-}
-window.resetShopFilter = resetShopFilter;
+  
