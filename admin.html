@@ -22,10 +22,12 @@
   <div id="admin-login-box" class="max-w-sm mx-auto mt-16 card p-5 space-y-3">
     <h1 class="text-lg font-black text-orange-400">AL FAHAD FOOD — Admin Login</h1>
     <p class="text-xs text-slate-400">Khangarh Operations &amp; Hisab Control</p>
-    <input id="adm-user" type="text" placeholder="Admin Username" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-    <input id="adm-pass" type="password" placeholder="Admin Password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-    <button type="button" onclick="adminLogin()" class="w-full btn-orange py-2.5 rounded-xl text-xs">Login</button>
-    <p class="text-[11px] text-slate-500">Username: Malik1211 | Password: Malik@1211</p>
+    <input id="adm-user" type="text" autocomplete="username" placeholder="Admin Username" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+    <div class="flex gap-2">
+      <input id="adm-pass" type="password" autocomplete="current-password" placeholder="Admin Password" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      <button id="toggle-pass-btn" type="button" onclick="toggleAdminPassword()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-orange-300 shrink-0">Show</button>
+    </div>
+    <button id="adm-login-btn" type="button" onclick="adminLogin()" class="w-full btn-orange py-2.5 rounded-xl text-xs">Login</button>
   </div>
 
   <div id="admin-panel-box" class="hidden max-w-6xl mx-auto space-y-4">
@@ -155,9 +157,20 @@
       ]
     };
 
+    function toggleAdminPassword() {
+      const inp = document.getElementById('adm-pass');
+      const btn = document.getElementById('toggle-pass-btn');
+      if (!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      if (btn) btn.innerText = isHidden ? 'Hide' : 'Show';
+    }
+
     function adminLogin() {
-      const u = (document.getElementById('adm-user').value || '').trim();
-      const p = (document.getElementById('adm-pass').value || '').trim();
+      const uEl = document.getElementById('adm-user');
+      const pEl = document.getElementById('adm-pass');
+      const u = uEl ? String(uEl.value || '').trim() : '';
+      const p = pEl ? String(pEl.value || '').trim() : '';
       if (u === 'Malik1211' && p === 'Malik@1211') {
         try { sessionStorage.setItem('aff_adm_auth', '1'); } catch (e) {}
         showAdminPanel();
@@ -193,23 +206,25 @@
 
     async function refreshAdminData() {
       if (!admDb) return;
-      const [cfgRes, shRes, mnRes, ordRes, rdRes] = await Promise.all([
-        admDb.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
-        admDb.from('shops').select('*').order('created_at', { ascending: false }),
-        admDb.from('menu_items').select('*'),
-        admDb.from('orders').select('*').order('created_at', { ascending: false }),
-        admDb.from('riders').select('*').order('created_at', { ascending: false })
-      ]);
-      if (!cfgRes.error && cfgRes.data) {
-        admConfig = Object.assign({}, admConfig, cfgRes.data);
-        if (cfgRes.data.area_fees_json) {
-          try { admConfig.areas = JSON.parse(cfgRes.data.area_fees_json); } catch (e) {}
+      try {
+        const [cfgRes, shRes, mnRes, ordRes, rdRes] = await Promise.all([
+          admDb.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
+          admDb.from('shops').select('*').order('created_at', { ascending: false }),
+          admDb.from('menu_items').select('*'),
+          admDb.from('orders').select('*').order('created_at', { ascending: false }),
+          admDb.from('riders').select('*').order('created_at', { ascending: false })
+        ]);
+        if (!cfgRes.error && cfgRes.data) {
+          admConfig = Object.assign({}, admConfig, cfgRes.data);
+          if (cfgRes.data.area_fees_json) {
+            try { admConfig.areas = JSON.parse(cfgRes.data.area_fees_json); } catch (e) {}
+          }
         }
-      }
-      if (!shRes.error && shRes.data) admShops = shRes.data;
-      if (!mnRes.error && mnRes.data) admMenu = mnRes.data;
-      if (!ordRes.error && ordRes.data) admOrders = ordRes.data;
-      if (!rdRes.error && rdRes.data) admRiders = rdRes.data;
+        if (!shRes.error && shRes.data) admShops = shRes.data;
+        if (!mnRes.error && mnRes.data) admMenu = mnRes.data;
+        if (!ordRes.error && ordRes.data) admOrders = ordRes.data;
+        if (!rdRes.error && rdRes.data) admRiders = rdRes.data;
+      } catch (e) {}
 
       renderAdminOrders();
       renderAdminShops();
@@ -489,8 +504,6 @@
           '</div>' +
         '</div>';
     }
-
-    function fillSettingsForm() {
       if (!document.getElementById('set-company')) return;
       document.getElementById('set-company').value = admConfig.company_name || '';
       document.getElementById('set-address').value = admConfig.company_address || '';
@@ -503,20 +516,24 @@
       document.getElementById('set-deal').value = admConfig.deal_text || '';
       document.getElementById('set-areas-json').value = JSON.stringify(admConfig.areas || [], null, 2);
     }
-
-    async function saveAdminSettings() {
-      if (!admDb) return;
-      let parsedAreas = admConfig.areas || [];
-      try {
-        parsedAreas = JSON.parse(document.getElementById('set-areas-json').value || '[]');
-      } catch (e) {
-        alert('Area Delivery Fees JSON sahi nahi hai.');
-        return;
-      }
-      const payload = {
-        id: 'default',
-        company_name: (document.getElementById('set-company').value || 'AL FAHAD FOOD').trim(),
-                '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800 font-bold">' +
+            box.innerHTML =
+        '<div class="flex flex-wrap justify-between gap-2 border-b border-slate-700 pb-3">' +
+          '<div>' +
+            '<h2 class="text-base font-black text-orange-400">' + (admConfig.company_name || 'AL FAHAD FOOD') + ' — HISAB REPORT</h2>' +
+            '<p class="text-slate-400">' + (admConfig.company_address || 'Khangarh, Punjab') + ' • Date: ' + (dateVal || 'All') + '</p>' +
+          '</div>' +
+          '<div class="text-right">' +
+            '<p class="font-bold">Orders: ' + rows.length + '</p>' +
+            '<p class="text-emerald-400 font-black">Commission Earned: Rs. ' + sumComm + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="overflow-x-auto">' +
+          '<table class="w-full text-left">' +
+            '<thead><tr class="border-b border-slate-700 text-slate-400"><th>Order</th><th>Shop</th><th>Subtotal</th><th>Commission</th><th>Shop Payable</th><th>Delivery</th><th>Total</th></tr></thead>' +
+            '<tbody>' + (trHtml || '<tr><td colspan="7" class="py-3 text-slate-400">Is date/filter ke liye koi order nahi hai.</td></tr>') + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800 font-bold">' +
           '<div>Subtotal: Rs. ' + sumSub + '</div>' +
           '<div>Commission: Rs. ' + sumComm + '</div>' +
           '<div>Shop Payable: Rs. ' + sumShopPayable + '</div>' +
@@ -574,11 +591,34 @@
       alert('Settings save ho gayi hain.');
     }
 
-    window.addEventListener('DOMContentLoaded', function () {
+    function bindAdminControls() {
+      const loginBtn = document.getElementById('adm-login-btn');
+      const toggleBtn = document.getElementById('toggle-pass-btn');
+      const passInp = document.getElementById('adm-pass');
+      if (loginBtn && !loginBtn.dataset.bound) {
+        loginBtn.dataset.bound = '1';
+        loginBtn.addEventListener('click', adminLogin);
+      }
+      if (toggleBtn && !toggleBtn.dataset.bound) {
+        toggleBtn.dataset.bound = '1';
+        toggleBtn.addEventListener('click', toggleAdminPassword);
+      }
+      if (passInp && !passInp.dataset.enterBound) {
+        passInp.dataset.enterBound = '1';
+        passInp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') adminLogin();
+        });
+      }
       try {
         if (sessionStorage.getItem('aff_adm_auth') === '1') showAdminPanel();
       } catch (e) {}
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindAdminControls);
+    } else {
+      bindAdminControls();
+    }
   </script>
 </body>
 </html>
