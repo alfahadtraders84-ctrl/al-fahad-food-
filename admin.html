@@ -25,9 +25,9 @@
     <input id="adm-user" type="text" autocomplete="username" placeholder="Admin Username" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
     <div class="flex gap-2">
       <input id="adm-pass" type="password" autocomplete="current-password" placeholder="Admin Password" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-      <button id="toggle-pass-btn" type="button" onclick="toggleAdminPassword()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-orange-300 shrink-0">Show</button>
+      <button id="toggle-pass-btn" type="button" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-orange-300 shrink-0">Show</button>
     </div>
-    <button id="adm-login-btn" type="button" onclick="adminLogin()" class="w-full btn-orange py-2.5 rounded-xl text-xs">Login</button>
+    <button id="adm-login-btn" type="button" class="w-full btn-orange py-2.5 rounded-xl text-xs">Login</button>
   </div>
 
   <div id="admin-panel-box" class="hidden max-w-6xl mx-auto space-y-4">
@@ -38,21 +38,20 @@
       </div>
       <div class="flex flex-wrap gap-2 text-xs">
         <a href="./index.html" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl font-bold">Customer App</a>
-        <button type="button" onclick="refreshAdminData()" class="bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl font-bold">Refresh</button>
-        <button type="button" onclick="adminLogout()" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">Logout</button>
+        <button id="adm-refresh-btn" type="button" class="bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl font-bold">Refresh</button>
+        <button id="adm-logout-btn" type="button" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">Logout</button>
       </div>
     </div>
 
     <div class="no-print flex flex-wrap gap-2 text-xs">
-      <button type="button" data-admtab="orders" onclick="switchAdminTab('orders')" class="tab-btn active px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Orders</button>
-      <button type="button" data-admtab="shops" onclick="switchAdminTab('shops')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Hotels &amp; Shops</button>
-      <button type="button" data-admtab="riders" onclick="switchAdminTab('riders')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Riders</button>
-      <button type="button" data-admtab="menu" onclick="switchAdminTab('menu')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Menu</button>
-      <button type="button" data-admtab="hisab" onclick="switchAdminTab('hisab')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Hisab &amp; Print</button>
-      <button type="button" data-admtab="settings" onclick="switchAdminTab('settings')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Settings</button>
+      <button type="button" data-admtab="orders" class="tab-btn active px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Orders</button>
+      <button type="button" data-admtab="shops" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Hotels &amp; Shops</button>
+      <button type="button" data-admtab="riders" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Riders</button>
+      <button type="button" data-admtab="menu" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Menu</button>
+      <button type="button" data-admtab="hisab" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Hisab &amp; Print</button>
+      <button type="button" data-admtab="settings" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Settings</button>
     </div>
-
-    <section id="adm-sec-orders" class="space-y-3">
+        <section id="adm-sec-orders" class="space-y-3">
       <div id="adm-orders-list" class="space-y-2.5"></div>
     </section>
 
@@ -66,7 +65,7 @@
           <input id="new-sh-cat" placeholder="Category (restaurant)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="new-sh-comm" type="number" min="0" max="100" placeholder="Commission % (e.g. 15)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
-        <button type="button" onclick="addNewShopAdmin()" class="btn-orange px-4 py-2 rounded-xl">Save Shop</button>
+        <button id="add-shop-btn" type="button" class="btn-orange px-4 py-2 rounded-xl">Save Shop</button>
       </div>
       <div id="adm-shops-list" class="space-y-2.5"></div>
     </section>
@@ -82,7 +81,7 @@
           <select id="menu-shop-select" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
           <input id="menu-item-name" placeholder="Item / Product Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="menu-item-price" type="number" min="0" placeholder="Price (Rs.) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          <button type="button" onclick="addMenuItemAdmin()" class="btn-orange px-4 py-2 rounded-xl">Add Item</button>
+          <button id="add-menu-btn" type="button" class="btn-orange px-4 py-2 rounded-xl">Add Item</button>
         </div>
       </div>
       <div id="adm-menu-list" class="space-y-2"></div>
@@ -92,16 +91,16 @@
       <div class="no-print card p-4 flex flex-wrap items-end gap-3 text-xs">
         <div>
           <label class="block text-slate-400 mb-1">Report Date</label>
-          <input id="hisab-date" type="date" onchange="renderHisabReport()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="hisab-date" type="date" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
         <div>
           <label class="block text-slate-400 mb-1">Shop Filter</label>
-          <select id="hisab-shop-filter" onchange="renderHisabReport()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+          <select id="hisab-shop-filter" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
             <option value="ALL">All Shops</option>
           </select>
         </div>
-        <button type="button" onclick="renderHisabReport()" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl font-bold">Calculate Hisab</button>
-        <button type="button" onclick="window.print()" class="btn-orange px-4 py-2 rounded-xl">Print Report</button>
+        <button id="calc-hisab-btn" type="button" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl font-bold">Calculate Hisab</button>
+        <button id="print-hisab-btn" type="button" class="btn-orange px-4 py-2 rounded-xl">Print Report</button>
       </div>
       <div id="adm-hisab-sheet" class="card p-5 space-y-4 text-xs"></div>
     </section>
@@ -124,11 +123,12 @@
           <label class="block text-slate-400 mb-1">Area Delivery Fees JSON</label>
           <textarea id="set-areas-json" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono"></textarea>
         </div>
-        <button type="button" onclick="saveAdminSettings()" class="btn-orange px-4 py-2.5 rounded-xl">Save Settings</button>
+        <button id="save-settings-btn" type="button" class="btn-orange px-4 py-2.5 rounded-xl">Save Settings</button>
       </div>
     </section>
   </div>
-    <script>
+
+  <script>
     const ADM_SB_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
     const ADM_SB_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
     const admDb = (window.supabase && typeof window.supabase.createClient === 'function')
@@ -161,9 +161,9 @@
       const inp = document.getElementById('adm-pass');
       const btn = document.getElementById('toggle-pass-btn');
       if (!inp) return;
-      const isHidden = inp.type === 'password';
-      inp.type = isHidden ? 'text' : 'password';
-      if (btn) btn.innerText = isHidden ? 'Hide' : 'Show';
+      const showNow = inp.type === 'password';
+      inp.type = showNow ? 'text' : 'password';
+      if (btn) btn.textContent = showNow ? 'Hide' : 'Show';
     }
 
     function adminLogin() {
@@ -203,9 +203,17 @@
       if (tab === 'hisab') renderHisabReport();
       if (tab === 'settings') fillSettingsForm();
     }
-
-    async function refreshAdminData() {
-      if (!admDb) return;
+      async function refreshAdminData() {
+      if (!admDb) {
+        renderAdminOrders();
+        renderAdminShops();
+        renderAdminRiders();
+        renderAdminMenu();
+        populateShopDropdowns();
+        renderHisabReport();
+        fillSettingsForm();
+        return;
+      }
       try {
         const [cfgRes, shRes, mnRes, ordRes, rdRes] = await Promise.all([
           admDb.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
@@ -504,6 +512,8 @@
           '</div>' +
         '</div>';
     }
+
+    function fillSettingsForm() {
       if (!document.getElementById('set-company')) return;
       document.getElementById('set-company').value = admConfig.company_name || '';
       document.getElementById('set-address').value = admConfig.company_address || '';
@@ -516,7 +526,104 @@
       document.getElementById('set-deal').value = admConfig.deal_text || '';
       document.getElementById('set-areas-json').value = JSON.stringify(admConfig.areas || [], null, 2);
     }
-            box.innerHTML =
+
+    async function saveAdminSettings() {
+      if (!admDb) return;
+      let parsedAreas = admConfig.areas || [];
+      try {
+        parsedAreas = JSON.parse(document.getElementById('set-areas-json').value || '[]');
+      } catch (e) {
+        alert('Area Delivery Fees JSON sahi nahi hai.');
+        return;
+      }
+      const payload = {
+        id: 'default',
+        company_name: (document.getElementById('set-company').value || 'AL FAHAD FOOD').trim(),
+        company_address: (document.getElementById('set-address').value || 'Khangarh, Punjab').trim(),
+        admin_sign_name: (document.getElementById('set-sign').value || 'Muhammad Faisal Mustafa').trim(),
+        stamp_text: (document.getElementById('set-stamp').value || 'AL FAHAD FOOD — OFFICIAL STAMP').trim(),
+        call_phone: (document.getElementById('set-phone').value || '').trim(),
+        whatsapp_admin: (document.getElementById('set-wa').value || '').trim(),
+        commission_percent: Number(document.getElementById('set-comm').value || 15),
+        banner_text: (document.getElementById('set-banner').value || '').trim(),
+        deal_text: (document.getElementById('set-deal').value || '').trim(),
+        area_fees_json: JSON.stringify(parsedAreas),
+        updated_at: new Date().toISOString()
+      };
+      const res = await admDb.from('app_settings').upsert(payload);
+      if (res.error) { alert(res.error.message); return; }
+      await refreshAdminData();
+      alert('Settings save ho gayi hain.');
+    }
+
+    window.toggleAdminPassword = toggleAdminPassword;
+    window.adminLogin = adminLogin;
+    window.adminLogout = adminLogout;
+    window.showAdminPanel = showAdminPanel;
+    window.switchAdminTab = switchAdminTab;
+    window.refreshAdminData = refreshAdminData;
+    window.updateOrderStatus = updateOrderStatus;
+    window.addNewShopAdmin = addNewShopAdmin;
+    window.saveShopCommissionAdmin = saveShopCommissionAdmin;
+    window.toggleShopFlag = toggleShopFlag;
+    window.toggleRiderApprove = toggleRiderApprove;
+    window.addMenuItemAdmin = addMenuItemAdmin;
+    window.deleteMenuItem = deleteMenuItem;
+    window.renderHisabReport = renderHisabReport;
+    window.saveAdminSettings = saveAdminSettings;
+
+    function wireAdminEvents() {
+      const loginBtn = document.getElementById('adm-login-btn');
+      const toggleBtn = document.getElementById('toggle-pass-btn');
+      const passInp = document.getElementById('adm-pass');
+      const refBtn = document.getElementById('adm-refresh-btn');
+      const outBtn = document.getElementById('adm-logout-btn');
+      const addShopBtn = document.getElementById('add-shop-btn');
+      const addMenuBtn = document.getElementById('add-menu-btn');
+          function renderHisabReport() {
+      const box = document.getElementById('adm-hisab-sheet');
+      if (!box) return;
+      const dateVal = (document.getElementById('hisab-date') && document.getElementById('hisab-date').value) || '';
+      const shopFilter = (document.getElementById('hisab-shop-filter') && document.getElementById('hisab-shop-filter').value) || 'ALL';
+
+      const rows = admOrders.filter(function (o) {
+        const dOk = !dateVal || String(o.created_at || '').slice(0, 10) === dateVal;
+        const sOk = shopFilter === 'ALL' || String(o.shop_id) === String(shopFilter);
+        return dOk && sOk && o.status !== 'Cancelled';
+      });
+
+      let sumSub = 0, sumFee = 0, sumComm = 0, sumShopPayable = 0, sumTotal = 0;
+
+      const trHtml = rows.map(function (o) {
+        const sub = Number(o.subtotal || 0);
+        const fee = Number(o.delivery_fee || 0);
+        const pct = (o.commission_percent !== null && o.commission_percent !== undefined) ? Number(o.commission_percent) : getEffectiveShopCommission(o.shop_id);
+        const comm = (o.commission_amount !== null && o.commission_amount !== undefined && Number(o.commission_amount) > 0)
+          ? Number(o.commission_amount)
+          : Math.round((sub * pct) / 100);
+        const shopPay = Math.max(0, sub - comm);
+        const tot = Number(o.total_amount || (sub + fee));
+
+        sumSub += sub;
+        sumFee += fee;
+        sumComm += comm;
+        sumShopPayable += shopPay;
+        sumTotal += tot;
+
+        return (
+          '<tr class="border-b border-slate-800">' +
+            '<td class="py-2 pr-2 font-bold">' + (o.order_no || String(o.id).slice(0, 6)) + '</td>' +
+            '<td class="py-2 pr-2">' + (o.shop_name || '') + '</td>' +
+            '<td class="py-2 pr-2">Rs. ' + sub + '</td>' +
+            '<td class="py-2 pr-2">' + pct + '% (Rs. ' + comm + ')</td>' +
+            '<td class="py-2 pr-2">Rs. ' + shopPay + '</td>' +
+            '<td class="py-2 pr-2">Rs. ' + fee + '</td>' +
+            '<td class="py-2 font-bold">Rs. ' + tot + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      box.innerHTML =
         '<div class="flex flex-wrap justify-between gap-2 border-b border-slate-700 pb-3">' +
           '<div>' +
             '<h2 class="text-base font-black text-orange-400">' + (admConfig.company_name || 'AL FAHAD FOOD') + ' — HISAB REPORT</h2>' +
@@ -591,34 +698,64 @@
       alert('Settings save ho gayi hain.');
     }
 
-    function bindAdminControls() {
+    window.toggleAdminPassword = toggleAdminPassword;
+    window.adminLogin = adminLogin;
+    window.adminLogout = adminLogout;
+    window.showAdminPanel = showAdminPanel;
+    window.switchAdminTab = switchAdminTab;
+    window.refreshAdminData = refreshAdminData;
+    window.updateOrderStatus = updateOrderStatus;
+    window.addNewShopAdmin = addNewShopAdmin;
+    window.saveShopCommissionAdmin = saveShopCommissionAdmin;
+    window.toggleShopFlag = toggleShopFlag;
+    window.toggleRiderApprove = toggleRiderApprove;
+    window.addMenuItemAdmin = addMenuItemAdmin;
+    window.deleteMenuItem = deleteMenuItem;
+    window.renderHisabReport = renderHisabReport;
+    window.saveAdminSettings = saveAdminSettings;
+
+    function wireAdminEvents() {
       const loginBtn = document.getElementById('adm-login-btn');
       const toggleBtn = document.getElementById('toggle-pass-btn');
       const passInp = document.getElementById('adm-pass');
-      if (loginBtn && !loginBtn.dataset.bound) {
-        loginBtn.dataset.bound = '1';
-        loginBtn.addEventListener('click', adminLogin);
-      }
-      if (toggleBtn && !toggleBtn.dataset.bound) {
-        toggleBtn.dataset.bound = '1';
-        toggleBtn.addEventListener('click', toggleAdminPassword);
-      }
-      if (passInp && !passInp.dataset.enterBound) {
-        passInp.dataset.enterBound = '1';
-        passInp.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') adminLogin();
-        });
-      }
+      const refBtn = document.getElementById('adm-refresh-btn');
+      const outBtn = document.getElementById('adm-logout-btn');
+      const addShopBtn = document.getElementById('add-shop-btn');
+      const addMenuBtn = document.getElementById('add-menu-btn');
+      const calcHisabBtn = document.getElementById('calc-hisab-btn');
+      const printHisabBtn = document.getElementById('print-hisab-btn');
+      const saveSetBtn = document.getElementById('save-settings-btn');
+      const dInp = document.getElementById('hisab-date');
+      const sFilt = document.getElementById('hisab-shop-filter');
+
+      if (loginBtn) loginBtn.onclick = adminLogin;
+      if (toggleBtn) toggleBtn.onclick = toggleAdminPassword;
+      if (passInp) passInp.onkeydown = function (e) { if (e.key === 'Enter') adminLogin(); };
+      if (refBtn) refBtn.onclick = refreshAdminData;
+      if (outBtn) outBtn.onclick = adminLogout;
+      if (addShopBtn) addShopBtn.onclick = addNewShopAdmin;
+      if (addMenuBtn) addMenuBtn.onclick = addMenuItemAdmin;
+      if (calcHisabBtn) calcHisabBtn.onclick = renderHisabReport;
+      if (printHisabBtn) printHisabBtn.onclick = function () { window.print(); };
+      if (saveSetBtn) saveSetBtn.onclick = saveAdminSettings;
+      if (dInp) dInp.onchange = renderHisabReport;
+      if (sFilt) sFilt.onchange = renderHisabReport;
+
+      document.querySelectorAll('[data-admtab]').forEach(function (btn) {
+        btn.onclick = function () { switchAdminTab(btn.getAttribute('data-admtab')); };
+      });
+
       try {
         if (sessionStorage.getItem('aff_adm_auth') === '1') showAdminPanel();
       } catch (e) {}
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bindAdminControls);
+      document.addEventListener('DOMContentLoaded', wireAdminEvents);
     } else {
-      bindAdminControls();
+      wireAdminEvents();
     }
   </script>
 </body>
 </html>
+  
