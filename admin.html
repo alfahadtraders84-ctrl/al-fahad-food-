@@ -3,443 +3,517 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Al Fahad Food — Admin Panel</title>
+  <title>AL FAHAD FOOD — Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    body { margin: 0; font-family: Arial, sans-serif; background: #0b0d12; color: #f8fafc; padding: 12px; }
-    .box { max-width: 420px; margin: 34px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 18px; }
-    .dash { max-width: 1020px; margin: 10px auto; background: #151924; border: 1px solid #2a3142; border-radius: 14px; padding: 16px; }
-    .hidden { display: none; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px; margin: 5px 0; border-radius: 9px; border: 1px solid #334155; background: #0f131b; color: #fff; font-size: 13px; }
-    button { padding: 8px 12px; border: 0; border-radius: 9px; background: #ff621f; color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; }
-    button.sec { background: #263042; }
-    button.ok { background: #16a34a; }
-    button.warn { background: #dc2626; }
-    button.info { background: #0284c7; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-    .grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
-    .stat { background: #0f131b; border: 1px solid #242c3d; border-radius: 10px; padding: 10px; text-align: center; }
-    .card { background: #0f131b; border: 1px solid #242c3d; border-radius: 10px; padding: 12px; margin: 8px 0; }
-    .msg { color: #86efac; font-size: 12px; margin: 5px 0; }
-    .err { color: #fda4af; font-size: 12px; font-weight: bold; margin: 5px 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
-    th, td { border: 1px solid #2a3142; padding: 6px; text-align: left; }
-    .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 7px; border: 1px solid #334155; }
+    body { background:#090d16; color:#f8fafc; font-family:system-ui,-apple-system,sans-serif; }
+    .card { background:#111827; border:1px solid #1e293b; border-radius:16px; }
+    .btn-orange { background:linear-gradient(135deg,#f97316,#ea580c); color:#fff; font-weight:800; }
+    .tab-btn.active { background:#f97316; color:#fff; border-color:#f97316; }
+    @media print {
+      .no-print { display:none !important; }
+      body { background:#fff !important; color:#000 !important; }
+      .card { background:#fff !important; color:#000 !important; border:1px solid #cbd5e1 !important; }
+    }
   </style>
 </head>
-<body>
-
-  <div id="login-screen" class="box">
-    <h2 style="margin:0 0 6px;color:#ff621f;">Admin Login</h2>
-    <p style="margin:0 0 10px;color:#94a3b8;font-size:12px;">Al Fahad Food — Admin Control</p>
-    <input id="pass-box" type="password" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter')window.affLogin()" />
-    <button type="button" onclick="window.affLogin()" style="width:100%;padding:11px;font-size:14px;">Login</button>
-    <div id="login-status" class="err"></div>
+<body class="p-3 sm:p-5">
+  <div id="admin-login-box" class="max-w-sm mx-auto mt-16 card p-5 space-y-3">
+    <h1 class="text-lg font-black text-orange-400">AL FAHAD FOOD — Admin Login</h1>
+    <p class="text-xs text-slate-400">Khangarh Operations &amp; Hisab Control</p>
+    <input id="adm-user" type="text" placeholder="Admin Username" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+    <input id="adm-pass" type="password" placeholder="Admin Password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+    <button type="button" onclick="adminLogin()" class="w-full btn-orange py-2.5 rounded-xl text-xs">Login</button>
+    <p class="text-[11px] text-slate-500">Default: admin / 1234</p>
   </div>
 
-  <div id="dash-screen" class="dash hidden">
-    <div class="row" style="justify-content:space-between;">
-      <div class="row" style="margin:0;">
-        <img id="adm-logo" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&h=120&fit=crop" class="thumb" />
-        <div>
-          <h2 id="adm-title" style="margin:0;color:#ff621f;">Al Fahad Food Admin</h2>
-          <div id="dash-status" class="msg" style="margin:0;">Ready</div>
+  <div id="admin-panel-box" class="hidden max-w-6xl mx-auto space-y-4">
+    <div class="no-print card p-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-base sm:text-lg font-black text-orange-400">AL FAHAD FOOD — Admin Panel</h1>
+        <p id="adm-sub-info" class="text-xs text-slate-400">Khangarh • Live Supabase Sync</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <a href="./index.html" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl font-bold">Customer App</a>
+        <button type="button" onclick="refreshAdminData()" class="bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl font-bold">Refresh</button>
+        <button type="button" onclick="adminLogout()" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">Logout</button>
+      </div>
+    </div>
+
+    <div class="no-print flex flex-wrap gap-2 text-xs">
+      <button type="button" data-admtab="orders" onclick="switchAdminTab('orders')" class="tab-btn active px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Orders</button>
+      <button type="button" data-admtab="shops" onclick="switchAdminTab('shops')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Hotels &amp; Shops</button>
+      <button type="button" data-admtab="riders" onclick="switchAdminTab('riders')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Riders</button>
+      <button type="button" data-admtab="menu" onclick="switchAdminTab('menu')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Menu</button>
+      <button type="button" data-admtab="hisab" onclick="switchAdminTab('hisab')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Hisab &amp; Print</button>
+      <button type="button" data-admtab="settings" onclick="switchAdminTab('settings')" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Settings</button>
+    </div>
+
+    <section id="adm-sec-orders" class="space-y-3">
+      <div id="adm-orders-list" class="space-y-2.5"></div>
+    </section>
+
+    <section id="adm-sec-shops" class="hidden space-y-3">
+      <div class="card p-4 space-y-2.5 text-xs">
+        <h2 class="text-sm font-black text-orange-400">Add New Hotel / Shop</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+          <input id="new-sh-name" placeholder="Shop / Hotel Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="new-sh-owner" placeholder="Owner Name" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="new-sh-phone" placeholder="Phone" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="new-sh-cat" placeholder="Category (restaurant)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="new-sh-comm" type="number" min="0" max="100" placeholder="Commission % (e.g. 15)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <button type="button" onclick="addNewShopAdmin()" class="btn-orange px-4 py-2 rounded-xl">Save Shop</button>
+      </div>
+      <div id="adm-shops-list" class="space-y-2.5"></div>
+    </section>
+
+    <section id="adm-sec-riders" class="hidden space-y-3">
+      <div id="adm-riders-list" class="space-y-2.5"></div>
+    </section>
+
+    <section id="adm-sec-menu" class="hidden space-y-3">
+      <div class="card p-4 space-y-2.5 text-xs">
+        <h2 class="text-sm font-black text-orange-400">Add Menu Item / Product</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <select id="menu-shop-select" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
+          <input id="menu-item-name" placeholder="Item / Product Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="menu-item-price" type="number" min="0" placeholder="Price (Rs.) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <button type="button" onclick="addMenuItemAdmin()" class="btn-orange px-4 py-2 rounded-xl">Add Item</button>
         </div>
       </div>
-      <div class="row" style="margin:0;">
-        <button type="button" class="sec" onclick="window.affSync(true)">Refresh</button>
-        <button type="button" class="sec" onclick="location.reload()">Logout</button>
+      <div id="adm-menu-list" class="space-y-2"></div>
+    </section>
+
+    <section id="adm-sec-hisab" class="hidden space-y-3">
+      <div class="no-print card p-4 flex flex-wrap items-end gap-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Report Date</label>
+          <input id="hisab-date" type="date" onchange="renderHisabReport()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Shop Filter</label>
+          <select id="hisab-shop-filter" onchange="renderHisabReport()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="ALL">All Shops</option>
+          </select>
+        </div>
+        <button type="button" onclick="renderHisabReport()" class="bg-slate-800 border border-slate-700 px-3.5 py-2 rounded-xl font-bold">Calculate Hisab</button>
+        <button type="button" onclick="window.print()" class="btn-orange px-4 py-2 rounded-xl">Print Report</button>
       </div>
-    </div>
+      <div id="adm-hisab-sheet" class="card p-5 space-y-4 text-xs"></div>
+    </section>
 
-    <div class="grid5">
-      <div class="stat"><b id="st-shops">0</b><div style="font-size:11px;color:#94a3b8;">Hotels/Shops</div></div>
-      <div class="stat"><b id="st-riders">0</b><div style="font-size:11px;color:#94a3b8;">Riders</div></div>
-      <div class="stat"><b id="st-orders">0</b><div style="font-size:11px;color:#94a3b8;">Orders</div></div>
-      <div class="stat"><b id="st-active">0</b><div style="font-size:11px;color:#94a3b8;">Active</div></div>
-      <div class="stat"><b id="st-rev">Rs. 0</b><div style="font-size:11px;color:#94a3b8;">Revenue</div></div>
-    </div>
-
-    <div class="row">
-      <button type="button" id="t-orders" onclick="window.affTab('orders')">Orders</button>
-      <button type="button" id="t-shops" class="sec" onclick="window.affTab('shops')">Hotels & Shops</button>
-      <button type="button" id="t-riders" class="sec" onclick="window.affTab('riders')">Riders</button>
-      <button type="button" id="t-hisab" class="sec" onclick="window.affTab('hisab')">Hisab & Print</button>
-      <button type="button" id="t-menu" class="sec" onclick="window.affTab('menu')">Menu & PDF</button>
-      <button type="button" id="t-settings" class="sec" onclick="window.affTab('settings')">Settings</button>
-    </div>
-
-    <div id="tab-content" class="card">Loading...</div>
+    <section id="adm-sec-settings" class="hidden">
+      <div class="card p-4 space-y-3 text-xs">
+        <h2 class="text-sm font-black text-orange-400">App &amp; Delivery Settings</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="set-company" placeholder="Company Name" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-address" placeholder="Company Address" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-sign" placeholder="Signatory Name" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-stamp" placeholder="Stamp Text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-phone" placeholder="Call Phone" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-wa" placeholder="WhatsApp Number (92311...)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-comm" type="number" min="0" max="100" placeholder="Default Commission %" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-banner" placeholder="Top Banner Text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-deal" placeholder="Special Deal Text" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Area Delivery Fees JSON</label>
+          <textarea id="set-areas-json" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono"></textarea>
+        </div>
+        <button type="button" onclick="saveAdminSettings()" class="btn-orange px-4 py-2.5 rounded-xl">Save Settings</button>
+      </div>
+    </section>
   </div>
+    <script>
+    const ADM_SB_URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
+    const ADM_SB_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
+    const admDb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(ADM_SB_URL, ADM_SB_KEY)
+      : null;
 
-  <script>
-    (function () {
-      var URL = 'https://jomdhwifxmeyyqfhyoly.supabase.co';
-      var KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
-      var PASS = ['Malik2049$', 'admin123'];
-      var sb = null;
-      try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(URL, KEY); } catch (e) {}
-      try {
-        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
-      } catch (e) {}
+    let admShops = [];
+    let admMenu = [];
+    let admOrders = [];
+    let admRiders = [];
+    let admConfig = {
+      id: 'default',
+      company_name: 'AL FAHAD FOOD',
+      company_address: 'Khangarh, Punjab',
+      admin_sign_name: 'Muhammad Faisal Mustafa',
+      stamp_text: 'AL FAHAD FOOD — OFFICIAL STAMP',
+      call_phone: '03117562049',
+      whatsapp_admin: '923117562049',
+      commission_percent: 15,
+      banner_text: 'Fresh & Fast Local Delivery in Khangarh',
+      deal_text: 'Aaj Ki Special Deals — Khangarh',
+      areas: [
+        { area: 'Khangarh City', fee: 50 },
+        { area: 'Shahjamal Road', fee: 80 },
+        { area: 'Kot Addu Bypass', fee: 120 }
+      ]
+    };
 
-      var shops = [], riders = [], orders = [], menu = [], pdfDraft = [], curTab = 'orders';
-      var cfg = {
-        company_name: 'AL FAHAD FOOD',
-        company_address: 'Khangarh, Punjab',
-        admin_sign_name: 'Muhammad Faisal Mustafa',
-        stamp_text: 'AL FAHAD FOOD — OFFICIAL STAMP',
-        logo_url: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&h=120&fit=crop',
-        call_phone: '03117562049',
-        whatsapp_admin: '923117562049',
-        commission_percent: 15,
-        platform_fee: 10,
-        areas: [{ area: 'Khangarh City', fee: 50 }]
-      };
-
-      function dishImg(name, shop, custom) {
-        if (custom && custom.trim()) return custom.trim();
-        var t = ((name || '') + ' ' + (shop || '')).toLowerCase();
-        var q = 'food';
-        if (t.indexOf('burger') > -1 || t.indexOf('zinger') > -1) q = 'burger';
-        else if (t.indexOf('pizza') > -1) q = 'pizza';
-        else if (t.indexOf('biryani') > -1 || t.indexOf('rice') > -1) q = 'biryani';
-        else if (t.indexOf('karahi') > -1 || t.indexOf('tikka') > -1 || t.indexOf('bbq') > -1) q = 'bbq,food';
-        else if (t.indexOf('drink') > -1 || t.indexOf('tea') > -1 || t.indexOf('chai') > -1) q = 'drink,beverage';
-        return 'https://source.unsplash.com/500x400/?' + encodeURIComponent(q) + '&sig=' + encodeURIComponent((shop || '') + '-' + (name || ''));
+    function adminLogin() {
+      const u = (document.getElementById('adm-user').value || '').trim();
+      const p = (document.getElementById('adm-pass').value || '').trim();
+      if (u === 'admin' && p === '1234') {
+        try { sessionStorage.setItem('aff_adm_auth', '1'); } catch (e) {}
+        showAdminPanel();
+      } else {
+        alert('Galat username ya password.');
       }
+    }
 
-      function readImg(el, cb) {
-        if (!el || !el.files || !el.files[0]) { cb(''); return; }
-        var r = new FileReader();
-        r.onload = function () { cb(r.result || ''); };
-        r.onerror = function () { cb(''); };
-        r.readAsDataURL(el.files[0]);
-      }
+    function adminLogout() {
+      try { sessionStorage.removeItem('aff_adm_auth'); } catch (e) {}
+      document.getElementById('admin-panel-box').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+    }
 
-      function stats() {
-        document.getElementById('st-shops').textContent = shops.length;
-        document.getElementById('st-riders').textContent = riders.length;
-        document.getElementById('st-orders').textContent = orders.length;
-        document.getElementById('st-active').textContent = orders.filter(function (o) { return o.status !== 'Delivered' && o.status !== 'Return' && o.status !== 'Cancelled'; }).length;
-        var rev = orders.filter(function (o) { return o.status !== 'Return' && o.status !== 'Cancelled'; })
-          .reduce(function (s, o) { return s + Number(o.commission_amount || 0) + Number(cfg.platform_fee || 10); }, 0);
-        document.getElementById('st-rev').textContent = 'Rs. ' + rev;
-      }
+    function showAdminPanel() {
+      document.getElementById('admin-login-box').classList.add('hidden');
+      document.getElementById('admin-panel-box').classList.remove('hidden');
+      const dEl = document.getElementById('hisab-date');
+      if (dEl && !dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
+      refreshAdminData();
+    }
 
-      window.affLogin = function () {
-        var box = document.getElementById('pass-box');
-        var err = document.getElementById('login-status');
-        var val = box ? box.value.trim() : '';
-        if (PASS.indexOf(val) === -1) {
-          err.textContent = 'Wrong Password';
-          return;
+    function switchAdminTab(tab) {
+      ['orders', 'shops', 'riders', 'menu', 'hisab', 'settings'].forEach(function (t) {
+        const sec = document.getElementById('adm-sec-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        const btn = document.querySelector('[data-admtab="' + t + '"]');
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+      if (tab === 'hisab') renderHisabReport();
+      if (tab === 'settings') fillSettingsForm();
+    }
+
+    async function refreshAdminData() {
+      if (!admDb) return;
+      const [cfgRes, shRes, mnRes, ordRes, rdRes] = await Promise.all([
+        admDb.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
+        admDb.from('shops').select('*').order('created_at', { ascending: false }),
+        admDb.from('menu_items').select('*'),
+        admDb.from('orders').select('*').order('created_at', { ascending: false }),
+        admDb.from('riders').select('*').order('created_at', { ascending: false })
+      ]);
+      if (!cfgRes.error && cfgRes.data) {
+        admConfig = Object.assign({}, admConfig, cfgRes.data);
+        if (cfgRes.data.area_fees_json) {
+          try { admConfig.areas = JSON.parse(cfgRes.data.area_fees_json); } catch (e) {}
         }
-        err.textContent = '';
-        document.getElementById('login-screen').className = 'box hidden';
-        document.getElementById('dash-screen').className = 'dash';
-        window.affTab('orders');
-        window.affSync(false);
-      };
+      }
+      if (!shRes.error && shRes.data) admShops = shRes.data;
+      if (!mnRes.error && mnRes.data) admMenu = mnRes.data;
+      if (!ordRes.error && ordRes.data) admOrders = ordRes.data;
+      if (!rdRes.error && rdRes.data) admRiders = rdRes.data;
 
-      window.affSync = function (showAlert) {
-        stats();
-        if (!sb) { window.affTab(curTab); return; }
-        document.getElementById('dash-status').textContent = 'Syncing...';
-        Promise.all([
-          sb.from('shops').select('*').order('created_at', { ascending: false }),
-          sb.from('riders').select('*').order('created_at', { ascending: false }),
-          sb.from('orders').select('*').order('created_at', { ascending: false }),
-          sb.from('menu_items').select('*'),
-          sb.from('app_settings').select('*').eq('id', 'default').maybeSingle()
-        ]).then(function (res) {
-          if (res[0] && res[0].data) shops = res[0].data;
-          if (res[1] && res[1].data) riders = res[1].data;
-          if (res[2] && res[2].data) orders = res[2].data;
-          if (res[3] && res[3].data) menu = res[3].data;
-          if (res[4] && res[4].data) {
-            cfg = Object.assign({}, cfg, res[4].data);
-            if (res[4].data.area_fees_json) { try { cfg.areas = JSON.parse(res[4].data.area_fees_json); } catch (e) {} }
-            if (cfg.logo_url) document.getElementById('adm-logo').src = cfg.logo_url;
-            document.getElementById('adm-title').textContent = (cfg.company_name || 'Al Fahad Food') + ' Admin';
-          }
-          var err = res.map(function (x) { return x && x.error; }).filter(Boolean)[0];
-          document.getElementById('dash-status').textContent = err ? ('Note: ' + err.message) : ('Synced: ' + new Date().toLocaleTimeString());
-          stats();
-          window.affTab(curTab);
-          if (showAlert) alert(err ? ('Note: ' + err.message) : 'Refresh ho gaya!');
-        });
-      };
+      renderAdminOrders();
+      renderAdminShops();
+      renderAdminRiders();
+      renderAdminMenu();
+      populateShopDropdowns();
+      renderHisabReport();
+      fillSettingsForm();
+    }
 
-      window.affTab = function (name) {
-        curTab = name || 'orders';
-        ['orders', 'shops', 'riders', 'hisab', 'menu', 'settings'].forEach(function (k) {
-          var b = document.getElementById('t-' + k);
-          if (b) b.className = k === curTab ? '' : 'sec';
-        });
-        var box = document.getElementById('tab-content');
-        if (curTab === 'shops') {
-          box.innerHTML = '<b>Add New Hotel / Shop</b><div class="grid2">' +
-            '<input id="sh-n" placeholder="Shop / Hotel Name *" /><input id="sh-o" placeholder="Owner Name *" />' +
-            '<input id="sh-p" placeholder="Contact No *" /><input id="sh-c" placeholder="Category (restaurant / grocery / pharmacy)" />' +
-            '<input id="sh-pw" placeholder="Shop Owner Login Password" />' +
-            '<label style="font-size:12px;"><input id="sh-pr" type="checkbox" style="width:auto;" /> Search Priority (Pehly nazar aaye)</label>' +
-            '</div><button type="button" class="ok" onclick="window.affAddShop()">Save Shop</button>' +
-            '<div style="margin-top:10px;"><b>Shops (' + shops.length + ')</b></div>' +
-            shops.map(function (s) {
-              return '<div class="card"><b>' + s.name + '</b> • Owner: ' + (s.owner_name || '-') + ' • Ph: ' + (s.owner_phone || '-') +
-                '<div style="font-size:11px;color:#94a3b8;">Approved: ' + (s.is_approved !== false ? 'Yes' : 'No') + ' • Blocked: ' + (s.is_blocked ? 'Yes' : 'No') + ' • Priority: ' + (s.search_priority ? 'YES' : 'No') + '</div>' +
-                '<div class="row">' + (s.is_approved === false ? '<button type="button" class="ok" onclick="window.affShopAct(\'' + s.id + '\',\'app\')">Approve</button>' : '') +
-                '<button type="button" class="' + (s.is_blocked ? 'ok' : 'warn') + '" onclick="window.affShopAct(\'' + s.id + '\',\'blk\')">' + (s.is_blocked ? 'Unblock' : 'Block') + '</button>' +
-                '<button type="button" class="info" onclick="window.affShopAct(\'' + s.id + '\',\'prio\')">Toggle Priority</button></div></div>';
-            }).join('');
-        } else if (curTab === 'riders') {
-          box.innerHTML = '<b>Add / Approve Rider</b><div class="grid2">' +
-            '<input id="rd-n" placeholder="Rider Full Name *" /><input id="rd-f" placeholder="Father Name *" />' +
-            '<input id="rd-p" placeholder="Contact No *" /><input id="rd-b" placeholder="Bike No *" />' +
-            '<input id="rd-c" placeholder="Bike Company *" /><select id="rd-m"><option value="percent">Order Percentage</option><option value="area">Area Wise Fee</option></select>' +
-            '<input id="rd-pct" type="number" value="80" placeholder="Order %" /><input id="rd-af" type="number" value="50" placeholder="Area Fee Rs." /></div>' +
-            '<div class="grid2"><label style="font-size:11px;">Self Image <input id="rd-i1" type="file" accept="image/*" /></label>' +
-            '<label style="font-size:11px;">ID Card <input id="rd-i2" type="file" accept="image/*" /></label>' +
-            '<label style="font-size:11px;">Bike Image <input id="rd-i3" type="file" accept="image/*" /></label>' +
-            '<label style="font-size:11px;">DL Image <input id="rd-i4" type="file" accept="image/*" /></label></div>' +
-            '<button type="button" class="ok" onclick="window.affAddRider()">Save Rider</button>' +
-            '<div style="margin-top:10px;"><b>Riders (' + riders.length + ')</b></div>' +
-            riders.map(function (r) {
-              return '<div class="card"><b>' + r.full_name + '</b> (' + (r.father_name || '') + ') • Ph: ' + (r.mobile_no || '') + ' • Bike: ' + (r.bike_no || '') + ' (' + (r.bike_company || '') + ')' +
-                '<div style="font-size:11px;color:#94a3b8;">Mode: ' + (r.fee_mode || 'percent') + ' • %: ' + (r.commission_percent || 80) + ' • Area Fee: Rs.' + (r.area_fee || 50) + ' • Approved: ' + (r.is_approved ? 'Yes' : 'No') + ' • Blocked: ' + (r.is_blocked ? 'Yes' : 'No') + '</div>' +
-                '<div class="row">' + (r.self_photo_url ? '<img src="' + r.self_photo_url + '" class="thumb" />' : '') + (r.id_card_url ? '<img src="' + r.id_card_url + '" class="thumb" />' : '') +
-                (r.bike_photo_url ? '<img src="' + r.bike_photo_url + '" class="thumb" />' : '') + (r.dl_photo_url ? '<img src="' + r.dl_photo_url + '" class="thumb" />' : '') + '</div>' +
-                '<div class="row">' + (!r.is_approved ? '<button type="button" class="ok" onclick="window.affRiderAct(\'' + r.id + '\',\'app\')">Approve</button>' : '') +
-                '<button type="button" class="' + (r.is_blocked ? 'ok' : 'warn') + '" onclick="window.affRiderAct(\'' + r.id + '\',\'blk\')">' + (r.is_blocked ? 'Unblock' : 'Block') + '</button></div></div>';
-            }).join('');
-        } else if (curTab === 'hisab') {
-          var td = new Date().toISOString().slice(0, 10);
-          box.innerHTML = '<b>Hisab & Print</b><div class="grid2"><select id="hs-s"><option value="">-- Select Hotel / Shop --</option>' +
-            shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') + '</select>' +
-            '<input id="hs-from" type="date" value="' + td + '" /><input id="hs-to" type="date" value="' + td + '" /></div>' +
-            '<div class="row"><button type="button" class="info" onclick="window.affHotelHisab()">Hotel Hisab</button>' +
-            '<button type="button" class="ok" onclick="window.affDailyReport()">Admin Daily Report</button>' +
-            '<button type="button" class="sec" onclick="window.print()">Print</button></div><div id="hs-out" class="card">Report button dabayein.</div>';
-        } else if (curTab === 'menu') {
-          box.innerHTML = '<b>Add Dish, Scan PDF & Auto Image</b><div class="grid2"><select id="mn-s">' +
-            shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') + '</select>' +
-            '<input id="mn-n" placeholder="Dish / Product Name *" /><input id="mn-p" type="number" placeholder="Price Rs. *" /><input id="mn-u" placeholder="Optional Image URL" /></div>' +
-            '<div class="row"><button type="button" class="ok" onclick="window.affAddDish()">Add Dish</button>' +
-            '<input id="mn-pdf" type="file" accept="application/pdf" style="max-width:250px;" /><button type="button" class="info" onclick="window.affScanPdf()">Scan PDF</button></div><div id="pdf-out"></div>' +
-            menu.map(function (m) {
-              var sh = shops.find(function (x) { return x.id === m.shop_id; });
-              return '<div class="card row" style="justify-content:space-between;"><div class="row" style="margin:0;"><img src="' + (m.image_url || dishImg(m.name, sh ? sh.name : '', '')) + '" class="thumb" /><div><b>' + m.name + '</b> — Rs.' + m.price + '</div></div><button type="button" class="warn" onclick="window.affDelDish(\'' + m.id + '\')">Delete</button></div>';
-            }).join('');
-        } else if (curTab === 'settings') {
-          box.innerHTML = '<b>Settings (Logo, Contact, WhatsApp, Company)</b><div class="grid2">' +
-            '<input id="st-c" value="' + (cfg.company_name || '') + '" placeholder="Company Name" /><input id="st-ph" value="' + (cfg.call_phone || '') + '" placeholder="Contact No" />' +
-            '<input id="st-wa" value="' + (cfg.whatsapp_admin || '') + '" placeholder="WhatsApp No" /><input id="st-cm" type="number" value="' + (cfg.commission_percent || 15) + '" placeholder="Commission %" />' +
-            '<input id="st-sn" value="' + (cfg.admin_sign_name || '') + '" placeholder="Admin Sign" /><input id="st-sp" value="' + (cfg.stamp_text || '') + '" placeholder="Stamp Text" />' +
-            '<input id="st-lu" value="' + (cfg.logo_url || '') + '" placeholder="Logo URL" /><label style="font-size:11px;">Upload Logo <input id="st-lf" type="file" accept="image/*" /></label></div>' +
-            '<button type="button" class="ok" onclick="window.affSaveSet()">Save Settings</button>';
-        } else {
-              var aOpts = (cfg.areas || []).map(function (a) { return '<option value="' + a.area + '" data-f="' + a.fee + '">' + a.area + ' (' + a.fee + ')</option>'; }).join('');
-          box.innerHTML = '<b>Orders (' + orders.length + ')</b>' +
-            orders.map(function (o) {
-              return '<div class="card"><b>' + (o.order_no || o.id) + '</b> • ' + (o.customer_name || '') + ' (' + (o.customer_phone || '') + ') • ' + (o.shop_name || '') +
-                '<div>Sub: Rs.' + (o.subtotal || 0) + ' | Del: Rs.' + (o.delivery_fee || 0) + ' | Total: <b>Rs.' + (o.total_amount || 0) + '</b> | Area: <b>' + (o.delivery_area || '') + '</b> | Status: <b>' + (o.status || '') + '</b></div>' +
-                '<div class="grid2"><select id="oa-' + o.id + '"><option value="' + (o.delivery_area || '') + '">Area: ' + (o.delivery_area || '') + '</option>' + aOpts + '</select>' +
-                '<input id="of-' + o.id + '" type="number" value="' + Number(o.delivery_fee || 0) + '" />' +
-                '<select id="os-' + o.id + '">' + ['Preparing', 'Ready to Collect', 'On the Way', 'Delivered', 'Return'].map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>' +
-                '<button type="button" class="ok" onclick="window.affUpdOrd(\'' + o.id + '\')">Update</button></div></div>';
-            }).join('');
-        }
-      };
-
-      window.affUpdOrd = function (id) {
-        if (!sb) return;
-        var o = orders.find(function (x) { return x.id === id; });
-        var sel = document.getElementById('oa-' + id);
-        var fee = Number(document.getElementById('of-' + id).value) || 0;
-        var st = document.getElementById('os-' + id).value;
-        var tot = Number((o && o.subtotal) || 0) + fee;
-        sb.from('orders').update({ delivery_area: sel.value, delivery_fee: fee, total_amount: tot, status: st }).eq('id', id).then(function () { window.affSync(false); alert('Updated!'); });
-      };
-
-      window.affAddShop = function () {
-        if (!sb) return;
-        var name = document.getElementById('sh-n').value.trim();
-        var owner_name = document.getElementById('sh-o').value.trim();
-        var owner_phone = document.getElementById('sh-p').value.trim();
-        var category = document.getElementById('sh-c').value.trim() || 'restaurant';
-        var owner_password = document.getElementById('sh-pw').value.trim() || '123456';
-        var search_priority = document.getElementById('sh-pr').checked;
-        if (!name || !owner_phone) { alert('Name aur Phone likhein'); return; }
-        sb.from('shops').insert([{ name: name, owner_name: owner_name, owner_phone: owner_phone, category: category, owner_password: owner_password, search_priority: search_priority, is_approved: true, is_open: true, is_blocked: false }]).then(function (r) {
-          if (r.error) alert(r.error.message); else { window.affSync(false); alert('Shop saved!'); }
-        });
-      };
-
-      window.affShopAct = function (id, act) {
-        if (!sb) return;
-        var s = shops.find(function (x) { return x.id === id; }) || {};
-        var p = act === 'app' ? { is_approved: true } : act === 'blk' ? { is_blocked: !s.is_blocked } : { search_priority: !s.search_priority };
-        sb.from('shops').update(p).eq('id', id).then(function () { window.affSync(false); });
-      };
-
-      window.affAddRider = function () {
-        if (!sb) return;
-        var full_name = document.getElementById('rd-n').value.trim();
-        var father_name = document.getElementById('rd-f').value.trim();
-        var mobile_no = document.getElementById('rd-p').value.trim();
-        var bike_no = document.getElementById('rd-b').value.trim();
-        var bike_company = document.getElementById('rd-c').value.trim();
-        var fee_mode = document.getElementById('rd-m').value;
-        var commission_percent = Number(document.getElementById('rd-pct').value) || 80;
-        var area_fee = Number(document.getElementById('rd-af').value) || 50;
-        if (!full_name || !mobile_no) { alert('Name aur Phone likhein'); return; }
-        readImg(document.getElementById('rd-i1'), function (u1) {
-          readImg(document.getElementById('rd-i2'), function (u2) {
-            readImg(document.getElementById('rd-i3'), function (u3) {
-              readImg(document.getElementById('rd-i4'), function (u4) {
-                sb.from('riders').insert([{ full_name: full_name, father_name: father_name, mobile_no: mobile_no, bike_no: bike_no, bike_company: bike_company, fee_mode: fee_mode, commission_percent: commission_percent, area_fee: area_fee, self_photo_url: u1, id_card_url: u2, bike_photo_url: u3, dl_photo_url: u4, is_approved: true, is_blocked: false }]).then(function (r) {
-                  if (r.error) alert(r.error.message); else { window.affSync(false); alert('Rider saved!'); }
-                });
-              });
-            });
-          });
-        });
-      };
-
-      window.affRiderAct = function (id, act) {
-        if (!sb) return;
-        var r = riders.find(function (x) { return x.id === id; }) || {};
-        var p = act === 'app' ? { is_approved: true } : { is_blocked: !r.is_blocked };
-        sb.from('riders').update(p).eq('id', id).then(function () { window.affSync(false); });
-      };
-
-      window.affHotelHisab = function () {
-        var sId = document.getElementById('hs-s').value;
-        var fD = document.getElementById('hs-from').value;
-        var tD = document.getElementById('hs-to').value;
-        if (!sId) { alert('Shop chunein'); return; }
-        var sh = shops.find(function (x) { return x.id === sId; });
-        var list = orders.filter(function (o) {
-          var d = String(o.created_at || '').slice(0, 10);
-          return o.shop_id === sId && o.status !== 'Return' && o.status !== 'Cancelled' && (!fD || d >= fD) && (!tD || d <= tD);
-        });
-        var cSum = 0, cmSum = 0, pSum = 0;
-        var rows = list.map(function (o) {
-          var c = Number(o.subtotal || 0);
-          var cm = Number(o.commission_amount || Math.round(c * Number(cfg.commission_percent || 15) / 100));
-          var py = Math.max(0, c - cm);
-          cSum += c; cmSum += cm; pSum += py;
-          return '<tr><td>' + String(o.created_at || '').replace('T', ' ').slice(0, 16) + '</td><td>' + (o.order_no || o.id) + '</td><td>Rs.' + c + '</td><td>Rs.' + cm + '</td><td><b>Rs.' + py + '</b></td></tr>';
+    function populateShopDropdowns() {
+      const mSel = document.getElementById('menu-shop-select');
+      if (mSel) {
+        mSel.innerHTML = admShops.map(function (s) {
+          return '<option value="' + s.id + '">' + s.name + '</option>';
         }).join('');
-        document.getElementById('hs-out').innerHTML = '<b>' + (sh ? sh.name : '') + ' (' + fD + ' to ' + tD + ')</b><br/><span style="font-size:11px;color:#94a3b8;">Delivery charges shamil nahi hain.</span>' +
-          '<table><tr><th>Date/Time</th><th>Order No</th><th>Collect</th><th>Commission</th><th>Payable to Hotel</th></tr>' + rows + '</table>' +
-          '<div style="margin-top:8px;"><b>Total Orders:</b> ' + list.length + ' | <b>Collection:</b> Rs.' + cSum + ' | <b>Commission:</b> Rs.' + cmSum + ' | <b>Payable to Hotel:</b> Rs.' + pSum + '</div>';
-      };
+      }
+      const hSel = document.getElementById('hisab-shop-filter');
+      if (hSel) {
+        const cur = hSel.value || 'ALL';
+        hSel.innerHTML = '<option value="ALL">All Shops</option>' + admShops.map(function (s) {
+          return '<option value="' + s.id + '">' + s.name + '</option>';
+        }).join('');
+        hSel.value = cur;
+      }
+    }
 
-      window.affDailyReport = function () {
-        var fD = document.getElementById('hs-from').value;
-        var tD = document.getElementById('hs-to').value;
-        var list = orders.filter(function (o) {
-          var d = String(o.created_at || '').slice(0, 10);
-          return o.status !== 'Return' && o.status !== 'Cancelled' && (!fD || d >= fD) && (!tD || d <= tD);
-        });
-        var coll = 0, comm = 0, del = 0, shopPay = 0, riderPay = 0;
-        list.forEach(function (o) {
-          var s = Number(o.subtotal || 0);
-          var cm = Number(o.commission_amount || Math.round(s * Number(cfg.commission_percent || 15) / 100));
-          var df = Number(o.delivery_fee || 0);
-          coll += s; comm += cm; del += df; shopPay += Math.max(0, s - cm); riderPay += Math.round(df * 0.8);
-        });
-        var net = (comm + del) - riderPay;
-        document.getElementById('hs-out').innerHTML = '<b>Admin Daily Report (' + fD + ' to ' + tD + ')</b>' +
-          '<table><tr><td><b>Total Orders</b></td><td>' + list.length + '</td></tr>' +
-          '<tr><td><b>Total Collection</b></td><td>Rs.' + coll + '</td></tr>' +
-          '<tr><td><b>Total Commission</b></td><td>Rs.' + comm + '</td></tr>' +
-          '<tr><td><b>Total Delivery Charges</b></td><td>Rs.' + del + '</td></tr>' +
-          '<tr><td><b>Total Rider Payable</b></td><td>Rs.' + riderPay + '</td></tr>' +
-          '<tr><td><b>Total Shop Payable</b></td><td>Rs.' + shopPay + '</td></tr>' +
-          '<tr><td><b>Net Profit / Loss</b></td><td><b>Rs.' + net + '</b></td></tr></table>' +
-          '<div class="row" style="justify-content:space-between;margin-top:20px;border-top:1px dashed #64748b;padding-top:10px;">' +
-          '<div><b>Sign:</b> ____________ (' + (cfg.admin_sign_name || '') + ')</div><div><b>Stamp:</b> [' + (cfg.stamp_text || '') + ']</div><div><b>Company:</b> ' + (cfg.company_name || '') + '</div></div>';
-      };
+    function getEffectiveShopCommission(shopId) {
+      const sh = admShops.find(function (s) { return String(s.id) === String(shopId); });
+      if (sh && sh.commission_percent !== null && sh.commission_percent !== undefined && String(sh.commission_percent).trim() !== '') {
+        return Number(sh.commission_percent);
+      }
+      return Number(admConfig.commission_percent || 15);
+    }
 
-      window.affAddDish = function () {
-        if (!sb) return;
-        var shop_id = document.getElementById('mn-s').value;
-        var name = document.getElementById('mn-n').value.trim();
-        var price = Number(document.getElementById('mn-p').value) || 0;
-        var u = document.getElementById('mn-u').value.trim();
-        var sh = shops.find(function (x) { return x.id === shop_id; });
-        if (!name || !price) { alert('Dish aur Price likhein'); return; }
-        sb.from('menu_items').insert([{ shop_id: shop_id, name: name, price: price, image_url: dishImg(name, sh ? sh.name : '', u) }]).then(function () { window.affSync(false); alert('Dish added!'); });
-      };
+    function renderAdminOrders() {
+      const box = document.getElementById('adm-orders-list');
+      if (!box) return;
+      if (!admOrders.length) {
+        box.innerHTML = '<div class="card p-4 text-xs text-slate-400">Koi order nahi mila.</div>';
+        return;
+      }
+      box.innerHTML = admOrders.map(function (o) {
+        const sub = Number(o.subtotal || 0);
+        const fee = Number(o.delivery_fee || 0);
+        const pct = (o.commission_percent !== null && o.commission_percent !== undefined) ? Number(o.commission_percent) : getEffectiveShopCommission(o.shop_id);
+        const comm = (o.commission_amount !== null && o.commission_amount !== undefined && Number(o.commission_amount) > 0)
+          ? Number(o.commission_amount)
+          : Math.round((sub * pct) / 100);
+        const tot = Number(o.total_amount || (sub + fee));
+        const st = o.status || 'Preparing';
+        return (
+          '<div class="card p-3.5 text-xs space-y-1.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<b class="text-orange-400">' + (o.order_no || String(o.id).slice(0, 8)) + ' • ' + (o.shop_name || '') + '</b>' +
+              '<select onchange="updateOrderStatus(\'' + o.id + '\', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold">' +
+                ['Preparing', 'On the Way', 'Delivered', 'Cancelled'].map(function (opt) {
+                  return '<option value="' + opt + '"' + (st === opt ? ' selected' : '') + '>' + opt + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            '<p class="text-white font-bold">' + (o.customer_name || '') + ' (' + (o.customer_phone || '') + ') — ' + (o.delivery_area || '') + '</p>' +
+            '<p class="text-slate-300">' + (o.items_summary || '') + '</p>' +
+            '<p class="text-slate-400">Address: ' + (o.delivery_address || '') + '</p>' +
+            '<p class="text-emerald-300 font-bold">Subtotal: Rs. ' + sub + ' | Delivery: Rs. ' + fee + ' | Commission (' + pct + '%): Rs. ' + comm + ' | Total: Rs. ' + tot + '</p>' +
+          '</div>'
+        );
+      }).join('');
+    }
 
-      window.affScanPdf = function () {
-        var f = document.getElementById('mn-pdf').files[0];
-        var shop_id = document.getElementById('mn-s').value;
-        var sh = shops.find(function (x) { return x.id === shop_id; });
-        if (!f || !window.pdfjsLib) { alert('PDF file chunein'); return; }
-        f.arrayBuffer().then(function (buf) {
-          return window.pdfjsLib.getDocument({ data: buf }).promise;
-        }).then(function (pdf) {
-          var arr = [];
-          for (var p = 1; p <= pdf.numPages; p++) {
-            arr.push(pdf.getPage(p).then(function (pg) {
-              return pg.getTextContent().then(function (ct) {
-                return ct.items.map(function (it) { return it.str; }).join(' ');
-              });
-            }));
-          }
-          return Promise.all(arr);
-        }).then(function (pages) {
-          pdfDraft = [];
-          pages.join('\n').split(/\n+/).forEach(function (line) {
-            var m = line.match(/([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s&-]{2,40}).*?(\d{2,4})/);
-            if (m && Number(m[2]) >= 50) {
-              var nm = m[1].trim();
-              pdfDraft.push({ shop_id: shop_id, name: nm, price: Number(m[2]), image_url: dishImg(nm, sh ? sh.name : '', '') });
-            }
-          });
-          document.getElementById('pdf-out').innerHTML = pdfDraft.length
-            ? ('<div class="card"><b>PDF Items (' + pdfDraft.length + ')</b>' + pdfDraft.map(function (d) { return '<div>' + d.name + ' — Rs.' + d.price + '</div>'; }).join('') + '<button type="button" class="ok" style="margin-top:6px;" onclick="window.affSavePdf()">Save All Dishes</button></div>')
-            : '<div class="err">PDF se text items nahi mile.</div>';
-        });
-      };
+    async function updateOrderStatus(orderId, status) {
+      if (!admDb) return;
+      const res = await admDb.from('orders').update({ status: status }).eq('id', orderId);
+      if (res.error) { alert(res.error.message); return; }
+      await refreshAdminData();
+    }
 
-      window.affSavePdf = function () {
-        if (!pdfDraft.length || !sb) return;
-        sb.from('menu_items').insert(pdfDraft).then(function () { pdfDraft = []; window.affSync(false); alert('Dishes save ho gayin!'); });
-      };
+    async function addNewShopAdmin() {
+      if (!admDb) return;
+      const name = (document.getElementById('new-sh-name').value || '').trim();
+      const owner_name = (document.getElementById('new-sh-owner').value || '').trim();
+      const owner_phone = (document.getElementById('new-sh-phone').value || '').trim();
+      const category = (document.getElementById('new-sh-cat').value || 'restaurant').trim();
+      const commRaw = document.getElementById('new-sh-comm').value;
+      const commission_percent = commRaw !== '' ? Number(commRaw) : Number(admConfig.commission_percent || 15);
+      if (!name) { alert('Shop name lazmi likhein.'); return; }
+      const res = await admDb.from('shops').insert([{
+        name: name,
+        owner_name: owner_name,
+        owner_phone: owner_phone,
+        category: category,
+        commission_percent: commission_percent,
+        is_approved: true,
+        is_open: true,
+        is_blocked: false
+      }]);
+      if (res.error) { alert(res.error.message); return; }
+      document.getElementById('new-sh-name').value = '';
+      await refreshAdminData();
+    }
 
-      window.affDelDish = function (id) { if (sb) sb.from('menu_items').delete().eq('id', id).then(function () { window.affSync(false); }); };
+    function renderAdminShops() {
+      const box = document.getElementById('adm-shops-list');
+      if (!box) return;
+      box.innerHTML = admShops.map(function (s) {
+        const pct = getEffectiveShopCommission(s.id);
+        return (
+          '<div class="card p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">' +
+            '<div>' +
+              '<p class="font-black text-sm text-white">' + s.name + ' <span class="text-slate-400 font-normal">(' + (s.category || 'restaurant') + ')</span></p>' +
+              '<p class="text-slate-400">Owner: ' + (s.owner_name || '-') + ' • Phone: ' + (s.owner_phone || '-') + '</p>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<label class="flex items-center gap-1 text-amber-300 font-bold">Comm %: ' +
+                '<input id="shop-comm-' + s.id + '" type="number" min="0" max="100" value="' + pct + '" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white" />' +
+              '</label>' +
+              '<button type="button" onclick="saveShopCommissionAdmin(\'' + s.id + '\')" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2.5 py-1 rounded-lg font-bold">Save %</button>' +
+              '<button type="button" onclick="toggleShopFlag(\'' + s.id + '\', \'is_approved\', ' + !(s.is_approved !== false) + ')" class="px-2.5 py-1 rounded-lg font-bold ' + (s.is_approved !== false ? 'bg-emerald-600/20 text-emerald-300' : 'bg-slate-800 text-slate-300') + '">' + (s.is_approved !== false ? 'Approved' : 'Approve') + '</button>' +
+              '<button type="button" onclick="toggleShopFlag(\'' + s.id + '\', \'is_open\', ' + !(s.is_open !== false) + ')" class="px-2.5 py-1 rounded-lg font-bold ' + (s.is_open !== false ? 'bg-blue-600/20 text-blue-300' : 'bg-rose-600/20 text-rose-300') + '">' + (s.is_open !== false ? 'Open' : 'Closed') + '</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
 
-      window.affSaveSet = function () {
-        cfg.company_name = document.getElementById('st-c').value.trim() || 'AL FAHAD FOOD';
-        cfg.call_phone = document.getElementById('st-ph').value.trim();
-        cfg.whatsapp_admin = document.getElementById('st-wa').value.trim();
-        cfg.commission_percent = Number(document.getElementById('st-cm').value) || 15;
-        cfg.admin_sign_name = document.getElementById('st-sn').value.trim();
-        cfg.stamp_text = document.getElementById('st-sp').value.trim();
-        var urlVal = document.getElementById('st-lu').value.trim();
-        readImg(document.getElementById('st-lf'), function (fileData) {
-          cfg.logo_url = fileData || urlVal || cfg.logo_url;
-          if (cfg.logo_url) document.getElementById('adm-logo').src = cfg.logo_url;
-          document.getElementById('adm-title').textContent = cfg.company_name + ' Admin';
-          if (!sb) { alert('Saved locally'); return; }
-          sb.from('app_settings').upsert({
-            id: 'default', company_name: cfg.company_name, call_phone: cfg.call_phone,
-            whatsapp_admin: cfg.whatsapp_admin, commission_percent: cfg.commission_percent,
-            admin_sign_name: cfg.admin_sign_name, stamp_text: cfg.stamp_text, logo_url: cfg.logo_url,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'id' }).then(function (r) { alert(r.error ? r.error.message : 'Settings saved!'); });
-        });
-      };
-    })();
-  </script>
-</body>
-</html>
+    async function saveShopCommissionAdmin(shopId) {
+      if (!admDb) return;
+      const inp = document.getElementById('shop-comm-' + shopId);
+      const pct = Number(inp ? inp.value : 15);
+      if (Number.isNaN(pct) || pct < 0 || pct > 100) { alert('0 se 100 ke darmiyan commission likhein.'); return; }
+      const res = await admDb.from('shops').update({ commission_percent: pct }).eq('id', shopId);
+      if (res.error) { alert(res.error.message); return; }
+      await refreshAdminData();
+      alert('Shop commission ' + pct + '% save ho gaya.');
+    }
+
+    async function toggleShopFlag(shopId, field, val) {
+      if (!admDb) return;
+      const obj = {};
+      obj[field] = val;
+      const res = await admDb.from('shops').update(obj).eq('id', shopId);
+      if (res.error) { alert(res.error.message); return; }
+      await refreshAdminData();
+    }
+
+    function renderAdminRiders() {
+      const box = document.getElementById('adm-riders-list');
+      if (!box) return;
+      if (!admRiders.length) {
+        box.innerHTML = '<div class="card p-4 text-xs text-slate-400">Koi rider registered nahi hai.</div>';
+        return;
+      }
+      box.innerHTML = admRiders.map(function (r) {
+        return (
+          '<div class="card p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">' +
+            '<div>' +
+              '<p class="font-black text-white">' + r.full_name + ' (' + (r.mobile_no || '') + ')</p>' +
+              '<p class="text-slate-400">Bike: ' + (r.bike_company || '') + ' ' + (r.bike_no || '') + ' • Father: ' + (r.father_name || '') + '</p>' +
+            '</div>' +
+            '<button type="button" onclick="toggleRiderApprove(\'' + r.id + '\', ' + !Boolean(r.is_approved) + ')" class="px-3 py-1 rounded-lg font-bold ' + (r.is_approved ? 'bg-emerald-600/20 text-emerald-300' : 'bg-orange-500/20 text-orange-300') + '">' + (r.is_approved ? 'Approved' : 'Approve Rider') + '</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    async function toggleRiderApprove(riderId, val) {
+      if (!admDb) return;
+      const res = await admDb.from('riders').update({ is_approved: val }).eq('id', riderId);
+      if (res.error) { alert(res.error.message); return; }
+      await refreshAdminData();
+    }
+
+    async function addMenuItemAdmin() {
+      if (!admDb) return;
+      const shop_id = document.getElementById('menu-shop-select').value;
+      const name = (document.getElementById('menu-item-name').value || '').trim();
+      const price = Number(document.getElementById('menu-item-price').value || 0);
+      if (!shop_id || !name || price <= 0) { alert('Shop, item name aur valid price likhein.'); return; }
+      const res = await admDb.from('menu_items').insert([{ shop_id: shop_id, name: name, price: price }]);
+      if (res.error) { alert(res.error.message); return; }
+      document.getElementById('menu-item-name').value = '';
+      document.getElementById('menu-item-price').value = '';
+      await refreshAdminData();
+    }
+
+    function renderAdminMenu() {
+      const box = document.getElementById('adm-menu-list');
+      if (!box) return;
+      box.innerHTML = admMenu.map(function (m) {
+        const sh = admShops.find(function (s) { return String(s.id) === String(m.shop_id); });
+        return (
+          '<div class="card p-3 text-xs flex items-center justify-between gap-2">' +
+            '<div><b class="text-white">' + m.name + '</b> — <span class="text-orange-400 font-bold">Rs. ' + Number(m.price || 0) + '</span> <span class="text-slate-400">(' + (sh ? sh.name : '') + ')</span></div>' +
+            '<button type="button" onclick="deleteMenuItem(\'' + m.id + '\')" class="bg-rose-600/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold">Delete</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    async function deleteMenuItem(id) {
+      if (!admDb) return;
+      await admDb.from('menu_items').delete().eq('id', id);
+      await refreshAdminData();
+    }
+
+    function renderHisabReport() {
+      const box = document.getElementById('adm-hisab-sheet');
+      if (!box) return;
+      const dateVal = (document.getElementById('hisab-date') && document.getElementById('hisab-date').value) || '';
+      const shopFilter = (document.getElementById('hisab-shop-filter') && document.getElementById('hisab-shop-filter').value) || 'ALL';
+
+      const rows = admOrders.filter(function (o) {
+        const dOk = !dateVal || String(o.created_at || '').slice(0, 10) === dateVal;
+        const sOk = shopFilter === 'ALL' || String(o.shop_id) === String(shopFilter);
+        return dOk && sOk && o.status !== 'Cancelled';
+      });
+
+      let sumSub = 0, sumFee = 0, sumComm = 0, sumShopPayable = 0, sumTotal = 0;
+
+      const trHtml = rows.map(function (o) {
+        const sub = Number(o.subtotal || 0);
+        const fee = Number(o.delivery_fee || 0);
+        const pct = (o.commission_percent !== null && o.commission_percent !== undefined) ? Number(o.commission_percent) : getEffectiveShopCommission(o.shop_id);
+        const comm = (o.commission_amount !== null && o.commission_amount !== undefined && Number(o.commission_amount) > 0)
+          ? Number(o.commission_amount)
+          : Math.round((sub * pct) / 100);
+        const shopPay = Math.max(0, sub - comm);
+        const tot = Number(o.total_amount || (sub + fee));
+
+        sumSub += sub;
+        sumFee += fee;
+        sumComm += comm;
+        sumShopPayable += shopPay;
+        sumTotal += tot;
+
+        return (
+          '<tr class="border-b border-slate-800">' +
+            '<td class="py-2 pr-2 font-bold">' + (o.order_no || String(o.id).slice(0, 6)) + '</td>' +
+            '<td class="py-2 pr-2">' + (o.shop_name || '') + '</td>' +
+            '<td class="py-2 pr-2">Rs. ' + sub + '</td>' +
+            '<td class="py-2 pr-2">' + pct + '% (Rs. ' + comm + ')</td>' +
+            '<td class="py-2 pr-2">Rs. ' + shopPay + '</td>' +
+            '<td class="py-2 pr-2">Rs. ' + fee + '</td>' +
+            '<td class="py-2 font-bold">Rs. ' + tot + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      box.innerHTML =
+        '<div class="flex flex-wrap justify-between gap-2 border-b border-slate-700 pb-3">' +
+          '<div>' +
+            '<h2 class="text-base font-black text-orange-400">' + (admConfig.company_name || 'AL FAHAD FOOD') + ' — HISAB REPORT</h2>' +
+            '<p class="text-slate-400">' + (admConfig.company_address || 'Khangarh, Punjab') + ' • Date: ' + (dateVal || 'All') + '</p>' +
+          '</div>' +
+          '<div class="text-right">' +
+            '<p class="font-bold">Orders: ' + rows.length + '</p>' +
+            '<p class="text-emerald-400 font-black">Commission Earned: Rs. ' + sumComm + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="overflow-x-auto">' +
+          '<table class="w-full text-left">' +
+            '<thead><tr class="border-b border-slate-700 text-slate-400"><th>Order</th><th>Shop</th><th>Subtotal</th><th>Commission</th><th>Shop Payable</th><th>Delivery</th><th>Total</th></tr></thead>' +
+            '<tbody>' + (trHtml || '<tr><td colspan="7" class="py-3 text-slate-400">Is date/filter ke liye koi order nahi hai.</td></tr>') + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800 font-bold">' +
+          '<div>Subtotal: Rs. ' + sumSub + '</div>' +
+          '<div>Commission: Rs. ' + sumComm + '</div>' +
+          '<div>Shop Payable: Rs. ' + sumShopPayable + '</div>' +
+          '<div>Grand Total: Rs. ' + sumTotal + '</div>' +
+        '</div>' +
+        '<div class="pt-4 flex flex-wrap items-end justify-between gap-4 border-t border-slate-800">' +
+          '<div class="border border-orange-500/50 px-3 py-2 rounded-xl font-black text-orange-300">' + (admConfig.stamp_text || 'AL FAHAD FOOD — OFFICIAL STAMP') + '</div>' +
+          '<div class="text-right">' +
+            '<p class="font-bold">' + (admConfig.admin_sign_name || 'Muhammad Faisal Mustafa') + '</p>' +
+            '<p class="text-slate-400 text-[11px]">Authorized Signature</p>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function fillSettingsForm() {
+      if (!document.getElementById('set-company')) return;
+      document.getElementById('set-company').value = admConfig.company_name || '';
+      document.getElementById('set-address').value = admConfig.company_address || '';
+      document.getElementById('set-sign').value = admConfig.admin_sign_name || '';
+      document.getElementById('set-stamp').value = admConfig.stamp_text || '';
+      document.getElementById('set-phone').value = admConfig.call_phone || '';
+      document.getElementById('set-wa').value = admConfig.whatsapp_admin || '';
+      document.getElementById('set-comm').value = admConfig.commission_percent || 15;
+      document.getElementById('set-banner').value = admConfig.banner_text || '';
+      document.getElementById('set-deal').value = admConfig.deal_text || '';
+      document.getElementById('set-areas-json').value = JSON.stringify(admConfig.areas || [], null, 2);
+    }
+
+    async function saveAdminSettings() {
+      if (!admDb) return;
+      let parsedAreas = admConfig.areas || [];
+      try {
+        parsedAreas = JSON.parse(document.getElementById('set-areas-json').value || '[]');
+      } catch (e) {
+        alert('Area Delivery Fees JSON sahi nahi hai.');
+        return;
+      }
+      const payload = {
+        id: 'default',
+        company_name: (document.getElementById('set-company').value || 'AL FAHAD FOOD').trim(),
+        company_address: (document.getElementById('set-address').value || 
