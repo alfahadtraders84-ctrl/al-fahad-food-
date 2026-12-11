@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AL FAHAD FOOD — Khangarh</title>
+    <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#f97316" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -16,7 +18,14 @@
     .aff-cart-fab { background:linear-gradient(135deg,#f97316,#ea580c); box-shadow:0 8px 24px rgba(249,115,22,0.45); }
   </style>
 </head>
-<body>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+  <body>
   <div id="aff-success-toast" class="hidden fixed top-16 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
     <div id="aff-success-toast-text" class="bg-emerald-600 text-white font-black text-xs px-4 py-2.5 rounded-full shadow-lg border border-emerald-300/40">Success</div>
   </div>
