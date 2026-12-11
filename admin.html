@@ -74,16 +74,30 @@
       <div id="adm-riders-list" class="space-y-2.5"></div>
     </section>
 
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <section id="adm-sec-menu" class="hidden space-y-3">
       <div class="card p-4 space-y-2.5 text-xs">
-        <h2 class="text-sm font-black text-orange-400">Add Menu Item / Product</h2>
+        <h2 class="text-sm font-black text-orange-400">Add Single Menu Item (With Pic &amp; Price)</h2>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <select id="menu-shop-select" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
           <input id="menu-item-name" placeholder="Item / Product Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="menu-item-price" type="number" min="0" placeholder="Price (Rs.) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          <button id="add-menu-btn" type="button" class="btn-orange px-4 py-2 rounded-xl">Add Item</button>
+          <input id="menu-item-pic" type="file" accept="image/*" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-300" />
         </div>
+        <button id="add-menu-btn" type="button" onclick="addMenuItemAdmin()" class="btn-orange px-4 py-2 rounded-xl">Save Item With Pic</button>
       </div>
+
+      <div class="card p-4 space-y-2.5 text-xs border-orange-500/40">
+        <h2 class="text-sm font-black text-orange-400">Upload PDF Menu (Auto Extract Items &amp; Prices)</h2>
+        <p class="text-slate-400">Hotel/Shop select karein aur menu PDF upload karein—items aur prices khud nikal aayenge, phir aap har item ki pic lagakar save kar sakte hain.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="menu-pdf-file" type="file" accept="application/pdf" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-300" />
+          <button type="button" onclick="parsePdfMenuAdmin()" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 px-4 py-2 rounded-xl font-bold">1. Read PDF Menu</button>
+          <button type="button" onclick="saveParsedPdfItemsAdmin()" class="btn-orange px-4 py-2 rounded-xl">2. Save All Extracted Items</button>
+        </div>
+        <div id="pdf-preview-list" class="space-y-2"></div>
+      </div>
+
       <div id="adm-menu-list" class="space-y-2"></div>
     </section>
 
