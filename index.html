@@ -135,7 +135,25 @@
           <div class="flex justify-between"><span class="text-slate-400">Delivery Fee</span><span id="cart-delivery-fee" class="font-bold text-amber-300">Pehle area select karein</span></div>
           <div class="flex justify-between text-sm pt-1 border-t border-slate-800"><span class="font-black text-white">Total</span><span id="cart-total" class="font-black text-orange-400">Rs. 0</span></div>
         </div>
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 space-y-2 text-xs mb-2.5">
+  <div class="flex gap-2">
+    <input id="cust-referral-code" placeholder="Referral / Boost Code (e.g. AFF1211)" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+    <button type="button" onclick="applyReferralBoost()" class="bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg">Boost</button>
+    <button type="button" onclick="getMyReferralLink()" class="bg-slate-800 border border-slate-600 text-amber-300 font-bold px-2.5 py-1.5 rounded-lg">My Code</button>
+  </div>
+  <div class="flex justify-between text-slate-300"><span>Delivery Fee:</span><b id="calc-delivery-fee">Rs. 50</b></div>
+  <div class="flex justify-between text-emerald-300"><span>Boost Bonus:</span><b id="calc-boost-bonus">Rs. 0</b></div>
+  <div class="flex justify-between text-white font-black border-t border-slate-800 pt-1.5"><span>Grand Total:</span><b id="calc-grand-total">Rs. 0</b></div>
+</div>
 
+<div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 space-y-2 text-xs mb-3">
+  <div class="flex gap-2">
+    <input id="track-order-input" placeholder="Track by Order No or Phone" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+    <button type="button" onclick="refreshLiveOrderTracking()" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg">Track</button>
+  </div>
+  <div id="live-order-tracker"></div>
+</div>
+        
         <div class="flex gap-2">
           <button type="button" onclick="closeCheckoutModal()" class="bg-slate-800 border border-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Clear Cart</button>
           <button type="button" onclick="submitCustomerOrder()" class="flex-1 aff-btn py-2.5 rounded-xl text-xs">Place Order</button>
