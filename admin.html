@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AL FAHAD FOOD — Admin Panel</title>
+  <title>AL FAHAD FOOD — Admin &amp; Operations</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#f97316" />
   <link rel="icon" type="image/jpeg" href="./IMG-20261204-WA2906.jpg" />
@@ -18,21 +18,41 @@
   </style>
 </head>
 <body class="min-h-screen p-3 sm:p-5">
-  <div id="adm-login-box" class="max-w-sm mx-auto mt-14 card p-5 space-y-3">
+  <div id="adm-login-box" class="max-w-md mx-auto mt-8 card p-5 space-y-3">
     <div class="flex items-center gap-3">
-      <img src="./IMG-20261204-WA2906.jpg" alt="Al Fahad Food" class="w-11 h-11 rounded-xl object-cover border border-orange-500/40" />
+      <img src="./IMG-20261204-WA2906.jpg" alt="Logo" class="w-11 h-11 rounded-xl object-cover border border-orange-500/40" />
       <div>
-        <h1 class="text-base font-black text-orange-400">AL FAHAD FOOD — Admin</h1>
-        <p class="text-[11px] text-slate-400">Khangarh Operations &amp; Hisab Control</p>
+        <h1 class="text-base font-black text-orange-400">AL FAHAD FOOD — Khangarh</h1>
+        <p class="text-[11px] text-slate-400">Admin Login &amp; Account Registration</p>
       </div>
     </div>
-    <input id="adm-user" type="text" placeholder="Admin Username" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-    <div class="flex gap-2">
-      <input id="adm-pass" type="password" placeholder="Admin Password" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-      <button id="toggle-pass-btn" type="button" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-3 rounded-xl">Show</button>
+    <div class="grid grid-cols-2 gap-1.5 text-xs">
+      <button id="mode-login-btn" type="button" onclick="switchAuthMode('login')" class="bg-orange-500 text-white font-bold py-2 rounded-xl">Login</button>
+      <button id="mode-reg-btn" type="button" onclick="switchAuthMode('register')" class="bg-slate-800 text-slate-300 font-bold py-2 rounded-xl">Register</button>
     </div>
-    <button id="adm-login-btn" type="button" class="w-full btn-orange py-2.5 rounded-xl text-xs">Login</button>
-    <p id="adm-login-msg" class="text-xs text-rose-400 hidden"></p>
+
+    <div id="auth-login-form" class="space-y-2.5">
+      <input id="adm-user" type="text" placeholder="Admin Username or User Phone" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      <div class="flex gap-2">
+        <input id="adm-pass" type="password" placeholder="Password" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <button id="toggle-pass-btn" type="button" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-3 rounded-xl">Show</button>
+      </div>
+      <button id="adm-login-btn" type="button" class="w-full btn-orange py-2.5 rounded-xl text-xs">Login</button>
+    </div>
+
+    <div id="auth-reg-form" class="space-y-2.5 hidden text-xs">
+      <select id="reg-role" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+        <option value="customer">Customer (Auto Approved)</option>
+        <option value="shop_owner">Shop / Hotel Owner (Admin Approval)</option>
+        <option value="rider">Delivery Rider (Admin Approval)</option>
+      </select>
+      <input id="reg-name" type="text" placeholder="Full Name / Shop Name *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+      <input id="reg-phone" type="text" placeholder="Mobile Number (03XXXXXXXXX) *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+      <input id="reg-extra" type="text" placeholder="Shop / Bike Details (Optional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+      <input id="reg-pass" type="password" placeholder="Create Password *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+      <button type="button" onclick="registerUserAccount()" class="w-full btn-orange py-2.5 rounded-xl">Submit Registration</button>
+    </div>
+    <p id="adm-login-msg" class="text-xs text-amber-300 hidden"></p>
   </div>
 
   <div id="adm-panel" class="max-w-6xl mx-auto space-y-3 hidden">
@@ -41,7 +61,7 @@
         <img src="./IMG-20261204-WA2906.jpg" alt="Logo" class="w-10 h-10 rounded-xl object-cover border border-orange-500/40" />
         <div>
           <h1 class="text-sm font-black text-orange-400">AL FAHAD FOOD — Admin Dashboard</h1>
-          <p class="text-[11px] text-slate-400">Khangarh Delivery, Menu, Riders &amp; Hisab</p>
+          <p class="text-[11px] text-slate-400">Khangarh Delivery, Shops, Riders, Menu &amp; Hisab</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -55,90 +75,121 @@
       <button type="button" data-tab="shops" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-800 font-bold">Shops</button>
       <button type="button" data-tab="riders" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-800 font-bold">Riders</button>
       <button type="button" data-tab="menu" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-800 font-bold">Menu</button>
+      <button type="button" data-tab="approvals" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-800 font-bold">Approvals</button>
       <button type="button" data-tab="hisab" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-800 font-bold">Hisab</button>
       <button type="button" data-tab="settings" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-800 font-bold">Settings</button>
     </nav>
 
-    <section id="adm-sec-orders" class="space-y-2.5">
-      <div id="adm-orders-list" class="space-y-2.5"></div>
-    </section>
+    <section id="adm-sec-orders" class="space-y-2.5"><div id="adm-orders-list" class="space-y-2.5"></div></section>
 
     <section id="adm-sec-shops" class="hidden space-y-3">
       <div class="card p-4 space-y-2.5 text-xs">
-        <h2 class="text-sm font-black text-orange-400">Add New Shop / Hotel</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-          <input id="shop-name" placeholder="Shop Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        <h2 class="text-sm font-black text-orange-400">Add Shop / Hotel</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+          <input id="shop-name" placeholder="Shop / Hotel Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="shop-owner" placeholder="Owner Name" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="shop-phone" placeholder="Phone" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="shop-cat" placeholder="Category (Food/Mart)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          <input id="shop-comm" type="number" step="0.1" placeholder="Commission %" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="shop-comm" type="number" step="0.1" placeholder="Shop Comm %" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="shop-pic" type="file" accept="image/*" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-300" />
         </div>
-        <button id="add-shop-btn" type="button" class="btn-orange px-4 py-2 rounded-xl text-xs">Save Shop</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="generateShopAiImageAdmin()" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 px-3.5 py-2 rounded-xl font-bold">Generate Shop AI Pic</button>
+          <button id="add-shop-btn" type="button" class="btn-orange px-4 py-2 rounded-xl">Save Shop</button>
+          <img id="shop-ai-preview" src="" alt="" class="hidden w-12 h-12 rounded-xl object-cover border border-orange-500/50" />
+        </div>
       </div>
       <div id="adm-shops-list" class="space-y-2"></div>
     </section>
 
     <section id="adm-sec-riders" class="hidden space-y-3">
       <div class="card p-4 space-y-2.5 text-xs">
-        <h2 class="text-sm font-black text-orange-400">Add Delivery Rider</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <h2 class="text-sm font-black text-orange-400">Add Rider &amp; Commission</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <input id="rider-name" placeholder="Rider Full Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="rider-phone" placeholder="Mobile Number *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="rider-bike" placeholder="Bike / Area" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="rider-comm" type="number" step="0.1" placeholder="Rider Comm %" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
-        <button id="add-rider-btn" type="button" class="btn-orange px-4 py-2 rounded-xl text-xs">Save Rider</button>
+        <button id="add-rider-btn" type="button" class="btn-orange px-4 py-2 rounded-xl">Save Rider</button>
       </div>
       <div id="adm-riders-list" class="space-y-2"></div>
     </section>
 
     <section id="adm-sec-menu" class="hidden space-y-3">
       <div class="card p-4 space-y-2.5 text-xs">
-        <h2 class="text-sm font-black text-orange-400">Add Menu Item (Upload Pic or Generate Pic by AI)</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+        <h2 class="text-sm font-black text-orange-400">Add Menu Item (Dish / Variant / Deal + AI Pic)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
           <select id="menu-shop-select" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
-          <input id="menu-item-name" placeholder="Product / Dish Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          <input id="menu-item-desc" placeholder="Description" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <select id="menu-item-type" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="Dish">Single Dish</option>
+            <option value="Variant">Variant Option</option>
+            <option value="Deal">Special Deal</option>
+          </select>
+          <input id="menu-item-variant" placeholder="Variant / Deal (e.g. Half/Full/Deal)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="menu-item-name" placeholder="Dish / Deal Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="menu-item-desc" placeholder="Details / Items" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="menu-item-price" type="number" min="0" placeholder="Price (Rs.) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          <input id="menu-item-pic" type="file" accept="image/*" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-300" />
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="generatePicByAiAdmin()" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 px-3.5 py-2 rounded-xl font-bold">Generate Pic by AI</button>
+          <input id="menu-item-pic" type="file" accept="image/*" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-300" />
+          <button type="button" onclick="generateMenuAiImageAdmin()" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 px-3.5 py-2 rounded-xl font-bold">Generate Original AI Pic</button>
           <button id="add-menu-btn" type="button" onclick="addMenuItemAdmin()" class="btn-orange px-4 py-2 rounded-xl">Save Menu Item</button>
           <img id="menu-ai-preview" src="" alt="" class="hidden w-12 h-12 rounded-xl object-cover border border-orange-500/50" />
         </div>
       </div>
       <div class="card p-3.5 space-y-2 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-bold text-orange-300">Bulk Select Dishes &amp; Add to Another Shop</span>
+          <span class="font-bold text-orange-300">Bulk Select Items &amp; Copy to Another Shop</span>
           <div class="flex flex-wrap items-center gap-2">
             <select id="bulk-target-shop" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-white"></select>
-            <button type="button" onclick="bulkCopySelectedDishesAdmin()" class="btn-orange px-3.5 py-1.5 rounded-xl">Copy Selected to Shop</button>
+            <button type="button" onclick="bulkCopySelectedDishesAdmin()" class="btn-orange px-3.5 py-1.5 rounded-xl">Copy Selected</button>
           </div>
         </div>
         <div id="adm-menu-list" class="space-y-2"></div>
       </div>
     </section>
 
-    <section id="adm-sec-hisab" class="hidden space-y-3">
-      <div class="card p-4 space-y-2.5 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-black text-orange-400">Daily / Date Hisab Report</h2>
-          <input id="hisab-date" type="date" onchange="renderHisabReport()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-white" />
-        </div>
-        <div id="adm-hisab-report" class="space-y-2"></div>
+    <section id="adm-sec-approvals" class="hidden space-y-2.5 text-xs">
+      <div class="card p-4 space-y-2">
+        <h2 class="text-sm font-black text-orange-400">Shop Owner &amp; Rider Pending Approvals</h2>
+        <div id="adm-approvals-list" class="space-y-2"></div>
       </div>
     </section>
 
-    <section id="adm-sec-settings" class="hidden space-y-3">
-      <div class="card p-4 space-y-3 text-xs">
-        <h2 class="text-sm font-black text-orange-400">App &amp; Commission Settings</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <section id="adm-sec-hisab" class="hidden space-y-3 text-xs">
+      <div class="card p-4 space-y-3">
+        <h2 class="text-sm font-black text-orange-400">Shop-Wise Hisab Statement (Collection Only Commission)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="hisab-from" type="date" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="hisab-to" type="date" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <select id="hisab-shop-filter" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"><option value="ALL">All Shops</option></select>
+          <button type="button" onclick="renderHisabReport()" class="btn-orange px-4 py-2 rounded-xl">Show Report</button>
+        </div>
+        <div id="adm-hisab-report" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <section id="adm-sec-settings" class="hidden space-y-3 text-xs">
+      <div class="card p-4 space-y-3">
+        <h2 class="text-sm font-black text-orange-400">Commission, Rider Rate &amp; Delivery Areas</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <input id="set-company" placeholder="Company Name" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="set-phone" placeholder="Support Phone" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          <input id="set-comm" type="number" step="0.1" placeholder="Default Commission %" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-comm" type="number" step="0.1" placeholder="Shop Comm % (Collection)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="set-rider-comm" type="number" step="0.1" placeholder="Default Rider Comm %" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
-        <textarea id="set-areas-json" rows="3" placeholder='[{"area":"Khangarh City","fee":50,"minFree":1500}]' class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white"></textarea>
-        <button id="save-settings-btn" type="button" class="btn-orange px-4 py-2 rounded-xl text-xs">Save Settings</button>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-orange-300">Add / Update Delivery Area &amp; Charges</div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input id="area-name-inp" placeholder="Area Name" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <input id="area-fee-inp" type="number" min="0" placeholder="Delivery Charge (Rs.)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <input id="area-min-inp" type="number" min="0" placeholder="Min Free Delivery (Rs.)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <button type="button" onclick="addOrUpdateAreaRow()" class="bg-slate-800 border border-slate-700 text-orange-300 font-bold rounded-xl px-3 py-2">Add / Update Area</button>
+          </div>
+          <div id="adm-areas-list" class="space-y-1.5"></div>
+        </div>
+        <button id="save-settings-btn" type="button" class="btn-orange px-4 py-2 rounded-xl">Save All Settings</button>
       </div>
     </section>
   </div>
@@ -148,9 +199,42 @@ const ADM_SB_KEY = 'sb_publishable_t_UeolDYPcm8Lw4yMol2KA_0HRXQr6C';
 const admDb = (window.supabase && typeof window.supabase.createClient === 'function')
   ? window.supabase.createClient(ADM_SB_URL, ADM_SB_KEY) : null;
 
-let admOrders = [], admShops = [], admRiders = [], admMenu = [];
-let admConfig = { commission_percent: 10, delivery_areas: [] };
-let draftGeneratedPicDataUrl = '';
+let admOrders = [], admShops = [], admRiders = [], admMenu = [], admUsers = [];
+let admConfig = { company_name: 'AL FAHAD FOOD', support_phone: '', commission_percent: 10, rider_commission_percent: 0, delivery_areas: [] };
+let draftMenuPicDataUrl = '', draftShopPicDataUrl = '', editAreaList = [], currentUserSession = null;
+
+function switchAuthMode(mode) {
+  const isReg = mode === 'register';
+  document.getElementById('auth-login-form').classList.toggle('hidden', isReg);
+  document.getElementById('auth-reg-form').classList.toggle('hidden', !isReg);
+  document.getElementById('mode-login-btn').className = isReg ? 'bg-slate-800 text-slate-300 font-bold py-2 rounded-xl' : 'bg-orange-500 text-white font-bold py-2 rounded-xl';
+  document.getElementById('mode-reg-btn').className = isReg ? 'bg-orange-500 text-white font-bold py-2 rounded-xl' : 'bg-slate-800 text-slate-300 font-bold py-2 rounded-xl';
+  showAuthMsg('');
+}
+
+function showAuthMsg(text) {
+  const el = document.getElementById('adm-login-msg');
+  if (!el) return;
+  if (!text) { el.textContent = ''; el.classList.add('hidden'); return; }
+  el.textContent = text; el.classList.remove('hidden');
+}
+
+async function registerUserAccount() {
+  if (!admDb) { showAuthMsg('Supabase connection check karein.'); return; }
+  const role = document.getElementById('reg-role').value;
+  const full_name = (document.getElementById('reg-name').value || '').trim();
+  const phone = (document.getElementById('reg-phone').value || '').trim();
+  const shop_or_bike = (document.getElementById('reg-extra').value || '').trim();
+  const password = (document.getElementById('reg-pass').value || '').trim();
+  if (!full_name || !phone || !password) { showAuthMsg('Naam, mobile number aur password lazmi likhein.'); return; }
+  const status = role === 'customer' ? 'Approved' : 'Pending';
+  const res = await admDb.from('user_accounts').insert([{ role, full_name, phone, shop_or_bike, password, status }]);
+  if (res.error) { showAuthMsg(res.error.message); return; }
+  ['reg-name', 'reg-phone', 'reg-extra', 'reg-pass'].forEach(function (id) { document.getElementById(id).value = ''; });
+  showAuthMsg(status === 'Approved'
+    ? 'Customer account auto-approve ho gaya. Ab Login tab se login karein.'
+    : 'Request admin approval ke liye bhej di gayi hai. Approve hone ke baad login karein.');
+}
 
 function bindLoginAndShow() {
   const showBtn = document.getElementById('toggle-pass-btn');
@@ -158,7 +242,6 @@ function bindLoginAndShow() {
   const userInp = document.getElementById('adm-user');
   const loginBtn = document.getElementById('adm-login-btn');
   const logoutBtn = document.getElementById('adm-logout-btn');
-  const msgEl = document.getElementById('adm-login-msg');
 
   if (showBtn && passInp) {
     showBtn.onclick = function () {
@@ -169,238 +252,191 @@ function bindLoginAndShow() {
   }
 
   async function doLogin() {
-  if (msgEl) msgEl.classList.add('hidden');
-  const u = (userInp && userInp.value || '').trim();
-  const p = (passInp && passInp.value || '').trim();
-  if (!u || !p) {
-    if (msgEl) { msgEl.textContent = 'Username aur password likhein.'; msgEl.classList.remove('hidden'); }
-    return;
+    showAuthMsg('');
+    const u = (userInp && userInp.value || '').trim();
+    const p = (passInp && passInp.value || '').trim();
+    if (!u || !p) { showAuthMsg('Username/phone aur password likhein.'); return; }
+
+    if (u === 'Malik1211' && p === 'Malik@1211') {
+      currentUserSession = { role: 'admin', name: 'M Faisal Mustafa', phone: u };
+      sessionStorage.setItem('aff_session', JSON.stringify(currentUserSession));
+      applySessionAccess();
+      await refreshAdminData();
+      return;
+    }
+
+    if (admDb) {
+      const res = await admDb.from('user_accounts').select('*').eq('phone', u).eq('password', p).limit(1);
+      if (!res.error && res.data && res.data.length) {
+        const acc = res.data[0];
+        if (acc.status !== 'Approved') { showAuthMsg('Aapka account abhi Pending approval mein hai.'); return; }
+        currentUserSession = { role: acc.role, name: acc.full_name, phone: acc.phone };
+        sessionStorage.setItem('aff_session', JSON.stringify(currentUserSession));
+        applySessionAccess();
+        await refreshAdminData();
+        return;
+      }
+    }
+    showAuthMsg('Galat credentials ya account approve nahi hua.');
   }
-  if (u === 'Malik1211' && p === 'Malik@1211') {
-    sessionStorage.setItem('aff_adm_logged', '1');
-    showPanel();
-    await refreshAdminData();
-    return;
-  }
-  if (msgEl) {
-    msgEl.textContent = 'Galat username ya password.';
-    msgEl.classList.remove('hidden');
-  }
-}
 
   if (loginBtn) loginBtn.onclick = doLogin;
   if (passInp) passInp.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
   if (logoutBtn) logoutBtn.onclick = function () {
-    sessionStorage.removeItem('aff_adm_logged');
+    sessionStorage.removeItem('aff_session');
+    currentUserSession = null;
     document.getElementById('adm-panel').classList.add('hidden');
     document.getElementById('adm-login-box').classList.remove('hidden');
   };
-  if (sessionStorage.getItem('aff_adm_logged') === '1') {
-    showPanel();
-    refreshAdminData();
+
+  const saved = sessionStorage.getItem('aff_session');
+  if (saved) {
+    try { currentUserSession = JSON.parse(saved); applySessionAccess(); refreshAdminData(); } catch (e) {}
   }
 }
 
-function showPanel() {
+function applySessionAccess() {
   document.getElementById('adm-login-box').classList.add('hidden');
   document.getElementById('adm-panel').classList.remove('hidden');
-}
-
-function bindTabs() {
+  const isAdmin = currentUserSession && currentUserSession.role === 'admin';
   document.querySelectorAll('.adm-tab').forEach(function (btn) {
-    btn.onclick = function () {
-      const tab = btn.dataset.tab;
-      document.querySelectorAll('.adm-tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
-      ['orders', 'shops', 'riders', 'menu', 'hisab', 'settings'].forEach(function (sec) {
-        const el = document.getElementById('adm-sec-' + sec);
-        if (el) el.classList.toggle('hidden', sec !== tab);
-      });
-      if (tab === 'hisab') renderHisabReport();
-    };
+    btn.classList.toggle('hidden', !isAdmin && btn.dataset.tab !== 'orders');
   });
+  if (!isAdmin) {
+    document.querySelectorAll('[id^="adm-sec-"]').forEach(function (sec) {
+      sec.classList.toggle('hidden', sec.id !== 'adm-sec-orders');
+    });
+  }
 }
 
 async function refreshAdminData() {
   if (!admDb) return;
-  const [oRes, sRes, rRes, mRes, cRes] = await Promise.all([
+  const [oRes, sRes, rRes, mRes, cRes, uRes] = await Promise.all([
     admDb.from('orders').select('*').order('created_at', { ascending: false }),
-    admDb.from('shops').select('*').order('id', { ascending: false }),
-    admDb.from('riders').select('*').order('id', { ascending: false }),
-    admDb.from('menu_items').select('*').order('id', { ascending: false }),
-    admDb.from('app_settings').select('*').limit(1)
+    admDb.from('shops').select('*'),
+    admDb.from('riders').select('*'),
+    admDb.from('menu_items').select('*'),
+    admDb.from('app_settings').select('*').limit(1),
+    admDb.from('user_accounts').select('*').order('id', { ascending: false })
   ]);
   admOrders = (oRes && oRes.data) || [];
   admShops = (sRes && sRes.data) || [];
   admRiders = (rRes && rRes.data) || [];
   admMenu = (mRes && mRes.data) || [];
+  admUsers = (uRes && uRes.data) || [];
   if (cRes && cRes.data && cRes.data[0]) admConfig = Object.assign({}, admConfig, cRes.data[0]);
+  editAreaList = Array.isArray(admConfig.delivery_areas) ? admConfig.delivery_areas.slice() : [];
   populateDropdowns();
   renderAdminOrders();
   renderAdminShops();
   renderAdminRiders();
   renderAdminMenu();
+  renderApprovalsList();
+  renderAreasEditor();
   fillSettingsForm();
 }
 
 function populateDropdowns() {
   const opts = '<option value="">Select Shop</option>' + admShops.map(function (s) {
-    return '<option value="' + s.id + '">' + (s.name || 'Shop') + '</option>';
+    const sid = s.id || s.uid;
+    return '<option value="' + sid + '">' + (s.name || 'Shop') + '</option>';
   }).join('');
-  const mSel = document.getElementById('menu-shop-select');
-  const bSel = document.getElementById('bulk-target-shop');
-  if (mSel) mSel.innerHTML = opts;
-  if (bSel) bSel.innerHTML = opts;
+  if (document.getElementById('menu-shop-select')) document.getElementById('menu-shop-select').innerHTML = opts;
+  if (document.getElementById('bulk-target-shop')) document.getElementById('bulk-target-shop').innerHTML = opts;
+  if (document.getElementById('hisab-shop-filter')) {
+    document.getElementById('hisab-shop-filter').innerHTML = '<option value="ALL">All Shops</option>' + admShops.map(function (s) {
+      const sid = s.id || s.uid;
+      return '<option value="' + sid + '">' + (s.name || 'Shop') + '</option>';
+    }).join('');
+  }
+}
+
+function getCollectionAmount(o) {
+  const sub = Number(o.subtotal);
+  if (!isNaN(sub) && sub > 0) return sub;
+  return Math.max(0, Number(o.total_amount || 0) - Number(o.delivery_fee || 0));
 }
 
 function getEffectiveShopCommission(shopId) {
-  const sh = admShops.find(function (s) { return String(s.id) === String(shopId); });
-  if (sh && sh.commission_percent !== null && sh.commission_percent !== undefined && sh.commission_percent !== '') {
-    return Number(sh.commission_percent);
-  }
+  const sh = admShops.find(function (s) { return String(s.id || s.uid) === String(shopId); });
+  if (sh && sh.commission_percent !== null && sh.commission_percent !== undefined && sh.commission_percent !== '') return Number(sh.commission_percent);
   return Number(admConfig.commission_percent || 10);
+}
+
+function getVisibleOrdersForSession() {
+  if (!currentUserSession) return [];
+  if (currentUserSession.role === 'admin') return admOrders;
+  const myPhone = String(currentUserSession.phone || '').trim();
+  return admOrders.filter(function (o) {
+    const ordPhone = String(o.user_phone || o.customer_phone || o.phone || '').trim();
+    return myPhone && ordPhone && ordPhone === myPhone;
+  });
 }
 
 function renderAdminOrders() {
   const box = document.getElementById('adm-orders-list');
   if (!box) return;
-  if (!admOrders.length) { box.innerHTML = '<div class="card p-4 text-xs text-slate-400">Koi order mojood nahi.</div>'; return; }
-  box.innerHTML = admOrders.map(function (o) {
-    const sub = Number(o.subtotal || 0);
+  const list = getVisibleOrdersForSession();
+  const isAdmin = currentUserSession && currentUserSession.role === 'admin';
+  if (!list.length) { box.innerHTML = '<div class="card p-4 text-xs text-slate-400">Aapke account ke liye koi order mojood nahi.</div>'; return; }
+  box.innerHTML = list.map(function (o) {
+    const oid = o.id || o.uid;
+    const col = getCollectionAmount(o);
     const fee = Number(o.delivery_fee || 0);
-    const pct = (o.commission_percent !== null && o.commission_percent !== undefined) ? Number(o.commission_percent) : getEffectiveShopCommission(o.shop_id);
-    const comm = (o.commission_amount !== null && o.commission_amount !== undefined) ? Number(o.commission_amount) : Math.round((sub * pct) / 100);
-    const tot = Number(o.total_amount || (sub + fee));
+    const pct = getEffectiveShopCommission(o.shop_id);
+    const shopComm = Math.round((col * pct) / 100);
+    const tot = Number(o.total_amount || (col + fee));
     const st = o.status || 'Preparing';
     return '<div class="card p-3.5 text-xs space-y-1.5">' +
       '<div class="flex flex-wrap items-center justify-between gap-2">' +
-        '<b class="text-orange-400">Order #' + (o.order_no || o.id) + ' • ' + (o.area || '') + '</b>' +
-        '<div class="flex flex-wrap items-center gap-2">' +
-          '<select onchange="updateOrderStatus(\'' + o.id + '\', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold">' +
-            ['Preparing', 'On the Way', 'Delivered', 'Cancelled'].map(function (x) {
-              return '<option value="' + x + '"' + (st === x ? ' selected' : '') + '>' + x + '</option>';
-            }).join('') +
-          '</select>' +
-          '<select onchange="assignRiderToOrder(\'' + o.id + '\', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 font-bold">' +
-            '<option value="">Assign Rider</option>' +
-            admRiders.map(function (r) {
-              const rName = r.full_name || r.name || 'Rider';
-              const sel = String(o.rider_id || '') === String(r.id) ? ' selected' : '';
-              return '<option value="' + r.id + '"' + sel + '>' + rName + '</option>';
-            }).join('') +
-          '</select>' +
-          '<button type="button" onclick="deleteOrderAdmin(\'' + o.id + '\')" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg font-bold">Delete Order</button>' +
-        '</div>' +
+        '<b class="text-orange-400">Order #' + (o.order_no || oid) + ' • ' + (o.area || '') + '</b>' +
+        (isAdmin ? (
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<select onchange="updateOrderStatus(\'' + oid + '\', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold">' +
+              ['Preparing', 'On the Way', 'Delivered', 'Cancelled'].map(function (x) { return '<option value="' + x + '"' + (st === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') +
+            '</select>' +
+            '<select onchange="assignRiderToOrder(\'' + oid + '\', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 font-bold">' +
+              '<option value="">Assign Rider</option>' +
+              admRiders.map(function (r) {
+                const rid = r.id || r.uid;
+                return '<option value="' + rid + '"' + (String(o.rider_id || '') === String(rid) ? ' selected' : '') + '>' + (r.full_name || r.name || 'Rider') + '</option>';
+              }).join('') +
+            '</select>' +
+            '<button type="button" onclick="deleteOrderAdmin(\'' + oid + '\')" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg font-bold">Delete</button>' +
+          '</div>'
+        ) : '<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-orange-300 font-bold">' + st + '</span>') +
       '</div>' +
-      '<p class="text-white font-bold">' + (o.customer_name || '') + ' (' + (o.customer_phone || '') + ')</p>' +
+      '<p class="text-white font-bold">' + (o.customer_name || '') + ' (' + (o.customer_phone || o.user_phone || '') + ')</p>' +
       '<p class="text-slate-400">Address: ' + (o.address || '') + '</p>' +
-      '<p class="text-emerald-300 font-bold">Subtotal: Rs. ' + sub + ' | Fee: Rs. ' + fee + ' | Total: Rs. ' + tot + ' | Comm (' + pct + '%): Rs. ' + comm + (o.rider_name ? ' | Rider: ' + o.rider_name : '') + '</p>' +
+      '<p class="text-emerald-300 font-bold">Shop Collection: Rs. ' + col + ' | Delivery Fee: Rs. ' + fee + ' | Total: Rs. ' + tot + (isAdmin ? ' | Shop Comm (' + pct + '% on Collection): Rs. ' + shopComm : '') + (o.rider_name ? ' | Rider: ' + o.rider_name : '') + '</p>' +
     '</div>';
   }).join('');
 }
-
-async function updateOrderStatus(orderId, status) {
+  async function updateOrderStatus(orderId, status) {
   if (!admDb) return;
-  const res = await admDb.from('orders').update({ status: status }).eq('id', orderId);
+  const res = await admDb.from('orders').update({ status }).eq('id', orderId);
   if (res.error) { alert(res.error.message); return; }
   await refreshAdminData();
 }
 
 async function assignRiderToOrder(orderId, riderId) {
   if (!admDb) return;
-  const rider = admRiders.find(function (r) { return String(r.id) === String(riderId); });
+  const rider = admRiders.find(function (r) { return String(r.id || r.uid) === String(riderId); });
   const payload = {
-    rider_id: rider ? rider.id : null,
-    rider_name: rider ? (rider.full_name || rider.name || 'Assigned Rider') : '',
+    rider_id: rider ? (rider.id || rider.uid) : null,
+    rider_name: rider ? (rider.full_name || rider.name || 'Rider') : '',
     rider_phone: rider ? (rider.mobile_no || rider.phone || '') : ''
   };
   const res = await admDb.from('orders').update(payload).eq('id', orderId);
   if (res.error) { alert(res.error.message); return; }
   await refreshAdminData();
-  alert('Rider order par assign ho gaya.');
 }
 
 async function deleteOrderAdmin(orderId) {
-  if (!admDb) return;
-  if (!confirm('Kya aap is previous order ko permanent delete karna chahte hain?')) return;
+  if (!admDb || !confirm('Is order ko delete karein?')) return;
   const res = await admDb.from('orders').delete().eq('id', orderId);
   if (res.error) { alert(res.error.message); return; }
   await refreshAdminData();
-  alert('Order delete ho gaya.');
-}
-    function renderAdminShops() {
-  const box = document.getElementById('adm-shops-list');
-  if (!box) return;
-  if (!admShops.length) { box.innerHTML = '<div class="card p-4 text-xs text-slate-400">Koi shop add nahi hui.</div>'; return; }
-  box.innerHTML = admShops.map(function (s) {
-    return '<div class="card p-3 text-xs flex items-center justify-between gap-2">' +
-      '<div><b class="text-white">' + (s.name || '') + '</b> <span class="text-slate-400">(' + (s.category || 'General') + ' • Comm: ' + getEffectiveShopCommission(s.id) + '%)</span></div>' +
-      '<span class="text-slate-400">' + (s.owner_name || '') + ' ' + (s.phone || '') + '</span>' +
-    '</div>';
-  }).join('');
-}
-
-async function addNewShopAdmin() {
-  if (!admDb) return;
-  const name = (document.getElementById('shop-name').value || '').trim();
-  const owner_name = (document.getElementById('shop-owner').value || '').trim();
-  const phone = (document.getElementById('shop-phone').value || '').trim();
-  const category = (document.getElementById('shop-cat').value || '').trim();
-  const commRaw = (document.getElementById('shop-comm').value || '').trim();
-  if (!name) { alert('Shop name lazmi likhein.'); return; }
-  const payload = { name: name, owner_name: owner_name, phone: phone, category: category };
-  if (commRaw !== '') payload.commission_percent = Number(commRaw);
-  const res = await admDb.from('shops').insert([payload]);
-  if (res.error) { alert(res.error.message); return; }
-  ['shop-name', 'shop-owner', 'shop-phone', 'shop-cat', 'shop-comm'].forEach(function (id) {
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
-  await refreshAdminData();
-}
-
-function renderAdminRiders() {
-  const box = document.getElementById('adm-riders-list');
-  if (!box) return;
-  if (!admRiders.length) { box.innerHTML = '<div class="card p-4 text-xs text-slate-400">Koi rider add nahi hua.</div>'; return; }
-  box.innerHTML = admRiders.map(function (r) {
-    return '<div class="card p-3 text-xs flex items-center justify-between gap-2">' +
-      '<b class="text-white">' + (r.full_name || r.name || 'Rider') + '</b>' +
-      '<span class="text-slate-300">' + (r.mobile_no || r.phone || '') + ' • ' + (r.bike_info || r.area || '') + '</span>' +
-    '</div>';
-  }).join('');
-}
-
-async function addNewRiderAdmin() {
-  if (!admDb) return;
-  const full_name = (document.getElementById('rider-name').value || '').trim();
-  const mobile_no = (document.getElementById('rider-phone').value || '').trim();
-  const bike_info = (document.getElementById('rider-bike').value || '').trim();
-  if (!full_name || !mobile_no) { alert('Rider name aur mobile number lazmi likhein.'); return; }
-  const res = await admDb.from('riders').insert([{ full_name: full_name, mobile_no: mobile_no, bike_info: bike_info }]);
-  if (res.error) { alert(res.error.message); return; }
-  ['rider-name', 'rider-phone', 'rider-bike'].forEach(function (id) {
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
-  await refreshAdminData();
-}
-
-function renderAdminMenu() {
-  const box = document.getElementById('adm-menu-list');
-  if (!box) return;
-  if (!admMenu.length) { box.innerHTML = '<div class="text-xs text-slate-400">Koi menu item mojood nahi.</div>'; return; }
-  box.innerHTML = admMenu.map(function (m) {
-    const sh = admShops.find(function (s) { return String(s.id) === String(m.shop_id); });
-    return '<div class="card p-3 text-xs flex items-center justify-between gap-2">' +
-      '<div class="flex items-center gap-2">' +
-        '<input type="checkbox" class="bulk-dish-chk accent-orange-500" value="' + m.id + '" />' +
-        (m.image_url ? '<img src="' + m.image_url + '" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-700" />' : '') +
-        '<div><b class="text-white">' + (m.name || '') + '</b> <span class="text-orange-400 font-bold">Rs. ' + Number(m.price || 0) + '</span>' +
-        '<div class="text-slate-400">' + (sh ? sh.name : 'Shop') + (m.description ? ' • ' + m.description : '') + '</div></div>' +
-      '</div>' +
-      '<button type="button" onclick="deleteMenuItem(\'' + m.id + '\')" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg font-bold">Delete</button>' +
-    '</div>';
-  }).join('');
 }
 
 function fileToDataUrl(file) {
@@ -412,25 +448,169 @@ function fileToDataUrl(file) {
   });
 }
 
+function escapeXml(str) {
+  return String(str || '').replace(/[<>&'"]/g, function (c) {
+    return { '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c];
+  });
+}
+
+function buildOriginalProductSvg(titleText, subText, badgeText, iconGlyph, c1, c2) {
+  const t = escapeXml((titleText || 'Special').slice(0, 24));
+  const s = escapeXml((subText || 'Khangarh Fresh').slice(0, 34));
+  const b = escapeXml((badgeText || 'ORIGINAL').slice(0, 16));
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
+    '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
+    '<rect width="512" height="512" rx="36" fill="url(#bg)"/>' +
+    '<rect x="28" y="28" width="456" height="456" rx="28" fill="none" stroke="#f97316" stroke-opacity="0.35" stroke-width="2"/>' +
+    '<rect x="146" y="64" width="220" height="34" rx="17" fill="#f97316" fill-opacity="0.22"/>' +
+    '<text x="256" y="86" text-anchor="middle" fill="#fb923c" font-size="14" font-weight="bold" font-family="Arial,sans-serif">' + b + '</text>' +
+    '<circle cx="256" cy="195" r="76" fill="#0f172a" stroke="#f97316" stroke-width="4"/>' +
+    '<text x="256" y="218" text-anchor="middle" font-size="68" font-family="Arial,sans-serif">' + iconGlyph + '</text>' +
+    '<text x="256" y="325" text-anchor="middle" fill="#ffffff" font-size="28" font-weight="bold" font-family="Arial,sans-serif">' + t + '</text>' +
+    '<text x="256" y="365" text-anchor="middle" fill="#cbd5e1" font-size="17" font-family="Arial,sans-serif">' + s + '</text>' +
+    '<text x="256" y="438" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="Arial,sans-serif">AL FAHAD FOOD • KHANGARH</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function generateShopAiImageAdmin() {
+  const sName = (document.getElementById('shop-name').value || '').trim();
+  const sCat = (document.getElementById('shop-cat').value || '').trim();
+  if (!sName && !sCat) { alert('Pehle shop/hotel ka naam ya category likhein.'); return; }
+  const glyph = /mart|grocery|store/i.test(sCat) ? '🛒' : (/bakery|sweet|cake/i.test(sCat) ? '🧁' : '🏪');
+  draftShopPicDataUrl = buildOriginalProductSvg(sName || 'Hotel & Shop', sCat || 'Verified Partner', 'SHOP & HOTEL', glyph, '#0f172a', '#1e293b');
+  const prev = document.getElementById('shop-ai-preview');
+  if (prev) { prev.src = draftShopPicDataUrl; prev.classList.remove('hidden'); }
+}
+
+function generateMenuAiImageAdmin() {
+  const name = (document.getElementById('menu-item-name').value || '').trim();
+  const desc = (document.getElementById('menu-item-desc').value || '').trim();
+  const type = document.getElementById('menu-item-type').value || 'Dish';
+  const variant = (document.getElementById('menu-item-variant').value || '').trim();
+  if (!name && !desc && !variant) { alert('Pehle dish/deal ka naam, variant ya description likhein.'); return; }
+  const combo = (name + ' ' + desc + ' ' + variant).toLowerCase();
+  let glyph = type === 'Deal' ? '🎁' : (type === 'Variant' ? '🍱' : '🍽️');
+  if (/pizza/i.test(combo)) glyph = '🍕';
+  else if (/burger|zinger/i.test(combo)) glyph = '🍔';
+  else if (/biryani|pulao|rice/i.test(combo)) glyph = '🍛';
+  else if (/karahi|bbq|tikka|chicken|meat/i.test(combo)) glyph = '🍗';
+  else if (/tea|chai|coffee|drink|juice/i.test(combo)) glyph = '🥤';
+  const sub = variant ? (variant + (desc ? ' • ' + desc : '')) : (desc || 'Freshly Prepared');
+  draftMenuPicDataUrl = buildOriginalProductSvg(name || 'Special Item', sub, type.toUpperCase(), glyph, '#111827', '#27272a');
+  const prev = document.getElementById('menu-ai-preview');
+  if (prev) { prev.src = draftMenuPicDataUrl; prev.classList.remove('hidden'); }
+}
+
+function renderAdminShops() {
+  const box = document.getElementById('adm-shops-list');
+  if (!box) return;
+  if (!admShops.length) { box.innerHTML = '<div class="card p-4 text-xs text-slate-400">Koi shop mojood nahi.</div>'; return; }
+  box.innerHTML = admShops.map(function (s) {
+    const sid = s.id || s.uid;
+    return '<div class="card p-3 text-xs flex items-center justify-between gap-2">' +
+      '<div class="flex items-center gap-2.5">' +
+        (s.image_url ? '<img src="' + s.image_url + '" alt="" class="w-10 h-10 rounded-xl object-cover border border-slate-700" />' : '') +
+        '<div><b class="text-white">' + (s.name || '') + '</b> <span class="text-orange-400 font-bold">(Comm: ' + getEffectiveShopCommission(sid) + '% on Collection)</span>' +
+        '<div class="text-slate-400">' + (s.category || 'Shop') + ' • ' + (s.owner_name || '') + ' ' + (s.phone || '') + '</div></div>' +
+      '</div>' +
+      '<button type="button" onclick="deleteShopAdmin(\'' + sid + '\')" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-lg font-bold">Delete Shop</button>' +
+    '</div>';
+  }).join('');
+}
+
+async function addNewShopAdmin() {
+  if (!admDb) return;
+  const name = (document.getElementById('shop-name').value || '').trim();
+  const owner_name = (document.getElementById('shop-owner').value || '').trim();
+  const phone = (document.getElementById('shop-phone').value || '').trim();
+  const category = (document.getElementById('shop-cat').value || '').trim();
+  const commRaw = (document.getElementById('shop-comm').value || '').trim();
+  const fileEl = document.getElementById('shop-pic');
+  if (!name) { alert('Shop/Hotel naam lazmi likhein.'); return; }
+  let image_url = draftShopPicDataUrl || '';
+  if (fileEl && fileEl.files && fileEl.files[0]) image_url = await fileToDataUrl(fileEl.files[0]);
+  const payload = { name, owner_name, phone, category, image_url, status: 'Approved' };
+  if (commRaw !== '') payload.commission_percent = Number(commRaw);
+  const res = await admDb.from('shops').insert([payload]);
+  if (res.error) { alert(res.error.message); return; }
+  ['shop-name', 'shop-owner', 'shop-phone', 'shop-cat', 'shop-comm'].forEach(function (id) { document.getElementById(id).value = ''; });
+  if (fileEl) fileEl.value = '';
+  draftShopPicDataUrl = '';
+  const prev = document.getElementById('shop-ai-preview');
+  if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+  await refreshAdminData();
+}
+
+async function deleteShopAdmin(shopId) {
+  if (!admDb || !confirm('Is shop/hotel ko delete karein?')) return;
+  let res = await admDb.from('shops').delete().eq('id', shopId);
+  if (res.error && /column.*id/i.test(res.error.message)) res = await admDb.from('shops').delete().eq('uid', shopId);
+  if (res.error) { alert(res.error.message); return; }
+  await refreshAdminData();
+}
+
+function renderAdminRiders() {
+  const box = document.getElementById('adm-riders-list');
+  if (!box) return;
+  if (!admRiders.length) { box.innerHTML = '<div class="card p-4 text-xs text-slate-400">Koi rider mojood nahi.</div>'; return; }
+  box.innerHTML = admRiders.map(function (r) {
+    const rComm = (r.commission_percent !== null && r.commission_percent !== undefined) ? r.commission_percent : (admConfig.rider_commission_percent || 0);
+    return '<div class="card p-3 text-xs flex items-center justify-between gap-2">' +
+      '<b class="text-white">' + (r.full_name || r.name || 'Rider') + '</b>' +
+      '<span class="text-emerald-300 font-bold">Rider Comm: ' + rComm + '% • ' + (r.mobile_no || r.phone || '') + ' • ' + (r.bike_info || '') + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+async function addNewRiderAdmin() {
+  if (!admDb) return;
+  const full_name = (document.getElementById('rider-name').value || '').trim();
+  const mobile_no = (document.getElementById('rider-phone').value || '').trim();
+  const bike_info = (document.getElementById('rider-bike').value || '').trim();
+  const commission_percent = Number(document.getElementById('rider-comm').value || admConfig.rider_commission_percent || 0);
+  if (!full_name || !mobile_no) { alert('Rider naam aur mobile number lazmi likhein.'); return; }
+  const res = await admDb.from('riders').insert([{ full_name, mobile_no, bike_info, commission_percent, status: 'Approved' }]);
+  if (res.error) { alert(res.error.message); return; }
+  ['rider-name', 'rider-phone', 'rider-bike', 'rider-comm'].forEach(function (id) { document.getElementById(id).value = ''; });
+  await refreshAdminData();
+}
+
+function renderAdminMenu() {
+  const box = document.getElementById('adm-menu-list');
+  if (!box) return;
+  if (!admMenu.length) { box.innerHTML = '<div class="text-xs text-slate-400">Koi menu item mojood nahi.</div>'; return; }
+  box.innerHTML = admMenu.map(function (m) {
+    const sh = admShops.find(function (s) { return String(s.id || s.uid) === String(m.shop_id); });
+    const badge = '[' + (m.item_type || 'Dish') + (m.variant_label ? ' • ' + m.variant_label : '') + ']';
+    return '<div class="card p-3 text-xs flex items-center justify-between gap-2">' +
+      '<div class="flex items-center gap-2">' +
+        '<input type="checkbox" class="bulk-dish-chk accent-orange-500" value="' + m.id + '" />' +
+        (m.image_url ? '<img src="' + m.image_url + '" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-700" />' : '') +
+        '<div><b class="text-white">' + (m.name || '') + '</b> <span class="text-orange-400 font-bold">Rs. ' + Number(m.price || 0) + '</span> <span class="text-amber-300">' + badge + '</span>' +
+        '<div class="text-slate-400">' + (sh ? sh.name : 'Shop') + (m.description ? ' • ' + m.description : '') + '</div></div>' +
+      '</div>' +
+      '<button type="button" onclick="deleteMenuItem(\'' + m.id + '\')" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg font-bold">Delete</button>' +
+    '</div>';
+  }).join('');
+}
+
 async function addMenuItemAdmin() {
   if (!admDb) return;
   const shop_id = document.getElementById('menu-shop-select').value;
+  const item_type = document.getElementById('menu-item-type').value || 'Dish';
+  const variant_label = (document.getElementById('menu-item-variant').value || '').trim();
   const name = (document.getElementById('menu-item-name').value || '').trim();
   const description = (document.getElementById('menu-item-desc').value || '').trim();
   const price = Number(document.getElementById('menu-item-price').value || 0);
   const fileEl = document.getElementById('menu-item-pic');
-  if (!shop_id || !name || price <= 0) { alert('Shop, dish/item naam aur price lazmi likhein.'); return; }
-  let image_url = draftGeneratedPicDataUrl || '';
-  if (fileEl && fileEl.files && fileEl.files[0]) {
-    image_url = await fileToDataUrl(fileEl.files[0]);
-  }
-  const res = await admDb.from('menu_items').insert([{ shop_id: shop_id, name: name, description: description, price: price, image_url: image_url }]);
+  if (!shop_id || !name || price <= 0) { alert('Shop, naam aur price lazmi likhein.'); return; }
+  let image_url = draftMenuPicDataUrl || '';
+  if (fileEl && fileEl.files && fileEl.files[0]) image_url = await fileToDataUrl(fileEl.files[0]);
+  const res = await admDb.from('menu_items').insert([{ shop_id, item_type, variant_label, name, description, price, image_url }]);
   if (res.error) { alert(res.error.message); return; }
-  document.getElementById('menu-item-name').value = '';
-  document.getElementById('menu-item-desc').value = '';
-  document.getElementById('menu-item-price').value = '';
+  ['menu-item-variant', 'menu-item-name', 'menu-item-desc', 'menu-item-price'].forEach(function (id) { document.getElementById(id).value = ''; });
   if (fileEl) fileEl.value = '';
-  draftGeneratedPicDataUrl = '';
+  draftMenuPicDataUrl = '';
   const prev = document.getElementById('menu-ai-preview');
   if (prev) { prev.src = ''; prev.classList.add('hidden'); }
   await refreshAdminData();
@@ -443,111 +623,168 @@ async function deleteMenuItem(id) {
   await refreshAdminData();
 }
 
-function generatePicByAiAdmin() {
-  const name = (document.getElementById('menu-item-name').value || '').trim();
-  const desc = (document.getElementById('menu-item-desc').value || '').trim();
-  if (!name && !desc) { alert('Pehle dish/product ka naam ya description likhein.'); return; }
-  const labelText = (name || 'Special Item').slice(0, 26);
-  const subText = (desc || 'Fresh & Quality Product').slice(0, 38);
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">' +
-    '<rect width="420" height="420" rx="28" fill="#111827"/>' +
-    '<circle cx="210" cy="155" r="78" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="4"/>' +
-    '<text x="210" y="172" text-anchor="middle" font-size="64" font-family="Arial,sans-serif">🍽️</text>' +
-    '<text x="210" y="275" text-anchor="middle" fill="#fb923c" font-size="24" font-weight="bold" font-family="Arial,sans-serif">' + escapeXml(labelText) + '</text>' +
-    '<text x="210" y="310" text-anchor="middle" fill="#cbd5e1" font-size="15" font-family="Arial,sans-serif">' + escapeXml(subText) + '</text>' +
-    '<text x="210" y="365" text-anchor="middle" fill="#64748b" font-size="12" font-family="Arial,sans-serif">AL FAHAD FOOD • AI PREVIEW</text></svg>';
-  draftGeneratedPicDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  const prev = document.getElementById('menu-ai-preview');
-  if (prev) { prev.src = draftGeneratedPicDataUrl; prev.classList.remove('hidden'); }
-}
-
-function escapeXml(str) {
-  return String(str || '').replace(/[<>&'"]/g, function (c) {
-    return { '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c];
-  });
-}
-
 async function bulkCopySelectedDishesAdmin() {
   if (!admDb) return;
   const targetShopId = document.getElementById('bulk-target-shop').value;
   const checkedBoxes = Array.from(document.querySelectorAll('.bulk-dish-chk:checked'));
-  if (!targetShopId) { alert('Target shop select karein.'); return; }
-  if (!checkedBoxes.length) { alert('Kam az kam ek dish select karein.'); return; }
-  const selectedIds = checkedBoxes.map(function (cb) { return cb.value; });
-  const chosen = admMenu.filter(function (m) { return selectedIds.includes(String(m.id)); });
-  const rows = chosen.map(function (m) {
-    return { shop_id: targetShopId, name: m.name, description: m.description || '', price: Number(m.price || 0), image_url: m.image_url || '' };
+  if (!targetShopId || !checkedBoxes.length) { alert('Target shop aur kam az kam ek item select karein.'); return; }
+  const ids = checkedBoxes.map(function (cb) { return cb.value; });
+  const rows = admMenu.filter(function (m) { return ids.includes(String(m.id)); }).map(function (m) {
+    return { shop_id: targetShopId, item_type: m.item_type || 'Dish', variant_label: m.variant_label || '', name: m.name, description: m.description || '', price: Number(m.price || 0), image_url: m.image_url || '' };
   });
   const res = await admDb.from('menu_items').insert(rows);
   if (res.error) { alert(res.error.message); return; }
   await refreshAdminData();
-  alert(rows.length + ' items selected shop mein add ho gaye.');
+}
+
+function renderApprovalsList() {
+  const box = document.getElementById('adm-approvals-list');
+  if (!box) return;
+  const pending = admUsers.filter(function (u) { return u.role !== 'customer'; });
+  if (!pending.length) { box.innerHTML = '<div class="text-slate-400">Koi shop owner ya rider request mojood nahi.</div>'; return; }
+  box.innerHTML = pending.map(function (u) {
+    return '<div class="bg-slate-900 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">' +
+      '<div><b class="text-white">' + u.full_name + '</b> <span class="text-orange-400">(' + u.role + ' • ' + u.status + ')</span><div class="text-slate-400">' + u.phone + (u.shop_or_bike ? ' • ' + u.shop_or_bike : '') + '</div></div>' +
+      '<div class="flex gap-2">' +
+        '<button type="button" onclick="setApprovalStatus(' + u.id + ', \'Approved\')" class="bg-emerald-600 text-white px-3 py-1 rounded-lg font-bold">Approve</button>' +
+        '<button type="button" onclick="setApprovalStatus(' + u.id + ', \'Rejected\')" class="bg-rose-600 text-white px-3 py-1 rounded-lg font-bold">Reject</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function setApprovalStatus(userId, status) {
+  if (!admDb) return;
+  const res = await admDb.from('user_accounts').update({ status }).eq('id', userId);
+  if (res.error) { alert(res.error.message); return; }
+  await refreshAdminData();
 }
 
 function renderHisabReport() {
   const box = document.getElementById('adm-hisab-report');
   if (!box) return;
-  const dInp = document.getElementById('hisab-date');
-  const selDate = dInp && dInp.value ? dInp.value : new Date().toISOString().slice(0, 10);
-  if (dInp && !dInp.value) dInp.value = selDate;
-  const dayOrders = admOrders.filter(function (o) {
-    return String(o.created_at || '').slice(0, 10) === selDate && o.status !== 'Cancelled';
+  const fromVal = (document.getElementById('hisab-from').value || '').trim();
+  const toVal = (document.getElementById('hisab-to').value || '').trim();
+  const shopFilter = document.getElementById('hisab-shop-filter').value || 'ALL';
+  const filteredOrders = admOrders.filter(function (o) {
+    if (o.status === 'Cancelled') return false;
+    const dStr = String(o.created_at || '').slice(0, 10);
+    if (fromVal && dStr && dStr < fromVal) return false;
+    if (toVal && dStr && dStr > toVal) return false;
+    if (shopFilter !== 'ALL' && String(o.shop_id) !== String(shopFilter)) return false;
+    return true;
   });
-  let subSum = 0, feeSum = 0, commSum = 0;
-  dayOrders.forEach(function (o) {
-    const sub = Number(o.subtotal || 0);
-    const fee = Number(o.delivery_fee || 0);
-    const pct = (o.commission_percent !== null && o.commission_percent !== undefined) ? Number(o.commission_percent) : getEffectiveShopCommission(o.shop_id);
-    const comm = (o.commission_amount !== null && o.commission_amount !== undefined) ? Number(o.commission_amount) : Math.round((sub * pct) / 100);
-    subSum += sub; feeSum += fee; commSum += comm;
-  });
-  box.innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
-    '<div class="bg-slate-900 p-3 rounded-xl"><div class="text-slate-400">Orders</div><b class="text-white text-sm">' + dayOrders.length + '</b></div>' +
-    '<div class="bg-slate-900 p-3 rounded-xl"><div class="text-slate-400">Subtotal</div><b class="text-white text-sm">Rs. ' + subSum + '</b></div>' +
-    '<div class="bg-slate-900 p-3 rounded-xl"><div class="text-slate-400">Delivery Fees</div><b class="text-amber-300 text-sm">Rs. ' + feeSum + '</b></div>' +
-    '<div class="bg-slate-900 p-3 rounded-xl"><div class="text-slate-400">App Commission</div><b class="text-emerald-300 text-sm">Rs. ' + commSum + '</b></div>' +
-  '</div>';
+  const targetShops = shopFilter === 'ALL' ? admShops : admShops.filter(function (s) { return String(s.id || s.uid) === String(shopFilter); });
+  let grandOrders = 0, grandCollection = 0, grandComm = 0, grandPayable = 0;
+  const rowsHtml = targetShops.map(function (sh) {
+    const sid = sh.id || sh.uid;
+    const sOrders = filteredOrders.filter(function (o) { return String(o.shop_id) === String(sid); });
+    const pct = getEffectiveShopCommission(sid);
+    let orderAmt = 0, commAmt = 0;
+    sOrders.forEach(function (o) {
+      const col = getCollectionAmount(o);
+      orderAmt += col;
+      commAmt += Math.round((col * pct) / 100);
+    });
+    const payable = orderAmt - commAmt;
+    grandOrders += sOrders.length; grandCollection += orderAmt; grandComm += commAmt; grandPayable += payable;
+    return '<div class="bg-slate-900 border border-slate-800 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">' +
+      '<div><b class="text-white">' + (sh.name || 'Shop') + '</b> <span class="text-slate-400">(' + pct + '% on collection)</span></div>' +
+      '<div class="flex flex-wrap gap-3 text-right">' +
+        '<span>Orders: <b class="text-white">' + sOrders.length + '</b></span>' +
+        '<span>Collection: <b class="text-amber-300">Rs. ' + orderAmt + '</b></span>' +
+        '<span>Commission: <b class="text-orange-400">Rs. ' + commAmt + '</b></span>' +
+        '<span>Shop Payable: <b class="text-emerald-300">Rs. ' + payable + '</b></span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  box.innerHTML =
+    '<div class="text-slate-400">From: <b>' + (fromVal || 'Start') + '</b> To: <b>' + (toVal || 'Today') + '</b> • Shop: <b>' + (shopFilter === 'ALL' ? 'All Shops' : 'Selected Shop') + '</b></div>' +
+    (rowsHtml || '<div class="text-slate-400">Is filter ke mutabiq koi record nahi.</div>') +
+    '<div class="bg-orange-500/10 border border-orange-500/40 p-3.5 rounded-xl space-y-2">' +
+      '<div class="font-black text-orange-300">Grand Total Summary</div>' +
+      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+        '<div>Total Orders: <b class="text-white">' + grandOrders + '</b></div>' +
+        '<div>Total Order Amount: <b class="text-amber-300">Rs. ' + grandCollection + '</b></div>' +
+        '<div>Total Commission: <b class="text-orange-400">Rs. ' + grandComm + '</b></div>' +
+        '<div>Total Payable: <b class="text-emerald-300">Rs. ' + grandPayable + '</b></div>' +
+      '</div>' +
+      '<div class="pt-2 border-t border-orange-500/20 flex items-center justify-between">' +
+        '<span class="text-slate-300">Approved By:</span>' +
+        '<span class="px-3 py-1 rounded-lg border-2 border-orange-400 text-orange-300 font-black">✔ M Faisal Mustafa • STAMP</span>' +
+      '</div>' +
+    '</div>';
 }
 
+function renderAreasEditor() {
+  const box = document.getElementById('adm-areas-list');
+  if (!box) return;
+  if (!editAreaList.length) { box.innerHTML = '<div class="text-slate-400">Koi delivery area set nahi hai.</div>'; return; }
+  box.innerHTML = editAreaList.map(function (a, idx) {
+    return '<div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-lg border border-slate-800">' +
+      '<span><b class="text-white">' + a.area + '</b> — Fee: <b class="text-amber-300">Rs. ' + Number(a.fee || 0) + '</b> (Free above Rs. ' + Number(a.minFree || 0) + ')</span>' +
+      '<button type="button" onclick="removeAreaRow(' + idx + ')" class="text-rose-300 font-bold">Remove</button>' +
+    '</div>';
+  }).join('');
+}
+
+function addOrUpdateAreaRow() {
+  const area = (document.getElementById('area-name-inp').value || '').trim();
+  const fee = Number(document.getElementById('area-fee-inp').value || 0);
+  const minFree = Number(document.getElementById('area-min-inp').value || 0);
+  if (!area) { alert('Area ka naam likhein.'); return; }
+  const idx = editAreaList.findIndex(function (x) { return String(x.area).toLowerCase() === area.toLowerCase(); });
+  if (idx >= 0) editAreaList[idx] = { area, fee, minFree }; else editAreaList.push({ area, fee, minFree });
+  ['area-name-inp', 'area-fee-inp', 'area-min-inp'].forEach(function (id) { document.getElementById(id).value = ''; });
+  renderAreasEditor();
+}
+
+function removeAreaRow(idx) { editAreaList.splice(idx, 1); renderAreasEditor(); }
+
 function fillSettingsForm() {
-  const cEl = document.getElementById('set-company');
-  const pEl = document.getElementById('set-phone');
-  const mEl = document.getElementById('set-comm');
-  const aEl = document.getElementById('set-areas-json');
-  if (cEl && admConfig.company_name) cEl.value = admConfig.company_name;
-  if (pEl && admConfig.support_phone) pEl.value = admConfig.support_phone;
-  if (mEl && admConfig.commission_percent !== undefined) mEl.value = admConfig.commission_percent;
-  if (aEl && admConfig.delivery_areas) {
-    aEl.value = typeof admConfig.delivery_areas === 'string' ? admConfig.delivery_areas : JSON.stringify(admConfig.delivery_areas);
-  }
+     document.getElementById('set-company').value = admConfig.company_name || 'AL FAHAD FOOD';
+  document.getElementById('set-phone').value = admConfig.support_phone || '';
+  document.getElementById('set-comm').value = admConfig.commission_percent !== undefined ? admConfig.commission_percent : 10;
+  document.getElementById('set-rider-comm').value = admConfig.rider_commission_percent !== undefined ? admConfig.rider_commission_percent : 0;
 }
 
 async function saveSettingsAdmin() {
   if (!admDb) return;
-  const company_name = (document.getElementById('set-company').value || '').trim();
-  const support_phone = (document.getElementById('set-phone').value || '').trim();
-  const commission_percent = Number(document.getElementById('set-comm').value || 10);
-  let delivery_areas = [];
-  try {
-    const raw = (document.getElementById('set-areas-json').value || '').trim();
-    if (raw) delivery_areas = JSON.parse(raw);
-  } catch (e) { alert('Areas JSON format durust rakhein.'); return; }
-  const payload = { id: admConfig.id || 1, company_name: company_name, support_phone: support_phone, commission_percent: commission_percent, delivery_areas: delivery_areas };
+  const payload = {
+    id: admConfig.id || 1,
+    company_name: (document.getElementById('set-company').value || '').trim(),
+    support_phone: (document.getElementById('set-phone').value || '').trim(),
+    commission_percent: Number(document.getElementById('set-comm').value || 10),
+    rider_commission_percent: Number(document.getElementById('set-rider-comm').value || 0),
+    delivery_areas: editAreaList
+  };
   const res = await admDb.from('app_settings').upsert(payload);
   if (res.error) { alert(res.error.message); return; }
   await refreshAdminData();
-  alert('Settings save ho gayi.');
+  alert('Settings aur delivery areas save ho gaye.');
+}
+
+function bindTabs() {
+  document.querySelectorAll('.adm-tab').forEach(function (btn) {
+    btn.onclick = function () {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.adm-tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      ['orders', 'shops', 'riders', 'menu', 'approvals', 'hisab', 'settings'].forEach(function (sec) {
+        const el = document.getElementById('adm-sec-' + sec);
+        if (el) el.classList.toggle('hidden', sec !== tab);
+      });
+      if (tab === 'hisab') renderHisabReport();
+    };
+  });
 }
 
 document.addEventListener('DOMContentLoaded', function () {
   bindLoginAndShow();
   bindTabs();
-  const sBtn = document.getElementById('add-shop-btn');
-  const rBtn = document.getElementById('add-rider-btn');
-  const setBtn = document.getElementById('save-settings-btn');
-  if (sBtn) sBtn.onclick = addNewShopAdmin;
-  if (rBtn) rBtn.onclick = addNewRiderAdmin;
-  if (setBtn) setBtn.onclick = saveSettingsAdmin;
+  document.getElementById('add-shop-btn').onclick = addNewShopAdmin;
+  document.getElementById('add-rider-btn').onclick = addNewRiderAdmin;
+  document.getElementById('save-settings-btn').onclick = saveSettingsAdmin;
 });
 </script>
 </body>
