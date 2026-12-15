@@ -169,26 +169,24 @@ function bindLoginAndShow() {
   }
 
   async function doLogin() {
-    if (msgEl) msgEl.classList.add('hidden');
-    const u = (userInp && userInp.value || '').trim();
-    const p = (passInp && passInp.value || '').trim();
-    if (!u || !p) {
-      if (msgEl) { msgEl.textContent = 'Username aur password likhein.'; msgEl.classList.remove('hidden'); }
-      return;
-    }
-    if (!admDb) {
-      if (msgEl) { msgEl.textContent = 'Supabase URL/Key check karein.'; msgEl.classList.remove('hidden'); }
-      return;
-    }
-    const res = await admDb.from('admin_users').select('*').eq('username', u).eq('password', p).limit(1);
-    if (res.error || !res.data || !res.data.length) {
-      if (msgEl) { msgEl.textContent = 'Galat username ya password.'; msgEl.classList.remove('hidden'); }
-      return;
-    }
+  if (msgEl) msgEl.classList.add('hidden');
+  const u = (userInp && userInp.value || '').trim();
+  const p = (passInp && passInp.value || '').trim();
+  if (!u || !p) {
+    if (msgEl) { msgEl.textContent = 'Username aur password likhein.'; msgEl.classList.remove('hidden'); }
+    return;
+  }
+  if (u === 'Malik1211' && p === 'Malik@1211') {
     sessionStorage.setItem('aff_adm_logged', '1');
     showPanel();
     await refreshAdminData();
+    return;
   }
+  if (msgEl) {
+    msgEl.textContent = 'Galat username ya password.';
+    msgEl.classList.remove('hidden');
+  }
+}
 
   if (loginBtn) loginBtn.onclick = doLogin;
   if (passInp) passInp.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
