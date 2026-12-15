@@ -576,7 +576,206 @@ function renderProfileSection() {
     '</div>'
   );
 }
+(function () {
+  const AFF_BOOST_BONUS_PER_ORDER = 50;
+  const AFF_DEFAULT_AREAS = [
+    { area: 'Khangarh City', fee: 50, minFree: 1500 },
+    { area: 'Shahjamal Road', fee: 80, minFree: 2000 },
+    { area: 'Kot Addu Bypass', fee: 120, minFree: 2500 }
+  ];
 
+  function getCustomerAreas() {
+    const cfg = window.appConfig || {};
+    if (Array.isArray(cfg.areas) && cfg.areas.length) return cfg.areas;
+    if (cfg.area_fees_json) {
+      try {
+        const parsed = JSON.parse(cfg.area_fees_json);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch (e) {}
+    }
+    return AFF_DEFAULT_AREAS;
+  }
+
+  function calculateAutoDelivery(areaName, subtotal, referralCode) {
+    const areas = getCustomerAreas();
+    const matched = areas.find(function (a) {
+      return String(a.area || '').trim().toLowerCase() === String(areaName || '').trim().toLowerCase();
+    }) || areas[0] || { area: 'Khangarh City', fee: 50, minFree: 1500 };
+
+    const sub = Number(subtotal || 0);
+    let baseFee = Number(matched.fee || 50);
+    if (matched.minFree && sub >= Number(matched.minFree)) {
+      baseFee = 0;
+    }
+
+    const cleanCode = String(referralCode || '').trim().toUpperCase();
+    const hasBoost = cleanCode.length >= 3 && sub > 0;
+    const boostBonus = hasBoost ? Math.min(AFF_BOOST_BONUS_PER_ORDER, Math.floor(sub * 0.1)) : 0;
+    const finalFee = Math.max(0, baseFee - boostBonus);
+    const grandTotal = Math.max(0, sub + finalFee);
+
+    return {
+      area: matched.area,
+      baseFee: baseFee,
+      boostBonus: boostBonus,
+      finalFee: finalFee,
+      grandTotal: grandTotal,
+      referralCode: cleanCode
+    };
+  }
+
+  function updateOrderTotalsPreview() {
+    const areaEl = document.getElementById('cust-area') || document.getElementById('order-area');
+    const refEl = document.getElementById('cust-referral-code') || document.getElementById('referral-code');
+    const feeBox = document.getElementById('calc-delivery-fee');
+    const bonusBox = document.getElementById('calc-boost-bonus');
+    const totalBox = document.getElementById('calc-grand-total');
+
+    const cartArr = Array.isArray(window.cart) ? window.cart : [];
+    const subtotal = cartArr.reduce(function (sum, item) {
+      return sum + (Number(item.price || 0) * Number(item.qty || 1));
+    }, 0);
+
+    const calc = calculateAutoDelivery(
+      areaEl ? areaEl.value : '',
+      subtotal,
+      refEl ? refEl.value : ''
+    );
+
+    if (feeBox) feeBox.textContent = 'Rs. ' + calc.finalFee + (calc.baseFee !== calc.finalFee ? ' (Base Rs. ' + calc.baseFee + ')' : '');
+    if (bonusBox) bonusBox.textContent = calc.boostBonus > 0 ? '+Rs. ' + calc.boostBonus + ' Boost Active' : 'Rs. 0';
+    if (totalBox) totalBox.textContent = 'Rs. ' + calc.grandTotal;
+    window.lastOrderCalc = calc;
+    return calc;
+  }
+
+  function applyReferralBoost() {
+    const refEl = document.getElementById('cust-referral-code') || document.getElementById('referral-code');
+    const code = refEl ? String(refEl.value || '').trim().toUpperCase() : '';
+    if (!code) {
+      alert('Referral ya Boost code likhein (jaise AFF1211).');
+      return;
+    }
+    try {
+      localStorage.setItem('aff_saved_referral', code);
+    } catch (e) {}
+    const calc = updateOrderTotalsPreview();
+    alert('Boost code "' + code + '" apply ho gaya! Aap aur aapke dost dono ke order par Rs. ' + calc.boostBonus + ' boost bonus benefit count hoga.');
+  }
+
+  function getMyReferralLink() {
+    const phoneEl = document.getElementById('cust-phone') || document.getElementById('order-phone');
+    const raw = (phoneEl && phoneEl.value ? phoneEl.value : 'FAHAD').replace(/\D/g, '').slice(-4) || '1211';
+    const myCode = 'AFF' + raw;
+    const baseUrl = window.location.origin + window.location.pathname;
+    const shareUrl = baseUrl + '?ref=' + encodeURIComponent(myCode);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(function () {});
+    }
+    alert('Aapka Referral Boost Code: ' + myCode + '\nLink: ' + shareUrl);
+  }
+
+  function renderLiveOrderTracker(order) {
+    const box = document.getElementById('live-order-tracker');
+    if (!box) return;
+    if (!order) {
+      box.innerHTML = '<div class="text-xs text-slate-400">Koi active order select nahi hai. Apna order number ya phone search karein.</div>';
+      return;
+    }
+
+    const steps = ['Pending', 'Preparing', 'On the Way', 'Delivered'];
+    const curStatus = order.status || 'Preparing';
+    const curIdx = Math.max(0, steps.indexOf(curStatus));
+
+    const stepsHtml = steps.map(function (st, idx) {
+      const done = idx <= curIdx;
+      return (
+        '<div class="flex-1 text-center py-1.5 px-2 rounded-lg text-[11px] font-bold border ' +
+        (done ? 'bg-orange-500/20 border-orange-500 text-orange-300' : 'bg-slate-900 border-slate-800 text-slate-500') +
+        '">' + st + '</div>'
+      );
+    }).join('');
+
+    box.innerHTML =
+      '<div class="space-y-2.5 text-xs">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<span class="font-black text-orange-400">Order #' + (order.order_no || String(order.id).slice(0, 8)) + '</span>' +
+          '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">' + curStatus + '</span>' +
+        '</div>' +
+        '<div class="flex gap-1.5">' + stepsHtml + '</div>' +
+        '<div class="text-slate-300">Shop: <b>' + (order.shop_name || '-') + '</b> • Area: <b>' + (order.delivery_area || '-') + '</b></div>' +
+        '<div class="text-amber-300">Assigned Rider: <b>' + (order.rider_name || 'Rider assign ho raha hai...') + '</b>' + (order.rider_phone ? ' (' + order.rider_phone + ')' : '') + '</div>' +
+        '<div class="text-emerald-300 font-bold">Total: Rs. ' + Number(order.total_amount || 0) + (order.boost_bonus ? ' • Boost Bonus: Rs. ' + order.boost_bonus : '') + '</div>' +
+      '</div>';
+  }
+
+  async function refreshLiveOrderTracking() {
+    const db = window.sb || window.supabaseClient;
+    const qInput = document.getElementById('track-order-input');
+    const queryVal = qInput ? String(qInput.value || '').trim() : '';
+    let latestOrder = null;
+
+    if (db) {
+      try {
+        const res = await db.from('orders').select('*').order('created_at', { ascending: false }).limit(10);
+        if (!res.error && Array.isArray(res.data) && res.data.length) {
+          if (queryVal) {
+            latestOrder = res.data.find(function (o) {
+              return String(o.order_no || '').toLowerCase().includes(queryVal.toLowerCase()) ||
+                String(o.customer_phone || '').includes(queryVal) ||
+                String(o.id || '').toLowerCase().includes(queryVal.toLowerCase());
+            }) || null;
+          } else {
+            const lastNo = localStorage.getItem('aff_last_order_no') || '';
+            latestOrder = res.data.find(function (o) { return lastNo && String(o.order_no) === lastNo; }) || res.data[0];
+          }
+        }
+      } catch (e) {}
+    }
+
+    renderLiveOrderTracker(latestOrder);
+  }
+
+  function syncAppIconEverywhere() {
+    const cfg = window.appConfig || {};
+    const iconUrl = String(cfg.app_icon_url || cfg.logo_url || '').trim();
+    if (!iconUrl) return;
+    let link = document.querySelector('link[rel="apple-touch-icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'apple-touch-icon';
+      document.head.appendChild(link);
+    }
+    link.href = iconUrl;
+  }
+
+  window.calculateAutoDelivery = calculateAutoDelivery;
+  window.updateOrderTotalsPreview = updateOrderTotalsPreview;
+  window.applyReferralBoost = applyReferralBoost;
+  window.getMyReferralLink = getMyReferralLink;
+  window.refreshLiveOrderTracking = refreshLiveOrderTracking;
+  window.syncAppIconEverywhere = syncAppIconEverywhere;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlRef = params.get('ref');
+      const savedRef = urlRef || localStorage.getItem('aff_saved_referral') || '';
+      const refEl = document.getElementById('cust-referral-code') || document.getElementById('referral-code');
+      if (refEl && savedRef) refEl.value = savedRef.toUpperCase();
+    } catch (e) {}
+
+    const areaEl = document.getElementById('cust-area') || document.getElementById('order-area');
+    const refEl2 = document.getElementById('cust-referral-code') || document.getElementById('referral-code');
+    if (areaEl) areaEl.addEventListener('change', updateOrderTotalsPreview);
+    if (refEl2) refEl2.addEventListener('input', updateOrderTotalsPreview);
+
+    updateOrderTotalsPreview();
+    refreshLiveOrderTracking();
+    setInterval(refreshLiveOrderTracking, 15000);
+  });
+})();
+                         
 window.showSuccessToast = showSuccessToast;
 window.triggerAppDownload = triggerAppDownload;
 window.openWhatsAppAdmin = openWhatsAppAdmin;
