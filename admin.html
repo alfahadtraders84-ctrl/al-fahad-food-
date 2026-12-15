@@ -78,12 +78,16 @@
     <section id="adm-sec-menu" class="hidden space-y-3">
       <div class="card p-4 space-y-2.5 text-xs">
         <h2 class="text-sm font-black text-orange-400">Add Single Menu Item (With Pic &amp; Price)</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
           <select id="menu-shop-select" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
           <input id="menu-item-name" placeholder="Item / Product Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="menu-item-price" type="number" min="0" placeholder="Price (Rs.) *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
           <input id="menu-item-pic" type="file" accept="image/*" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-300" />
         </div>
+        <input id="menu-item-desc" placeholder="Description (e.g. spicy chicken tikka)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+<button type="button" onclick="generatePicByAiAdmin()" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 px-3.5 py-2 rounded-xl font-bold">Generate Pic by AI</button>
+<img id="menu-ai-preview" src="" alt="" class="hidden w-12 h-12 rounded-xl object-cover border border-orange-500/50" />
+        
         <button id="add-menu-btn" type="button" onclick="addMenuItemAdmin()" class="btn-orange px-4 py-2 rounded-xl">Save Item With Pic</button>
       </div>
 
@@ -94,6 +98,16 @@
           <input id="menu-pdf-file" type="file" accept="application/pdf" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-300" />
           <button type="button" onclick="parsePdfMenuAdmin()" class="bg-amber-500/20 border border-amber-500/40 text-amber-300 px-4 py-2 rounded-xl font-bold">1. Read PDF Menu</button>
           <button type="button" onclick="saveParsedPdfItemsAdmin()" class="btn-orange px-4 py-2 rounded-xl">2. Save All Extracted Items</button>
+          <div class="card p-3.5 space-y-2 text-xs">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="font-bold text-orange-300">Bulk Select Dishes &amp; Add to Another Shop / Restaurant</span>
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="bulk-target-shop" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-white"></select>
+      <button type="button" onclick="bulkCopySelectedDishesAdmin()" class="btn-orange px-3.5 py-1.5 rounded-xl">Copy Selected to Shop</button>
+    </div>
+  </div>
+          </div>
+          
         </div>
         <div id="pdf-preview-list" class="space-y-2"></div>
       </div>
@@ -307,6 +321,16 @@
                   return '<option value="' + opt + '"' + (st === opt ? ' selected' : '') + '>' + opt + '</option>';
                 }).join('') +
               '</select>' +
+          '<select onchange="assignRiderToOrder(\'' + o.id + '\', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 font-bold">' +
+  '<option value="">Assign Rider</option>' +
+  admRiders.map(function (r) {
+    const rName = r.full_name || r.name || 'Rider';
+    const sel = String(o.rider_id || '') === String(r.id) ? ' selected' : '';
+    return '<option value="' + r.id + '"' + sel + '>' + rName + '</option>';
+  }).join('') +
+'</select>' +
+'<button type="button" onclick="deleteOrderAdmin(\'' + o.id + '\')" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg font-bold">Delete Order</button>' +
+          
             '</div>' +
             '<p class="text-white font-bold">' + (o.customer_name || '') + ' (' + (o.customer_phone || '') + ') — ' + (o.delivery_area || '') + '</p>' +
             '<p class="text-slate-300">' + (o.items_summary || '') + '</p>' +
@@ -323,6 +347,29 @@
       if (res.error) { alert(res.error.message); return; }
       await refreshAdminData();
     }
+    async function assignRiderToOrder(orderId, riderId) {
+  if (!admDb) return;
+  const rider = admRiders.find(function (r) { return String(r.id) === String(riderId); });
+  const payload = {
+    rider_id: rider ? rider.id : null,
+    rider_name: rider ? (rider.full_name || rider.name || 'Assigned Rider') : '',
+    rider_phone: rider ? (rider.mobile_no || rider.phone || '') : ''
+  };
+  const res = await admDb.from('orders').update(payload).eq('id', orderId);
+  if (res.error) { alert(res.error.message); return; }
+  await refreshAdminData();
+  alert('Rider order par assign ho gaya.');
+}
+
+async function deleteOrderAdmin(orderId) {
+  if (!admDb) return;
+  if (!confirm('Kya aap is previous order ko permanent delete karna chahte hain?')) return;
+  const res = await admDb.from('orders').delete().eq('id', orderId);
+  if (res.error) { alert(res.error.message); return; }
+  await refreshAdminData();
+  alert('Order delete ho gaya.');
+}
+    
 
     async function addNewShopAdmin() {
       if (!admDb) return;
@@ -439,7 +486,8 @@
         const sh = admShops.find(function (s) { return String(s.id) === String(m.shop_id); });
         return (
           '<div class="card p-3 text-xs flex items-center justify-between gap-2">' +
-            '<div><b class="text-white">' + m.name + '</b> — <span class="text-orange-400 font-bold">Rs. ' + Number(m.price || 0) + '</span> <span class="text-slate-400">(' + (sh ? sh.name : '') + ')</span></div>' +
+            '<div><b class="text-white">' + m.name + '      '<div class="flex items-center gap-2"><input type="checkbox" class="bulk-dish-chk accent-orange-500" value="' + m.id + '" /><b class="text-white">' +
+                                                          </b> — <span class="text-orange-400 font-bold">Rs. ' + Number(m.price || 0) + '</span> <span class="text-slate-400">(' + (sh ? sh.name : '') + ')</span></div>' +
             '<button type="button" onclick="deleteMenuItem(\'' + m.id + '\')" class="bg-rose-600/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold">Delete</button>' +
           '</div>'
         );
@@ -451,6 +499,70 @@
       await admDb.from('menu_items').delete().eq('id', id);
       await refreshAdminData();
     }
+    let draftGeneratedPicDataUrl = '';
+
+function generatePicByAiAdmin() {
+  const name = (document.getElementById('menu-item-name').value || '').trim();
+  const desc = (document.getElementById('menu-item-desc').value || '').trim();
+  if (!name && !desc) {
+    alert('Pehle product/dish ka naam ya description likhein taake AI us ki pic bana sake.');
+    return;
+  }
+
+  const labelText = (name || 'Special Item').slice(0, 26);
+  const subText = (desc || 'Fresh & Quality Product').slice(0, 38);
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#1e293b"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="420" height="420" rx="28" fill="url(#g)"/>' +
+      '<circle cx="210" cy="155" r="78" fill="#f97316" fill-opacity="0.18" stroke="#f97316" stroke-width="4"/>' +
+      '<text x="210" y="172" text-anchor="middle" font-size="64" font-family="Arial,sans-serif">🍽️</text>' +
+      '<text x="210" y="275" text-anchor="middle" fill="#fb923c" font-size="24" font-weight="bold" font-family="Arial,sans-serif">' + escapeXml(labelText) + '</text>' +
+      '<text x="210" y="310" text-anchor="middle" fill="#cbd5e1" font-size="15" font-family="Arial,sans-serif">' + escapeXml(subText) + '</text>' +
+      '<text x="210" y="365" text-anchor="middle" fill="#64748b" font-size="12" font-family="Arial,sans-serif">AL FAHAD FOOD • AI PREVIEW</text>' +
+    '</svg>';
+
+  draftGeneratedPicDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const prev = document.getElementById('menu-ai-preview');
+  if (prev) {
+    prev.src = draftGeneratedPicDataUrl;
+    prev.classList.remove('hidden');
+  }
+}
+
+function escapeXml(str) {
+  return String(str || '').replace(/[<>&'"]/g, function (c) {
+    return { '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c];
+  });
+}
+
+async function bulkCopySelectedDishesAdmin() {
+  if (!admDb) return;
+  const targetShopId = document.getElementById('bulk-target-shop').value;
+  const checkedBoxes = Array.from(document.querySelectorAll('.bulk-dish-chk:checked'));
+  if (!targetShopId) { alert('Target shop/restaurant select karein.'); return; }
+  if (!checkedBoxes.length) { alert('Kam az kam ek dish/item select karein.'); return; }
+
+  const selectedIds = checkedBoxes.map(function (cb) { return cb.value; });
+  const chosenItems = admMenu.filter(function (m) { return selectedIds.includes(String(m.id)); });
+  const rows = chosenItems.map(function (m) {
+    return {
+      shop_id: targetShopId,
+      name: m.name,
+      description: m.description || '',
+      price: Number(m.price || 0),
+      image_url: m.image_url || ''
+    };
+  });
+
+  const res = await admDb.from('menu_items').insert(rows);
+  if (res.error) { alert(res.error.message); return; }
+  await refreshAdminData();
+  alert(rows.length + ' items selected shop mein add ho gaye.');
+      }
+    
 
     function renderHisabReport() {
       const box = document.getElementById('adm-hisab-sheet');
