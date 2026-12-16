@@ -168,6 +168,10 @@
         </div>
         <div id="adm-hisab-report" class="space-y-2.5"></div>
       </div>
+      <div class="flex justify-end pt-2">
+  <button type="button" onclick="printOrSaveHisabPdf()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl">Print Hisab / Save PDF</button>
+      </div>
+      
     </section>
 
     <section id="adm-sec-settings" class="hidden space-y-3 text-xs">
@@ -343,6 +347,7 @@ function populateDropdowns() {
   }).join('');
   if (document.getElementById('menu-shop-select')) document.getElementById('menu-shop-select').innerHTML = opts;
   if (document.getElementById('bulk-target-shop')) document.getElementById('bulk-target-shop').innerHTML = opts;
+  if (document.getElementById('excel-target-shop')) document.getElementById('excel-target-shop').innerHTML = opts;
   if (document.getElementById('hisab-shop-filter')) {
     document.getElementById('hisab-shop-filter').innerHTML = '<option value="ALL">All Shops</option>' + admShops.map(function (s) {
       const sid = s.id || s.uid;
@@ -786,6 +791,108 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('add-rider-btn').onclick = addNewRiderAdmin;
   document.getElementById('save-settings-btn').onclick = saveSettingsAdmin;
 });
+    function printOrSaveHisabPdf() {
+  const reportEl = document.getElementById('adm-hisab-report');
+  if (!reportEl || !reportEl.innerHTML.trim()) {
+    alert('Pehle Show Report par click kar ke hisab open karein.');
+    return;
+  }
+  const win = window.open('', '_blank', 'width=900,height=700');
+  if (!win) { alert('Popup allow karein taake PDF/Print khul sake.'); return; }
+  win.document.write(
+    '<!DOCTYPE html><html><head><title>AL FAHAD FOOD - Hisab Statement</title>' +
+    '<style>body{font-family:Arial,sans-serif;padding:20px;color:#111;background:#fff}h1{color:#ea580c;margin:0 0 6px}div{margin-bottom:8px;padding:8px;border:1px solid #ddd;border-radius:8px}</style>' +
+    '</head><body><h1>AL FAHAD FOOD — Khangarh Hisab Statement</h1>' +
+    reportEl.innerHTML +
+    '<script>window.onload=function(){window.print();};<\/script></body></html>'
+  );
+  win.document.close();
+}
+
+function buildAutoProductPhotoSvg(name, category, desc, variantLabel, price) {
+  const combo = (name + ' ' + category + ' ' + desc).toLowerCase();
+  let glyph = '🍽️', c1 = '#1e293b', c2 = '#0f172a';
+  if (/pizza/i.test(combo)) { glyph = '🍕'; c1 = '#7c2d12'; c2 = '#1c1917'; }
+  else if (/burger|zinger|shawarma|sandwich/i.test(combo)) { glyph = '🍔'; c1 = '#78350f'; c2 = '#18181b'; }
+  else if (/biryani|pulao|rice/i.test(combo)) { glyph = '🍛'; c1 = '#713f12'; c2 = '#0f172a'; }
+  else if (/karahi|bbq|tikka|chicken|mutton|beef|kebab/i.test(combo)) { glyph = '🍗'; c1 = '#7f1d1d'; c2 = '#111827'; }
+  else if (/drink|cola|juice|chai|tea|coffee|shake/i.test(combo)) { glyph = '🥤'; c1 = '#064e3b'; c2 = '#0f172a'; }
+  else if (/sweet|mithai|cake|ice|dessert/i.test(combo)) { glyph = '🍰'; c1 = '#831843'; c2 = '#111827'; }
+  else if (/grocery|mart|atta|sugar|oil|soap/i.test(combo)) { glyph = '🛒'; c1 = '#1e3a8a'; c2 = '#0f172a'; }
+  const badge = (category || (variantLabel ? 'VARIANT' : 'MENU')).toUpperCase();
+  const sub = (variantLabel ? variantLabel + ' • ' : '') + 'Rs. ' + price;
+  return buildOriginalProductSvg(name, sub, badge, glyph, c1, c2);
+}
+
+async function importMenuFromExcelAdmin() {
+  if (!admDb) return;
+  if (typeof XLSX === 'undefined') { alert('Excel library load nahi hui, page reload karein.'); return; }
+  const shopId = document.getElementById('excel-target-shop').value;
+  const fileInput = document.getElementById('excel-menu-file');
+  if (!shopId) { alert('Pehle Shop select karein.'); return; }
+  if (!fileInput || !fileInput.files || !fileInput.files[0]) { alert('Excel file (.xlsx ya .csv) select karein.'); return; }
+
+  const buf = await fileInput.files[0].arrayBuffer();
+  const wb = XLSX.read(buf, { type: 'array' });
+  const sheet = wb.Sheets[wb.SheetNames[0]];
+  const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+  if (!rawRows.length) { alert('Excel sheet khali hai.'); return; }
+
+  const insertRows = [];
+  rawRows.forEach(function (r) {
+    const norm = {};
+    Object.keys(r).forEach(function (k) { norm[k.trim().toLowerCase()] = r[k]; });
+    const pName = String(norm['product name'] || norm['name'] || norm['item'] || norm['dish'] || '').trim();
+    const cat = String(norm['category'] || norm['catogery'] || norm['type'] || '').trim();
+    const desc = String(norm['description'] || norm['desc'] || norm['details'] || '').trim();
+    const rawAmt = String(norm['amount'] || norm['price'] || norm['rate'] || '').trim();
+    const rawVar = String(norm['variant'] || norm['variants'] || norm['variant wise amount'] || '').trim();
+    if (!pName) return;
+
+    const fullDesc = (cat ? '[' + cat + '] ' : '') + desc;
+    if (rawVar && /:/.test(rawVar)) {
+      rawVar.split(/[,|;]+/).forEach(function (part) {
+        const pair = part.split(':');
+        const vLabel = (pair[0] || '').trim();
+        const vPrice = Number(String(pair[1] || '').replace(/[^\d.]/g, ''));
+        if (vLabel && vPrice > 0) {
+          insertRows.push({
+            shop_id: shopId,
+            item_type: 'Variant',
+            variant_label: vLabel,
+            name: pName,
+            description: fullDesc.trim(),
+            price: vPrice,
+            image_url: buildAutoProductPhotoSvg(pName, cat, desc, vLabel, vPrice)
+          });
+        }
+      });
+    } else {
+      const price = Number(rawAmt.replace(/[^\d.]/g, '')) || 0;
+      if (price > 0) {
+        insertRows.push({
+          shop_id: shopId,
+          item_type: rawVar ? 'Variant' : 'Dish',
+          variant_label: rawVar,
+          name: pName,
+          description: fullDesc.trim(),
+          price: price,
+          image_url: buildAutoProductPhotoSvg(pName, cat, desc, rawVar, price)
+        });
+      }
+    }
+  });
+
+  if (!insertRows.length) {
+    alert('Excel mein valid Product Name aur Amount nahi mila.');
+    return;
+  }
+  const res = await admDb.from('menu_items').insert(insertRows);
+  if (res.error) { alert(res.error.message); return; }
+  fileInput.value = '';
+  await refreshAdminData();
+  alert(insertRows.length + ' products (variant-wise amount aur auto AI images ke saath) shop mein add ho gaye.');
+}
 </script>
 </body>
 </html>
