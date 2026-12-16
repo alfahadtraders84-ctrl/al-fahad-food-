@@ -801,4 +801,35 @@ window.renderDealsSection = renderDealsSection;
 window.submitRiderSelfRegistration = submitRiderSelfRegistration;
 window.submitHotelOwnerSelfRegistration = submitHotelOwnerSelfRegistration;
 window.renderProfileSection = renderProfileSection;
-  
+  function placeOrderOnWhatsApp() {
+  const cName = (document.getElementById('chk-name')?.value || '').trim();
+  const cPhone = (document.getElementById('chk-phone')?.value || '').trim();
+  const cArea = (document.getElementById('chk-area')?.value || '').trim();
+  const cAddr = (document.getElementById('chk-address')?.value || '').trim();
+  const items = Array.isArray(window.cart) ? window.cart : (typeof cart !== 'undefined' && Array.isArray(cart) ? cart : []);
+  if (!items.length) { alert('Pehle cart mein koi item add karein.'); return; }
+  if (!cName || !cPhone || !cAddr) { alert('Apna naam, mobile number aur address likhein.'); return; }
+
+  let sub = 0;
+  const lines = items.map(function (it, i) {
+    const qty = Number(it.qty || 1);
+    const pr = Number(it.price || 0);
+    sub += qty * pr;
+    return (i + 1) + '. ' + it.name + (it.variant_label ? ' (' + it.variant_label + ')' : '') + ' x' + qty + ' = Rs. ' + (qty * pr);
+  });
+
+  const waNum = '923117562049';
+  const msg =
+    '*AL FAHAD FOOD — New Order*\n' +
+    'Customer: ' + cName + '\n' +
+    'Phone: ' + cPhone + '\n' +
+    'Area: ' + (cArea || 'Khangarh') + '\n' +
+    'Address: ' + cAddr + '\n\n' +
+    '*Items:*\n' + lines.join('\n') + '\n\n' +
+    '*Items Total:* Rs. ' + sub;
+
+  window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+window.placeOrderOnWhatsApp = placeOrderOnWhatsApp;
+
