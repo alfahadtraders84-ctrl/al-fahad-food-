@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Owner Portal — AL FAHAD FOOD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body class="p-3">
+  <div class="max-w-3xl mx-auto space-y-3 text-xs">
+    <div class="neon-card p-3.5 flex justify-between items-center">
+      <div><div class="text-sm font-black text-cyan-300">🏪 Shop / Hotel Owner Portal</div><div class="text-[11px] text-slate-400">Menu Item Add &amp; Shop Orders</div></div>
+      <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-bold">Website</a>
+    </div>
+    <div class="neon-card p-4 space-y-2">
+      <select id="shop-select" onchange="renderShopPortal()" class="inp"></select>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <input id="sm-name" placeholder="Dish Name *" class="inp" />
+        <input id="sm-var" placeholder="Half:450, Full:850" class="inp" />
+        <input id="sm-price" type="number" placeholder="Price" class="inp" />
+      </div>
+      <button onclick="shopAddItem()" class="btn-neon px-4 py-2">Add Menu Item</button>
+    </div>
+    <div id="shop-menu-wrap" class="neon-card p-4 space-y-2"></div>
+  </div>
+  <script src="shared-data.js"></script>
+  <script>
+    function initShopPortal() {
+      state = loadState();
+      document.getElementById('shop-select').innerHTML = state.shops.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      renderShopPortal();
+    }
+    function renderShopPortal() {
+      const s = state.shops.find(x => x.id === document.getElementById('shop-select').value);
+      if (!s) return;
+      document.getElementById('shop-menu-wrap').innerHTML = `<div class="font-black text-orange-300">${s.name} — Menu (${s.menu.length})</div>` +
+        s.menu.map((m, i) => `<div class="bg-slate-900 rounded-xl p-2.5 flex justify-between"><span><b>${m.name}</b> • ${m.variants.map(v=>v.label+':'+v.price).join(', ')}</span><button onclick="state.shops.find(x=>x.id==='${s.id}').menu.splice(${i},1);saveState();renderShopPortal();" class="text-rose-400 font-bold">Delete</button></div>`).join('');
+    }
+    function shopAddItem() {
+      const s = state.shops.find(x => x.id === document.getElementById('shop-select').value);
+      const name = document.getElementById('sm-name').value.trim();
+      const variants = parseVariants(document.getElementById('sm-var').value.trim(), Number(document.getElementById('sm-price').value||0));
+      if (!s || !name || !variants.length) { alert('Naam aur price likhein.'); return; }
+      s.menu.push({ id:'m-'+Date.now(), name, category:s.category, desc:'', variants, image:makeFoodSvg(name, s.category) });
+      saveState(); document.getElementById('sm-name').value=''; document.getElementById('sm-var').value=''; document.getElementById('sm-price').value=''; renderShopPortal();
+    }
+    initShopPortal();
+  </script>
+</body>
+</html>
