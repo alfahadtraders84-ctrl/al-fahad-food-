@@ -74,7 +74,7 @@
       document.getElementById('rider-dash').classList.remove('hidden');
       document.getElementById('rider-dash-title').textContent = (rider ? rider.name : 'Rider') + ' — Delivery Dashboard';
 
-      const list = state.orders.filter(o => !o.assignedRiderId || o.assignedRiderId === activeRiderId);
+      const list = state.orders.filter(o => o.assignedRiderId === activeRiderId);
       const w = document.getElementById('rider-orders-wrap');
       w.innerHTML = list.length
         ? list.map(o => `
