@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rider Portal — AL FAHAD FOOD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body class="p-3">
+  <div class="max-w-2xl mx-auto space-y-3 text-xs">
+    <div class="neon-card p-3.5 flex justify-between items-center">
+      <div><div class="text-sm font-black text-emerald-300">🛵 Rider Delivery Portal</div><div class="text-[11px] text-slate-400">Active Orders &amp; Delivery Status</div></div>
+      <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-bold">Website</a>
+    </div>
+    <div id="rider-orders-wrap" class="space-y-2"></div>
+  </div>
+  <script src="shared-data.js"></script>
+  <script>
+    function renderRiderOrders() {
+      state = loadState();
+      const w = document.getElementById('rider-orders-wrap');
+      w.innerHTML = state.orders.length ? state.orders.map((o, i) => `
+        <div class="neon-card p-3.5 space-y-1.5">
+          <div class="flex justify-between"><b class="text-orange-400">#${o.id}</b><span class="font-bold text-emerald-300">${o.status}</span></div>
+          <div>${o.name} • ${o.phone}</div>
+          <div class="text-slate-400">${o.area} — ${o.address}</div>
+          <div class="flex justify-between items-center pt-1">
+            <b class="text-emerald-300">Collect: Rs. ${o.total}</b>
+            <div class="flex gap-2">
+              <button onclick="state.orders[${i}].status='On the Way';saveState();renderRiderOrders();" class="btn-neon px-3 py-1.5">On the Way</button>
+              <button onclick="state.orders[${i}].status='Delivered';saveState();renderRiderOrders();" class="btn-em px-3 py-1.5">Delivered</button>
+            </div>
+          </div>
+        </div>`).join('') : '<div class="neon-card p-4 text-slate-400">Abhi koi active delivery nahi.</div>';
+    }
+    renderRiderOrders();
+  </script>
+</body>
+</html>
