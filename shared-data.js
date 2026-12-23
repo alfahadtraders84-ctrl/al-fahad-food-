@@ -64,3 +64,21 @@ function parseVariants(rawVar, rawAmt) {
   }
   return variants;
 }
+function ensureRoleAuth() {
+  state = loadState();
+  let changed = false;
+  if (!Array.isArray(state.shopAccounts) || !state.shopAccounts.length) {
+    state.shopAccounts = [
+      { shopId: 's1', user: 'shop1', pass: 'Shop@123' },
+      { shopId: 's2', user: 'shop2', pass: 'Shop@123' }
+    ];
+    changed = true;
+  }
+  if (!Array.isArray(state.riderAccounts) || !state.riderAccounts.length) {
+    state.riderAccounts = [
+      { riderId: 'r1', user: 'rider1', pass: 'Rider@123' }
+    ];
+    changed = true;
+  }
+  if (changed) saveState();
+}
