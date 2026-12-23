@@ -3,38 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rider Portal — AL FAHAD FOOD</title>
+  <title>Rider Login — AL FAHAD FOOD</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="shared.css" />
 </head>
 <body class="p-3">
   <div class="max-w-2xl mx-auto space-y-3 text-xs">
-    <div class="neon-card p-3.5 flex justify-between items-center">
-      <div><div class="text-sm font-black text-emerald-300">🛵 Rider Delivery Portal</div><div class="text-[11px] text-slate-400">Active Orders &amp; Delivery Status</div></div>
-      <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-bold">Website</a>
+    <!-- Login Only -->
+    <div id="rider-login-card" class="max-w-md mx-auto neon-card neon-glow p-5 space-y-3 mt-12">
+      <div class="text-center space-y-1">
+        <div class="text-lg font-black text-emerald-300">Rider Portal Login</div>
+        <div class="text-[11px] text-slate-400">Apna rider username aur password darj karein</div>
+      </div>
+      <input id="rider-user" type="text" placeholder="Username" autocomplete="off" class="inp" />
+      <input id="rider-pass" type="password" placeholder="Password" autocomplete="new-password" class="inp" />
+      <button type="button" onclick="riderLogin()" class="w-full btn-em py-2.5">Login to Rider Dashboard</button>
     </div>
-    <div id="rider-orders-wrap" class="space-y-2"></div>
+
+    <!-- Rider Dashboard Only -->
+    <div id="rider-dash" class="hidden space-y-3">
+      <div class="neon-card p-3.5 flex justify-between items-center">
+        <div>
+          <div id="rider-dash-title" class="text-sm font-black text-emerald-300">Rider Delivery Dashboard</div>
+          <div class="text-[11px] text-slate-400">Sirf active deliveries aur status update</div>
+        </div>
+        <button type="button" onclick="riderLogout()" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">Logout</button>
+      </div>
+      <div id="rider-orders-wrap" class="space-y-2"></div>
+    </div>
   </div>
+
   <script src="shared-data.js"></script>
   <script>
-    function renderRiderOrders() {
-      state = loadState();
-      const w = document.getElementById('rider-orders-wrap');
-      w.innerHTML = state.orders.length ? state.orders.map((o, i) => `
-        <div class="neon-card p-3.5 space-y-1.5">
-          <div class="flex justify-between"><b class="text-orange-400">#${o.id}</b><span class="font-bold text-emerald-300">${o.status}</span></div>
-          <div>${o.name} • ${o.phone}</div>
-          <div class="text-slate-400">${o.area} — ${o.address}</div>
-          <div class="flex justify-between items-center pt-1">
-            <b class="text-emerald-300">Collect: Rs. ${o.total}</b>
-            <div class="flex gap-2">
-              <button onclick="state.orders[${i}].status='On the Way';saveState();renderRiderOrders();" class="btn-neon px-3 py-1.5">On the Way</button>
-              <button onclick="state.orders[${i}].status='Delivered';saveState();renderRiderOrders();" class="btn-em px-3 py-1.5">Delivered</button>
-            </div>
-          </div>
-        </div>`).join('') : '<div class="neon-card p-4 text-slate-400">Abhi koi active delivery nahi.</div>';
+    const RIDER_SESSION_KEY = 'aff_rider_session_v1';
+    let activeRiderId = null;
+
+    function riderLogin() {
+      ensureRoleAuth();
+      const u = document.getElementById('rider-user').value.trim();
+      const p = document.getElementById('rider-pass').value.trim();
+      const acc = (state.riderAccounts || []).find(a => a.user === u && a.pass === p);
+      if (!acc) { alert('Invalid rider username or password.'); return; }
+      sessionStorage.setItem(RIDER_SESSION_KEY, acc.riderId);
+      activeRiderId = acc.riderId;
+      showRiderDash();
     }
-    renderRiderOrders();
+
+    function riderLogout() {
+      sessionStorage.removeItem(RIDER_SESSION_KEY);
+      activeRiderId = null;
+      document.getElementById('rider-user').value = '';
+      document.getElementById('rider-pass').value = '';
+      document.getElementById('rider-dash').classList.add('hidden');
+      document.getElementById('rider-login-card').classList.remove('hidden');
+    }
+
+    function setOrderStatus(orderId, status) {
+      state = loadState();
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.status = status;
+      saveState();
+      showRiderDash();
+    }
+
+    function showRiderDash() {
+      state = loadState();
+      const rider = (state.riders || []).find(r => r.id === activeRiderId);
+      document.getElementById('rider-login-card').classList.add('hidden');
+      document.getElementById('rider-dash').classList.remove('hidden');
+      document.getElementById('rider-dash-title').textContent = (rider ? rider.name : 'Rider') + ' — Delivery Dashboard';
+
+      const list = state.orders.filter(o => !o.assignedRiderId || o.assignedRiderId === activeRiderId);
+      const w = document.getElementById('rider-orders-wrap');
+      w.innerHTML = list.length
+        ? list.map(o => `
+          <div class="neon-card p-3.5 space-y-1.5">
+            <div class="flex justify-between"><b class="text-orange-400">#${o.id}</b><span class="font-bold text-emerald-300">${o.status}</span></div>
+            <div>${o.name} • ${o.phone}</div>
+            <div class="text-slate-400">${o.area} — ${o.address}</div>
+            <div class="flex justify-between items-center pt-1">
+              <b class="text-emerald-300">Collect: Rs. ${o.total}</b>
+              <div class="flex gap-2">
+                <button type="button" onclick="setOrderStatus('${o.id}','On the Way')" class="btn-neon px-3 py-1.5">On the Way</button>
+                <button type="button" onclick="setOrderStatus('${o.id}','Delivered')" class="btn-em px-3 py-1.5">Delivered</button>
+              </div>
+            </div>
+          </div>`).join('')
+        : '<div class="neon-card p-4 text-slate-400">Abhi koi delivery assign nahi hui.</div>';
+    }
+
+    ensureRoleAuth();
+    const savedRider = sessionStorage.getItem(RIDER_SESSION_KEY);
+    if (savedRider) { activeRiderId = savedRider; showRiderDash(); }
   </script>
 </body>
 </html>
