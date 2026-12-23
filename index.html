@@ -4,287 +4,297 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>AL FAHAD FOOD — Khangarh</title>
-  <meta name="theme-color" content="#0a0e1a" />
+  <meta name="theme-color" content="#060913" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    :root {
-      --bg-deep: #060913;
-      --bg-card: rgba(15, 23, 42, 0.82);
-      --neon-orange: #f97316;
-      --neon-amber: #fbbf24;
-      --neon-emerald: #10b981;
-      --neon-cyan: #22d3ee;
-    }
-    * { box-sizing: border-box; }
+    :root { --bg:#060913; --card:rgba(15,23,42,.85); --org:#f97316; --em:#10b981; }
+    * { box-sizing:border-box; }
     body {
-      margin: 0;
-      min-height: 100vh;
+      margin:0; min-height:100vh; color:#f8fafc; padding-bottom:84px;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(249, 115, 22, 0.18), transparent 36%),
-        radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.14), transparent 32%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.12), transparent 38%),
-        var(--bg-deep);
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 84px;
+        radial-gradient(circle at 10% 8%, rgba(249,115,22,.18), transparent 36%),
+        radial-gradient(circle at 90% 15%, rgba(34,211,238,.14), transparent 32%),
+        radial-gradient(circle at 50% 92%, rgba(16,185,129,.12), transparent 38%),
+        var(--bg);
     }
-    .neon-card {
-      background: var(--bg-card);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 18px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    .neon-glow {
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.45), 0 0 22px rgba(249, 115, 22, 0.22);
-    }
-    .btn-neon {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      color: #fff;
-      font-weight: 800;
-      border-radius: 14px;
-      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
-      transition: transform .12s ease, opacity .12s ease;
-    }
-    .btn-neon:active { transform: scale(0.97); }
-    .btn-emerald {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff;
-      font-weight: 800;
-      border-radius: 14px;
-    }
-    .chip-active {
-      background: linear-gradient(135deg, #f97316, #ea580c) !important;
-      color: #fff !important;
-      border-color: transparent !important;
-      box-shadow: 0 0 14px rgba(249, 115, 22, 0.4);
-    }
-    .nav-active { color: #fb923c !important; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .neon-card { background:var(--card); border:1px solid rgba(148,163,184,.18); border-radius:18px; backdrop-filter:blur(14px); box-shadow:0 10px 28px rgba(0,0,0,.35); }
+    .neon-glow { box-shadow:0 0 0 1px rgba(249,115,22,.45), 0 0 22px rgba(249,115,22,.22); }
+    .btn-neon { background:linear-gradient(135deg,#f97316,#ea580c); color:#fff; font-weight:800; border-radius:12px; box-shadow:0 6px 16px rgba(249,115,22,.35); }
+    .btn-em { background:linear-gradient(135deg,#10b981,#059669); color:#fff; font-weight:800; border-radius:12px; }
+    .chip-active, .adm-tab-active { background:linear-gradient(135deg,#f97316,#ea580c)!important; color:#fff!important; border-color:transparent!important; }
+    .nav-active { color:#fb923c!important; }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+    .inp { width:100%; background:#0f172a; border:1px solid #334155; border-radius:12px; padding:9px 11px; color:#fff; font-size:12px; outline:none; }
+    .inp:focus { border-color:#f97316; }
   </style>
 </head>
 <body>
+  <div id="top-notice" class="bg-gradient-to-r from-orange-600 via-amber-500 to-orange-600 text-slate-950 text-[11px] font-black text-center py-1.5 px-3"></div>
 
-  <!-- Notice Banner -->
-  <div id="top-notice" class="bg-gradient-to-r from-orange-600/90 via-amber-500/90 to-orange-600/90 text-slate-950 text-[11px] font-black text-center py-1.5 px-3">
-    🚀 Khangarh's Fast Delivery — Free Delivery on orders above Rs. 1500 • WhatsApp Order: 0311-7562049
-  </div>
-
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-30 bg-[#060913]/85 backdrop-blur-xl border-b border-slate-800/80 px-3 py-2.5">
+  <header class="sticky top-0 z-30 bg-[#060913]/90 backdrop-blur-xl border-b border-slate-800 px-3 py-2.5">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('home')">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-slate-950 shadow-lg">AF</div>
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchView('home')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-slate-950">AF</div>
         <div>
-          <div class="text-sm font-black tracking-wide text-white leading-tight">AL FAHAD <span class="text-orange-400">FOOD</span></div>
+          <div id="brand-title" class="text-sm font-black leading-tight">AL FAHAD <span class="text-orange-400">FOOD</span></div>
           <div class="text-[10px] text-slate-400 flex items-center gap-1">
             <span>📍</span>
-            <select id="city-selector" onchange="onCityChange(this.value)" class="bg-transparent text-cyan-300 font-bold outline-none">
-              <option value="Khangarh City" class="bg-slate-900">Khangarh City</option>
-              <option value="Shahjamal Road" class="bg-slate-900">Shahjamal Road</option>
-              <option value="Kot Addu Bypass" class="bg-slate-900">Kot Addu Bypass</option>
-            </select>
+            <select id="city-selector" onchange="onCityChange(this.value)" class="bg-transparent text-cyan-300 font-bold outline-none"></select>
           </div>
         </div>
       </div>
-
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="openPortalModal('admin')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-orange-300">Portal</button>
-        <button type="button" onclick="switchView('cart')" class="relative text-xs font-black px-3 py-1.5 rounded-xl btn-neon">
-          🛒 <span id="nav-cart-count">0</span>
-        </button>
+        <button type="button" onclick="switchView('portal')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-orange-300">Portal</button>
+        <button type="button" onclick="switchView('cart')" class="text-xs font-black px-3 py-1.5 rounded-xl btn-neon">🛒 <span id="nav-cart-count">0</span></button>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
   <main class="max-w-5xl mx-auto p-3 space-y-4">
-
-    <!-- HOME VIEW -->
+    <!-- HOME -->
     <section id="view-home" class="space-y-4">
-      <div class="neon-card neon-glow p-4 relative overflow-hidden">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1.5">
-            <span class="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">Live Delivery • Khangarh</span>
-            <h1 class="text-xl sm:text-2xl font-black leading-tight">Desi Khana, Fast Food &amp; Mart — <span class="text-orange-400">Doorstep Delivery</span></h1>
-            <p class="text-xs text-slate-300">Hotels, Fast Food, Bakery, Grocery aur Pharmacy sab kuch aik hi app mein. Direct app ya WhatsApp par order karein.</p>
-          </div>
-          <div class="flex gap-2 shrink-0">
-            <button type="button" onclick="switchView('shops')" class="btn-neon px-4 py-2.5 text-xs">Order Now</button>
-            <button type="button" onclick="switchView('apply')" class="px-4 py-2.5 text-xs font-bold rounded-xl bg-slate-800 border border-slate-700 text-cyan-300">Partner / Rider</button>
-          </div>
+      <div class="neon-card neon-glow p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1.5">
+          <span class="inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">Live Delivery • Khangarh</span>
+          <h1 class="text-xl sm:text-2xl font-black leading-tight">Desi Khana, Fast Food &amp; Mart — <span class="text-orange-400">Doorstep Delivery</span></h1>
+          <p class="text-xs text-slate-300">Hotels, Fast Food, Bakery, Grocery aur Pharmacy sab aik hi app mein. App ya WhatsApp par order karein.</p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" onclick="switchView('shops')" class="btn-neon px-4 py-2.5 text-xs">Order Now</button>
+          <button type="button" onclick="switchView('apply')" class="px-4 py-2.5 text-xs font-bold rounded-xl bg-slate-800 border border-slate-700 text-cyan-300">Partner / Rider</button>
         </div>
       </div>
 
-      <div class="flex gap-2">
-        <input id="home-search" type="text" oninput="renderShopsAndProducts()" placeholder="Search Biryani, Pizza, Zinger, Karahi, Shop..." class="flex-1 neon-card px-3.5 py-2.5 text-xs text-white outline-none focus:border-orange-500" />
-      </div>
+      <input id="home-search" type="text" oninput="renderShops()" placeholder="Search Biryani, Pizza, Zinger, Karahi, Shop..." class="inp neon-card py-2.5" />
 
       <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-black uppercase tracking-wider text-slate-300">Categories</h2>
-          <button type="button" onclick="setCategory('ALL')" class="text-[11px] font-bold text-orange-400">View All</button>
-        </div>
+        <div class="flex justify-between items-center"><h2 class="text-xs font-black uppercase text-slate-300">Categories</h2><button type="button" onclick="setCategory('ALL')" class="text-[11px] font-bold text-orange-400">View All</button></div>
         <div id="cat-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
       <div class="space-y-2">
-        <h2 class="text-xs font-black uppercase tracking-wider text-amber-300">Hot Deals &amp; Offers</h2>
+        <h2 class="text-xs font-black uppercase text-amber-300">Hot Deals &amp; Offers</h2>
         <div id="deals-strip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
       <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-black uppercase tracking-wider text-slate-300">Shops &amp; Hotels</h2>
-          <span id="shop-count-lbl" class="text-[11px] text-slate-400"></span>
-        </div>
+        <div class="flex justify-between items-center"><h2 class="text-xs font-black uppercase text-slate-300">Shops &amp; Hotels</h2><span id="shop-count-lbl" class="text-[11px] text-slate-400"></span></div>
         <div id="home-shops-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
-    <!-- SHOPS & MENU VIEW -->
+    <!-- SHOPS & MENU -->
     <section id="view-shops" class="hidden space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-black text-orange-400" id="shops-view-title">All Shops &amp; Menu</h2>
+        <h2 id="shops-view-title" class="text-base font-black text-orange-400">All Shops &amp; Menu</h2>
         <button type="button" id="back-to-shops-btn" onclick="closeShopDetail()" class="hidden text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700">← All Shops</button>
       </div>
       <div id="shops-list-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       <div id="shop-detail-wrap" class="hidden space-y-3"></div>
     </section>
-    <!-- CART & CHECKOUT VIEW -->
+
+    <!-- CART -->
     <section id="view-cart" class="hidden space-y-3">
       <div class="neon-card p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-black text-orange-400">Your Cart &amp; Checkout</h2>
-          <button type="button" onclick="clearCart()" class="text-[11px] font-bold text-rose-400">Clear Cart</button>
-        </div>
+        <div class="flex justify-between items-center"><h2 class="text-base font-black text-orange-400">Your Cart &amp; Checkout</h2><button type="button" onclick="clearCart()" class="text-[11px] font-bold text-rose-400">Clear Cart</button></div>
         <div id="cart-items-wrap" class="space-y-2"></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-800">
-          <input id="chk-name" type="text" placeholder="Full Name *" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
-          <input id="chk-phone" type="tel" placeholder="Mobile Number (03XXXXXXXXX) *" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
-          <select id="chk-area" onchange="renderCart()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
-            <option value="Khangarh City">Khangarh City (Rs. 80)</option>
-            <option value="Shahjamal Road">Shahjamal Road (Rs. 120)</option>
-            <option value="Kot Addu Bypass">Kot Addu Bypass (Rs. 150)</option>
-          </select>
-          <input id="chk-ref" type="text" placeholder="Referral Code (Optional)" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+          <input id="chk-name" type="text" placeholder="Full Name *" class="inp" />
+          <input id="chk-phone" type="tel" placeholder="Mobile Number (03XXXXXXXXX) *" class="inp" />
+          <select id="chk-area" onchange="renderCart()" class="inp"></select>
+          <input id="chk-ref" type="text" placeholder="Referral Code (Optional)" class="inp" />
         </div>
-        <textarea id="chk-address" rows="2" placeholder="Complete Delivery Address / Landmark *" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></textarea>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5">
+        <textarea id="chk-address" rows="2" placeholder="Complete Delivery Address / Landmark *" class="inp"></textarea>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
           <div class="flex justify-between"><span class="text-slate-400">Items Subtotal</span><b id="sum-sub">Rs. 0</b></div>
           <div class="flex justify-between"><span class="text-slate-400">Delivery Fee</span><b id="sum-fee">Rs. 0</b></div>
-          <div class="flex justify-between text-sm font-black text-emerald-300 border-t border-slate-800 pt-1.5"><span>Total Payable</span><span id="sum-total">Rs. 0</span></div>
+          <div class="flex justify-between text-sm font-black text-emerald-300 border-t border-slate-800 pt-1"><span>Total Payable</span><span id="sum-total">Rs. 0</span></div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button type="button" onclick="placeAppOrder()" class="btn-neon py-3 text-xs">Place Order (App)</button>
-          <button type="button" onclick="placeOrderOnWhatsApp()" class="btn-emerald py-3 text-xs">Order on WhatsApp</button>
+          <button type="button" onclick="placeOrderOnWhatsApp()" class="btn-em py-3 text-xs">Order on WhatsApp</button>
         </div>
       </div>
     </section>
 
-    <!-- TRACK ORDER VIEW -->
+    <!-- ORDERS -->
     <section id="view-orders" class="hidden space-y-3">
-      <div class="neon-card p-4 space-y-2.5">
-        <h2 class="text-base font-black text-orange-400">My Orders &amp; Live Tracking</h2>
-        <div id="my-orders-wrap" class="space-y-2"></div>
-      </div>
+      <div class="neon-card p-4 space-y-2.5"><h2 class="text-base font-black text-orange-400">My Orders &amp; Tracking</h2><div id="my-orders-wrap" class="space-y-2"></div></div>
     </section>
 
-    <!-- WALLET & REFER VIEW -->
+    <!-- WALLET -->
     <section id="view-wallet" class="hidden space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="neon-card neon-glow p-4 space-y-2">
-          <div class="text-xs font-bold text-slate-400">My Wallet Balance</div>
+          <div class="text-xs text-slate-400 font-bold">My Wallet Balance</div>
           <div id="wallet-balance-lbl" class="text-2xl font-black text-emerald-400">Rs. 0</div>
-          <p class="text-[11px] text-slate-400">JazzCash / EasyPaisa top-up ya referral bonus yahan add hota hai.</p>
-          <button type="button" onclick="demoTopupWallet()" class="btn-emerald px-3.5 py-2 text-xs">Request Top-Up (Rs. 500)</button>
+          <div class="flex gap-2"><input id="topup-amt" type="number" placeholder="Amount (Rs.)" class="inp flex-1" /><button type="button" onclick="requestWalletTopup()" class="btn-em px-3 text-xs shrink-0">Top-Up</button></div>
         </div>
         <div class="neon-card p-4 space-y-2">
           <div class="text-xs font-bold text-amber-300">Refer &amp; Earn</div>
-          <div class="text-sm font-black">Invite friends &amp; earn Rs. 50 per delivered order!</div>
-          <div class="flex gap-2">
-            <input id="my-ref-code" readonly value="AFF-KHANGARH-12" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-black text-cyan-300" />
-            <button type="button" onclick="copyRefCode()" class="btn-neon px-3 py-2 text-xs">Copy</button>
-          </div>
+          <div class="text-xs">Apna code share karein aur har delivered order par bonus paayein.</div>
+          <div class="flex gap-2"><input id="my-ref-code" readonly value="AFF-KHANGARH-12" class="inp text-cyan-300 font-black" /><button type="button" onclick="copyRefCode()" class="btn-neon px-3 text-xs">Copy</button></div>
         </div>
       </div>
     </section>
 
-    <!-- PARTNER / RIDER APPLY VIEW -->
+    <!-- APPLY -->
     <section id="view-apply" class="hidden space-y-3">
-      <div class="neon-card p-4 space-y-3 text-xs">
-        <h2 class="text-base font-black text-orange-400">Apply as Shop Owner or Delivery Rider</h2>
-        <select id="apply-role" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
-          <option value="shop_owner">Hotel / Shop Owner</option>
-          <option value="rider">Delivery Rider (Bike Holder)</option>
-        </select>
-        <input id="apply-name" type="text" placeholder="Full Name / Hotel Name *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
-        <input id="apply-phone" type="tel" placeholder="Mobile Number *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
-        <input id="apply-info" type="text" placeholder="Shop Category / Bike Model &amp; Area" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+      <div class="neon-card p-4 space-y-2.5 text-xs">
+        <h2 class="text-base font-black text-orange-400">Apply as Shop Owner or Rider</h2>
+        <select id="apply-role" class="inp"><option value="shop_owner">Hotel / Shop Owner</option><option value="rider">Delivery Rider (Bike Holder)</option></select>
+        <input id="apply-name" type="text" placeholder="Full Name / Hotel Name *" class="inp" />
+        <input id="apply-phone" type="tel" placeholder="Mobile Number *" class="inp" />
+        <input id="apply-info" type="text" placeholder="Shop Category / Bike Model &amp; Area" class="inp" />
         <button type="button" onclick="submitPartnerApplication()" class="w-full btn-neon py-3">Submit Application</button>
       </div>
     </section>
-
-    <!-- ADMIN / SHOP / RIDER PORTAL VIEW -->
+    <!-- PORTAL / ADMIN PANEL -->
     <section id="view-portal" class="hidden space-y-3">
-      <div id="portal-login-card" class="max-w-md mx-auto neon-card p-5 space-y-3 text-xs">
-        <h2 class="text-base font-black text-orange-400">Admin / Shop / Rider Portal</h2>
-        <input id="portal-user" type="text" placeholder="Username (Malik1211)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
-        <input id="portal-pass" type="password" placeholder="Password (Malik@1211)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
-        <button type="button" onclick="portalLogin()" class="w-full btn-neon py-2.5">Login to Dashboard</button>
+      <div id="portal-login-card" class="max-w-md mx-auto neon-card p-5 space-y-3">
+        <h2 class="text-base font-black text-orange-400">Secure Portal Login</h2>
+        <input id="portal-user" type="text" placeholder="Username" autocomplete="off" class="inp" />
+        <input id="portal-pass" type="password" placeholder="Password" autocomplete="new-password" class="inp" />
+        <button type="button" onclick="portalLogin()" class="w-full btn-neon py-2.5 text-xs">Login</button>
       </div>
 
       <div id="portal-dash" class="hidden space-y-3 text-xs">
         <div class="neon-card p-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="text-sm font-black text-orange-400">AL FAHAD FOOD — Admin Panel</div>
-            <div class="text-[11px] text-slate-400">Orders, Shops, Excel Menu Import &amp; Hisab PDF</div>
+            <div class="text-[11px] text-slate-400">M. Faisal Mustafa • Full Management</div>
           </div>
           <button type="button" onclick="portalLogout()" class="bg-rose-600/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">Logout</button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="admin-stats-grid"></div>
+        <div id="admin-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
-        <div class="neon-card p-4 space-y-2">
-          <div class="font-black text-emerald-300">Bulk Import Menu from Excel (.xlsx / .csv) with Auto Images</div>
-          <p class="text-[11px] text-slate-400">Columns: <b>Product Name</b>, <b>Category</b>, <b>Description</b>, <b>Amount</b>, <b>Variant</b> (e.g. Half:450, Full:850)</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <select id="adm-excel-shop" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
-            <input id="adm-excel-file" type="file" accept=".xlsx,.xls,.csv" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-300" />
-            <button type="button" onclick="importMenuExcel()" class="btn-neon px-4 py-2">Upload Excel &amp; Generate Pics</button>
-          </div>
+        <!-- Admin Tabs -->
+        <div id="adm-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-atab="orders" onclick="switchAdminTab('orders')" class="adm-tab adm-tab-active shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Orders</button>
+          <button type="button" data-atab="shops" onclick="switchAdminTab('shops')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Shops</button>
+          <button type="button" data-atab="riders" onclick="switchAdminTab('riders')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Riders</button>
+          <button type="button" data-atab="menu" onclick="switchAdminTab('menu')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Menu + Excel</button>
+          <button type="button" data-atab="deals" onclick="switchAdminTab('deals')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Deals &amp; Notice</button>
+          <button type="button" data-atab="approvals" onclick="switchAdminTab('approvals')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Approvals</button>
+          <button type="button" data-atab="areas" onclick="switchAdminTab('areas')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Areas &amp; Fees</button>
+          <button type="button" data-atab="wallets" onclick="switchAdminTab('wallets')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Wallets</button>
+          <button type="button" data-atab="hisab" onclick="switchAdminTab('hisab')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Hisab PDF</button>
+          <button type="button" data-atab="settings" onclick="switchAdminTab('settings')" class="adm-tab shrink-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold">Settings</button>
         </div>
 
-        <div class="neon-card p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="font-black text-orange-300">All Orders &amp; Hisab</div>
-            <button type="button" onclick="printHisabPdf()" class="btn-emerald px-3 py-1.5">Print Hisab / Save PDF</button>
-          </div>
+        <div id="asec-orders" class="asec neon-card p-4 space-y-2">
+          <div class="font-black text-orange-300">Live Orders</div>
           <div id="adm-orders-wrap" class="space-y-2"></div>
+        </div>
+
+        <div id="asec-shops" class="asec hidden neon-card p-4 space-y-2.5">
+          <div class="font-black text-orange-300">Manage Shops</div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input id="ns-name" placeholder="Shop Name *" class="inp" />
+            <select id="ns-cat" class="inp"></select>
+            <input id="ns-comm" type="number" placeholder="Commission %" value="10" class="inp" />
+            <button type="button" onclick="adminAddShop()" class="btn-neon py-2">Add Shop</button>
+          </div>
+          <div id="adm-shops-list" class="space-y-2"></div>
+        </div>
+
+        <div id="asec-riders" class="asec hidden neon-card p-4 space-y-2.5">
+          <div class="font-black text-orange-300">Manage Riders</div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input id="nr-name" placeholder="Rider Name *" class="inp" />
+            <input id="nr-phone" placeholder="Phone *" class="inp" />
+            <input id="nr-bike" placeholder="Bike No." class="inp" />
+            <button type="button" onclick="adminAddRider()" class="btn-neon py-2">Add Rider</button>
+          </div>
+          <div id="adm-riders-list" class="space-y-2"></div>
+        </div>
+
+        <div id="asec-menu" class="asec hidden space-y-3">
+          <div class="neon-card p-4 space-y-2.5">
+            <div class="font-black text-orange-300">Add Single Menu Item</div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <select id="nm-shop" class="inp"></select>
+              <input id="nm-name" placeholder="Dish / Product Name *" class="inp" />
+              <input id="nm-var" placeholder="Variant (e.g. Half:450, Full:850)" class="inp" />
+              <input id="nm-price" type="number" placeholder="Price (Rs.)" class="inp" />
+            </div>
+            <input id="nm-desc" placeholder="Description" class="inp" />
+            <button type="button" onclick="adminAddMenuItem()" class="btn-neon px-4 py-2">Save Menu Item</button>
+          </div>
+          <div class="neon-card p-4 space-y-2">
+            <div class="font-black text-emerald-300">Bulk Import Menu from Excel (.xlsx / .csv) with Auto Images</div>
+            <p class="text-[11px] text-slate-400">Columns: <b>Product Name</b>, <b>Category</b>, <b>Description</b>, <b>Amount</b>, <b>Variant</b></p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="adm-excel-shop" class="inp"></select>
+              <input id="adm-excel-file" type="file" accept=".xlsx,.xls,.csv" class="inp" />
+              <button type="button" onclick="importMenuExcel()" class="btn-em px-4 py-2">Upload Excel &amp; Generate Pics</button>
+            </div>
+          </div>
+          <div id="adm-menu-list" class="neon-card p-4 space-y-2"></div>
+        </div>
+
+        <div id="asec-deals" class="asec hidden neon-card p-4 space-y-2.5">
+          <div class="font-black text-amber-300">Deals &amp; Top Notice</div>
+          <div class="flex gap-2"><input id="set-notice" placeholder="Top Notice Banner Text" class="inp flex-1" /><button type="button" onclick="saveNotice()" class="btn-em px-3 shrink-0">Save Notice</button></div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800">
+            <input id="nd-title" placeholder="Deal Title *" class="inp" />
+            <input id="nd-desc" placeholder="Items / Details" class="inp" />
+            <input id="nd-price" type="number" placeholder="Deal Price *" class="inp" />
+            <button type="button" onclick="adminAddDeal()" class="btn-neon py-2">Add Deal</button>
+          </div>
+          <div id="adm-deals-list" class="space-y-2"></div>
+        </div>
+
+        <div id="asec-approvals" class="asec hidden neon-card p-4 space-y-2">
+          <div class="font-black text-cyan-300">Pending Shop / Rider Applications</div>
+          <div id="adm-approvals-list" class="space-y-2"></div>
+        </div>
+
+        <div id="asec-areas" class="asec hidden neon-card p-4 space-y-2.5">
+          <div class="font-black text-orange-300">Delivery Areas &amp; Fees</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="na-name" placeholder="Area Name (e.g. Multan Road)" class="inp" />
+            <input id="na-fee" type="number" placeholder="Delivery Fee (Rs.)" class="inp" />
+            <button type="button" onclick="adminAddArea()" class="btn-neon py-2">Add / Update Area</button>
+          </div>
+          <div id="adm-areas-list" class="space-y-2"></div>
+        </div>
+
+        <div id="asec-wallets" class="asec hidden neon-card p-4 space-y-2">
+          <div class="font-black text-emerald-300">Wallet Top-Up Requests</div>
+          <div id="adm-wallets-list" class="space-y-2"></div>
+        </div>
+
+        <div id="asec-hisab" class="asec hidden neon-card p-4 space-y-2.5">
+          <div class="flex justify-between items-center"><div class="font-black text-orange-300">Financial Hisab Statement</div><button type="button" onclick="printHisabPdf()" class="btn-em px-3 py-1.5">Print Hisab / Save PDF</button></div>
+          <div id="adm-hisab-wrap" class="space-y-2"></div>
+        </div>
+
+        <div id="asec-settings" class="asec hidden neon-card p-4 space-y-2.5">
+          <div class="font-black text-orange-300">Platform Settings</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="cfg-brand" placeholder="Brand Name" class="inp" />
+            <input id="cfg-wa" placeholder="WhatsApp (923117562049)" class="inp" />
+            <input id="cfg-free" type="number" placeholder="Free Delivery Above Rs." class="inp" />
+          </div>
+          <button type="button" onclick="saveSettings()" class="btn-neon px-4 py-2">Save Settings</button>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- Variant Picker Modal -->
   <div id="variant-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="neon-card neon-glow max-w-sm w-full p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 id="vm-title" class="text-sm font-black text-white"></h3>
-        <button type="button" onclick="closeVariantModal()" class="text-slate-400 text-lg font-bold">×</button>
-      </div>
+      <div class="flex justify-between items-center"><h3 id="vm-title" class="text-sm font-black"></h3><button type="button" onclick="closeVariantModal()" class="text-slate-400 text-lg font-bold">×</button></div>
       <div id="vm-options" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#060913]/92 backdrop-blur-xl border-t border-slate-800/90 px-2 py-2">
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#060913]/95 backdrop-blur-xl border-t border-slate-800 px-2 py-2">
     <div class="max-w-lg mx-auto grid grid-cols-5 text-center text-[10px] font-bold text-slate-400">
       <button type="button" data-nav="home" onclick="switchView('home')" class="nav-btn nav-active flex flex-col items-center gap-0.5"><span class="text-base">🏠</span>Home</button>
       <button type="button" data-nav="shops" onclick="switchView('shops')" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">🍽️</span>Shops</button>
@@ -295,91 +305,106 @@
   </nav>
 <script>
 const CATEGORIES = [
-  { id: 'ALL', label: 'All', icon: '✨' },
-  { id: 'Fast Food', label: 'Fast Food', icon: '🍔' },
-  { id: 'Desi Food', label: 'Desi Food', icon: '🍛' },
-  { id: 'BBQ & Karahi', label: 'BBQ & Karahi', icon: '🍗' },
-  { id: 'Pizza', label: 'Pizza', icon: '🍕' },
-  { id: 'Bakery & Sweets', label: 'Bakery & Sweets', icon: '🧁' },
-  { id: 'Drinks & Chai', label: 'Drinks & Chai', icon: '🥤' },
-  { id: 'Grocery Mart', label: 'Grocery Mart', icon: '🛒' },
-  { id: 'Pharmacy', label: 'Pharmacy', icon: '💊' }
+  { id:'ALL', label:'All', icon:'✨' },
+  { id:'Fast Food', label:'Fast Food', icon:'🍔' },
+  { id:'Desi Food', label:'Desi Food', icon:'🍛' },
+  { id:'BBQ & Karahi', label:'BBQ & Karahi', icon:'🍗' },
+  { id:'Pizza', label:'Pizza', icon:'🍕' },
+  { id:'Bakery & Sweets', label:'Bakery & Sweets', icon:'🧁' },
+  { id:'Drinks & Chai', label:'Drinks & Chai', icon:'🥤' },
+  { id:'Grocery Mart', label:'Grocery Mart', icon:'🛒' },
+  { id:'Pharmacy', label:'Pharmacy', icon:'💊' }
 ];
-const DELIVERY_FEES = { 'Khangarh City': 80, 'Shahjamal Road': 120, 'Kot Addu Bypass': 150 };
-let state = JSON.parse(localStorage.getItem('aff_base44_clone_v1') || 'null') || {
-  city: 'Khangarh City', category: 'ALL', wallet: 0, cart: [], orders: [], applications: [],
+
+const DEFAULT_STATE = {
+  settings: {
+    brand: 'AL FAHAD FOOD',
+    wa: '923117562049',
+    freeAbove: 1500,
+    notice: "🚀 Khangarh's Fast Delivery — Free Delivery on orders above Rs. 1500 • WhatsApp: 0311-7562049"
+  },
+  areas: { 'Khangarh City':80, 'Shahjamal Road':120, 'Kot Addu Bypass':150 },
+  city: 'Khangarh City', category: 'ALL', wallet: 0,
+  cart: [], orders: [], applications: [], topups: [],
+  riders: [
+    { id:'r1', name:'Ali Raza', phone:'0300-1234567', bike:'CD-70' }
+  ],
   deals: [
-    { id: 'd1', title: 'Family Zinger Combo', desc: '4 Zinger + 1.5L Drink + Fries', price: 1499, shopId: 's1' },
-    { id: 'd2', title: 'Special Chicken Karahi', desc: 'Full Karahi + 4 Naan + Raita', price: 1650, shopId: 's2' },
-    { id: 'd3', title: 'Grocery Monthly Pack', desc: 'Atta, Sugar, Ghee & Tea', price: 2950, shopId: 's3' }
+    { id:'d1', title:'Family Zinger Combo', desc:'4 Zinger + 1.5L Drink + Fries', price:1499, shopId:'s1' },
+    { id:'d2', title:'Special Chicken Karahi', desc:'Full Karahi + 4 Naan + Raita', price:1650, shopId:'s2' }
   ],
   shops: [
-    { id: 's1', name: 'Khangarh Food Hub', category: 'Fast Food', rating: 4.8, time: '25-35 min', comm: 10, menu: [
-      { id: 'm1', name: 'Crispy Zinger Burger', category: 'Fast Food', desc: 'Double cheese & garlic mayo', variants: [{ label: 'Single', price: 380 }, { label: 'Deal (Fries+Drink)', price: 580 }] },
-      { id: 'm2', name: 'Crown Crust Pizza', category: 'Pizza', desc: 'Loaded chicken & olives', variants: [{ label: 'Small', price: 650 }, { label: 'Medium', price: 1050 }, { label: 'Large', price: 1450 }] },
-      { id: 'm3', name: 'Loaded Cheese Fries', category: 'Fast Food', desc: 'Jalapeno & BBQ sauce', variants: [{ label: 'Regular', price: 320 }] }
+    { id:'s1', name:'Khangarh Food Hub', category:'Fast Food', rating:4.8, time:'25-35 min', comm:10, menu:[
+      { id:'m1', name:'Crispy Zinger Burger', category:'Fast Food', desc:'Double cheese & mayo', variants:[{label:'Single',price:380},{label:'Deal',price:580}] },
+      { id:'m2', name:'Crown Crust Pizza', category:'Pizza', desc:'Loaded chicken & olives', variants:[{label:'Small',price:650},{label:'Medium',price:1050},{label:'Large',price:1450}] }
     ]},
-    { id: 's2', name: 'Khawaja Cuisine & BBQ', category: 'BBQ & Karahi', rating: 4.9, time: '30-45 min', comm: 10, menu: [
-      { id: 'm4', name: 'Chicken White Karahi', category: 'BBQ & Karahi', desc: 'Creamy malai butter style', variants: [{ label: 'Half', price: 900 }, { label: 'Full', price: 1600 }] },
-      { id: 'm5', name: 'Special Chicken Biryani', category: 'Desi Food', desc: 'Fresh raita & salad', variants: [{ label: 'Single', price: 280 }, { label: 'Double', price: 520 }] },
-      { id: 'm6', name: 'Chinese Fried Rice', category: 'Desi Food', desc: 'Egg & chicken fried rice', variants: [{ label: 'Half', price: 400 }, { label: 'Full', price: 700 }] }
-    ]},
-    { id: 's3', name: 'Al-Fahad Mart & Bakery', category: 'Grocery Mart', rating: 4.7, time: '20-30 min', comm: 8, menu: [
-      { id: 'm7', name: 'Fresh Chocolate Cake', category: 'Bakery & Sweets', desc: 'Rich fudge cream layer', variants: [{ label: '1 Pound', price: 850 }, { label: '2 Pound', price: 1600 }] },
-      { id: 'm8', name: 'Cold Drink 1.5L', category: 'Drinks & Chai', desc: 'Chilled bottle', variants: [{ label: '1.5 Litre', price: 220 }] }
+    { id:'s2', name:'Khawaja Cuisine & BBQ', category:'BBQ & Karahi', rating:4.9, time:'30-45 min', comm:10, menu:[
+      { id:'m3', name:'Chicken White Karahi', category:'BBQ & Karahi', desc:'Creamy butter style', variants:[{label:'Half',price:900},{label:'Full',price:1600}] },
+      { id:'m4', name:'Special Biryani', category:'Desi Food', desc:'Fresh raita & salad', variants:[{label:'Single',price:280},{label:'Double',price:520}] }
     ]}
   ]
 };
+
+let state = JSON.parse(localStorage.getItem('aff_full_v2') || 'null') || DEFAULT_STATE;
 let activeShopId = null;
-function saveState() { localStorage.setItem('aff_base44_clone_v1', JSON.stringify(state)); }
+
+function saveState() { localStorage.setItem('aff_full_v2', JSON.stringify(state)); }
 function makeFoodSvg(title, badge) {
-  const safeT = String(title || 'Item').replace(/[<>&'"]/g, '').slice(0, 18);
-  const safeB = String(badge || 'FRESH').replace(/[<>&'"]/g, '').slice(0, 14);
-  const low = (safeT + ' ' + safeB).toLowerCase();
-  const icon = /pizza/.test(low) ? '🍕' : /burger|zinger/.test(low) ? '🍔' : /biryani|rice/.test(low) ? '🍛' : /karahi|bbq/.test(low) ? '🍗' : /cake|sweet/.test(low) ? '🧁' : /drink|cola|chai/.test(low) ? '🥤' : /mart|grocery/.test(low) ? '🛒' : '🍽️';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="240" height="160" rx="18" fill="url(#g)"/><text x="120" y="72" text-anchor="middle" font-size="44">${icon}</text><text x="120" y="114" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold" font-family="Arial">${safeT}</text><text x="120" y="136" text-anchor="middle" fill="#fb923c" font-size="10" font-weight="bold" font-family="Arial">${safeB}</text></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const t = String(title || 'Item').replace(/[<>&'"]/g, '').slice(0, 18);
+  const b = String(badge || 'FRESH').replace(/[<>&'"]/g, '').slice(0, 14);
+  const l = (t + ' ' + b).toLowerCase();
+  const ic = /pizza/.test(l)?'🍕':/burger|zinger/.test(l)?'🍔':/biryani|rice/.test(l)?'🍛':/karahi|bbq/.test(l)?'🍗':/cake|sweet/.test(l)?'🧁':/drink|chai/.test(l)?'🥤':/mart|grocery/.test(l)?'🛒':'🍽️';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><rect width="240" height="160" rx="18" fill="#1e293b"/><text x="120" y="72" text-anchor="middle" font-size="44">${ic}</text><text x="120" y="114" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold" font-family="Arial">${t}</text><text x="120" y="136" text-anchor="middle" fill="#fb923c" font-size="10" font-weight="bold" font-family="Arial">${b}</text></svg>`);
 }
-function switchView(view) {
-  ['home', 'shops', 'cart', 'orders', 'wallet', 'apply', 'portal'].forEach(v => { const el = document.getElementById('view-' + v); if (el) el.classList.toggle('hidden', v !== view); });
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('nav-active', b.dataset.nav === view));
-  if (view === 'cart') renderCart();
-  if (view === 'orders') renderMyOrders();
-  if (view === 'wallet') document.getElementById('wallet-balance-lbl').textContent = 'Rs. ' + state.wallet;
-  if (view === 'shops' && !activeShopId) renderShopsAndProducts();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+function syncAreaDropdowns() {
+  const opts = Object.entries(state.areas).map(([k, v]) => `<option value="${k}" class="bg-slate-900">${k} (Rs. ${v})</option>`).join('');
+  document.getElementById('city-selector').innerHTML = Object.keys(state.areas).map(k => `<option value="${k}" class="bg-slate-900" ${state.city===k?'selected':''}>${k}</option>`).join('');
+  document.getElementById('chk-area').innerHTML = opts;
+  document.getElementById('chk-area').value = state.city in state.areas ? state.city : Object.keys(state.areas)[0];
 }
-function onCityChange(val) { state.city = val; const c = document.getElementById('chk-area'); if (c) c.value = val; saveState(); }
-function setCategory(cat) { state.category = cat; renderCategories(); renderShopsAndProducts(); }
+function applyBranding() {
+  document.getElementById('top-notice').textContent = state.settings.notice;
+  document.getElementById('brand-title').innerHTML = state.settings.brand;
+}
+function switchView(v) {
+  ['home','shops','cart','orders','wallet','apply','portal'].forEach(x => document.getElementById('view-'+x).classList.toggle('hidden', x!==v));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('nav-active', b.dataset.nav===v));
+  if (v==='cart') renderCart();
+  if (v==='orders') renderMyOrders();
+  if (v==='wallet') document.getElementById('wallet-balance-lbl').textContent = 'Rs. ' + state.wallet;
+  if (v==='shops' && !activeShopId) renderShops();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+function onCityChange(val) { state.city = val; document.getElementById('chk-area').value = val; saveState(); }
+function setCategory(cat) { state.category = cat; renderCategories(); renderShops(); }
 function renderCategories() {
   document.getElementById('cat-strip').innerHTML = CATEGORIES.map(c =>
-    `<button type="button" onclick="setCategory('${c.id}')" class="shrink-0 px-3.5 py-2 rounded-xl border border-slate-700/80 bg-slate-900/80 text-xs font-bold flex items-center gap-1.5 ${state.category === c.id ? 'chip-active' : 'text-slate-200'}"><span>${c.icon}</span><span>${c.label}</span></button>`
+    `<button type="button" onclick="setCategory('${c.id}')" class="shrink-0 px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold flex items-center gap-1 ${state.category===c.id?'chip-active':'text-slate-200'}">${c.icon} ${c.label}</button>`
   ).join('');
 }
 function renderDeals() {
   document.getElementById('deals-strip').innerHTML = state.deals.map(d =>
-    `<div class="neon-card shrink-0 w-60 p-3 space-y-1.5 border border-amber-500/30"><div class="text-[10px] font-black text-amber-300 uppercase">Hot Deal</div><div class="text-sm font-black text-white">${d.title}</div><div class="text-[11px] text-slate-400">${d.desc}</div><div class="flex items-center justify-between pt-1"><span class="text-sm font-black text-emerald-300">Rs. ${d.price}</span><button type="button" onclick="addDirectToCart('${d.title}','Deal',${d.price},'${d.shopId}')" class="btn-neon px-3 py-1 text-[11px]">Add +</button></div></div>`
+    `<div class="neon-card shrink-0 w-60 p-3 space-y-1.5 border border-amber-500/30"><div class="text-[10px] font-black text-amber-300">HOT DEAL</div><div class="text-sm font-black">${d.title}</div><div class="text-[11px] text-slate-400">${d.desc}</div><div class="flex justify-between items-center pt-1"><span class="text-sm font-black text-emerald-300">Rs. ${d.price}</span><button type="button" onclick="addCart('${d.title.replace(/'/g,'')}','Deal',${d.price},'${d.shopId||''}')" class="btn-neon px-3 py-1 text-[11px]">Add +</button></div></div>`
   ).join('');
 }
-function renderShopsAndProducts() {
-  const q = (document.getElementById('home-search')?.value || '').trim().toLowerCase();
-  const filtered = state.shops.filter(s => (state.category === 'ALL' || s.category === state.category || s.menu.some(m => m.category === state.category)) && (!q || s.name.toLowerCase().includes(q) || s.menu.some(m => m.name.toLowerCase().includes(q))));
-  document.getElementById('shop-count-lbl').textContent = filtered.length + ' shops';
-  const cards = filtered.map(s =>
-    `<div onclick="openShop('${s.id}')" class="neon-card p-3 cursor-pointer hover:border-orange-500/60 transition space-y-2"><img src="${makeFoodSvg(s.name, s.category)}" class="w-full h-32 object-cover rounded-xl" alt="${s.name}" /><div class="flex items-center justify-between"><b class="text-sm text-white">${s.name}</b><span class="text-[11px] font-bold text-amber-300">⭐ ${s.rating}</span></div><div class="text-[11px] text-slate-400">${s.category} • ⏱ ${s.time}</div></div>`
-  ).join('');
-  document.getElementById('home-shops-grid').innerHTML = cards || '<div class="text-xs text-slate-400">Koi shop nahi mili.</div>';
-  document.getElementById('shops-list-wrap').innerHTML = cards || '<div class="text-xs text-slate-400">Koi shop nahi mili.</div>';
+function renderShops() {
+  const q = (document.getElementById('home-search')?.value || '').toLowerCase();
+  const list = state.shops.filter(s => (state.category==='ALL' || s.category===state.category || s.menu.some(m=>m.category===state.category)) && (!q || s.name.toLowerCase().includes(q) || s.menu.some(m=>m.name.toLowerCase().includes(q))));
+  document.getElementById('shop-count-lbl').textContent = list.length + ' shops';
+  const html = list.map(s => `<div onclick="openShop('${s.id}')" class="neon-card p-3 cursor-pointer space-y-2"><img src="${makeFoodSvg(s.name, s.category)}" class="w-full h-28 object-cover rounded-xl" /><div class="flex justify-between"><b class="text-sm">${s.name}</b><span class="text-[11px] text-amber-300">⭐ ${s.rating||4.8}</span></div><div class="text-[11px] text-slate-400">${s.category} • ⏱ ${s.time||'30 min'}</div></div>`).join('');
+  document.getElementById('home-shops-grid').innerHTML = html || '<div class="text-xs text-slate-400">Koi shop nahi mili.</div>';
+  document.getElementById('shops-list-wrap').innerHTML = html || '<div class="text-xs text-slate-400">Koi shop nahi mili.</div>';
 }
-function openShop(shopId) {
-  activeShopId = shopId; const shop = state.shops.find(s => s.id === shopId); if (!shop) return;
+function openShop(id) {
+  activeShopId = id; const s = state.shops.find(x => x.id===id); if (!s) return;
   switchView('shops');
-  document.getElementById('shops-view-title').textContent = shop.name;
+  document.getElementById('shops-view-title').textContent = s.name;
   document.getElementById('back-to-shops-btn').classList.remove('hidden');
   document.getElementById('shops-list-wrap').classList.add('hidden');
-  const wrap = document.getElementById('shop-detail-wrap'); wrap.classList.remove('hidden');
-  wrap.innerHTML = `<div class="neon-card p-3.5"><div class="text-xs text-orange-300 font-bold">${shop.category}</div><div class="text-xs text-slate-400">⏱ ${shop.time} • ⭐ ${shop.rating}</div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">` +
-    shop.menu.map(m => `<div class="neon-card p-3 flex gap-3 items-center"><img src="${m.image || makeFoodSvg(m.name, m.category)}" class="w-20 h-20 rounded-xl object-cover shrink-0" /><div class="flex-1 min-w-0 space-y-1"><div class="text-sm font-black text-white truncate">${m.name}</div><div class="text-[11px] text-slate-400 line-clamp-2">${m.desc || ''}</div><div class="flex items-center justify-between pt-1"><span class="text-xs font-black text-emerald-300">Rs. ${Math.min(...m.variants.map(v => v.price))}${m.variants.length > 1 ? '+' : ''}</span><button type="button" onclick="openVariantPicker('${shop.id}','${m.id}')" class="btn-neon px-3 py-1 text-[11px]">${m.variants.length > 1 ? 'Options' : 'Add +'}</button></div></div></div>`).join('') + `</div>`;
+  const w = document.getElementById('shop-detail-wrap'); w.classList.remove('hidden');
+  w.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">` + s.menu.map(m =>
+    `<div class="neon-card p-3 flex gap-3 items-center"><img src="${m.image||makeFoodSvg(m.name,m.category)}" class="w-16 h-16 rounded-xl object-cover shrink-0" /><div class="flex-1 min-w-0"><div class="text-sm font-black truncate">${m.name}</div><div class="text-[11px] text-slate-400 truncate">${m.desc||''}</div><div class="flex justify-between items-center pt-1"><span class="text-xs font-black text-emerald-300">Rs. ${Math.min(...m.variants.map(v=>v.price))}</span><button type="button" onclick="openVariantModal('${s.id}','${m.id}')" class="btn-neon px-3 py-1 text-[11px]">${m.variants.length>1?'Options':'Add +'}</button></div></div></div>`
+  ).join('') + `</div>`;
 }
 function closeShopDetail() {
   activeShopId = null;
@@ -388,104 +413,200 @@ function closeShopDetail() {
   document.getElementById('shop-detail-wrap').classList.add('hidden');
   document.getElementById('shops-list-wrap').classList.remove('hidden');
 }
-function openVariantPicker(shopId, itemId) {
-  const shop = state.shops.find(s => s.id === shopId); const item = shop?.menu.find(m => m.id === itemId); if (!item) return;
-  if (item.variants.length === 1) { addDirectToCart(item.name, item.variants[0].label, item.variants[0].price, shop.id); return; }
-  document.getElementById('vm-title').textContent = item.name;
-  document.getElementById('vm-options').innerHTML = item.variants.map(v =>
-    `<button type="button" onclick="addDirectToCart('${item.name.replace(/'/g, '')}','${v.label}',${v.price},'${shop.id}');closeVariantModal();" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-orange-500 text-xs font-bold"><span class="text-white">${v.label}</span><span class="text-emerald-300">Rs. ${v.price}</span></button>`
+function openVariantModal(sid, mid) {
+  const s = state.shops.find(x=>x.id===sid), m = s?.menu.find(x=>x.id===mid); if (!m) return;
+  if (m.variants.length===1) { addCart(m.name, m.variants[0].label, m.variants[0].price, sid); return; }
+  document.getElementById('vm-title').textContent = m.name;
+  document.getElementById('vm-options').innerHTML = m.variants.map(v =>
+    `<button type="button" onclick="addCart('${m.name.replace(/'/g,'')}','${v.label}',${v.price},'${sid}');closeVariantModal();" class="w-full flex justify-between p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold"><span>${v.label}</span><span class="text-emerald-300">Rs. ${v.price}</span></button>`
   ).join('');
   document.getElementById('variant-modal').classList.remove('hidden');
 }
 function closeVariantModal() { document.getElementById('variant-modal').classList.add('hidden'); }
-function addDirectToCart(name, variant_label, price, shopId) {
-  const key = name + '|' + variant_label; const ex = state.cart.find(c => c.key === key);
-  if (ex) ex.qty += 1; else state.cart.push({ key, name, variant_label, price: Number(price), qty: 1, shopId });
-  saveState(); updateCartBadge();
+function addCart(name, v, price, shopId) {
+  const key = name+'|'+v, ex = state.cart.find(c=>c.key===key);
+  if (ex) ex.qty += 1; else state.cart.push({ key, name, variant_label:v, price:Number(price), qty:1, shopId });
+  saveState(); updateBadge();
 }
-function updateCartBadge() { document.getElementById('nav-cart-count').textContent = state.cart.reduce((s, i) => s + i.qty, 0); }
-function changeQty(idx, delta) { state.cart[idx].qty += delta; if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1); saveState(); renderCart(); }
-function clearCart() { state.cart = []; saveState(); renderCart(); }
+function updateBadge() { document.getElementById('nav-cart-count').textContent = state.cart.reduce((s,i)=>s+i.qty,0); }
+function changeQty(i, d) { state.cart[i].qty += d; if (state.cart[i].qty<=0) state.cart.splice(i,1); saveState(); renderCart(); }
+function clearCart() { state.cart=[]; saveState(); renderCart(); }
 function renderCart() {
-  updateCartBadge(); const wrap = document.getElementById('cart-items-wrap');
-  if (!state.cart.length) { wrap.innerHTML = '<div class="text-xs text-slate-400">Aapka cart khali hai.</div>'; document.getElementById('sum-sub').textContent = 'Rs. 0'; document.getElementById('sum-fee').textContent = 'Rs. 0'; document.getElementById('sum-total').textContent = 'Rs. 0'; return; }
-  const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const fee = sub >= 1500 ? 0 : (DELIVERY_FEES[document.getElementById('chk-area').value || 'Khangarh City'] || 80);
-  wrap.innerHTML = state.cart.map((it, idx) => `<div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-xs"><div><b class="text-white">${it.name}</b> <span class="text-amber-300">(${it.variant_label})</span><div class="text-emerald-300 font-bold">Rs. ${it.price * it.qty}</div></div><div class="flex items-center gap-2"><button type="button" onclick="changeQty(${idx},-1)" class="w-7 h-7 rounded-lg bg-slate-800 font-black">-</button><b>${it.qty}</b><button type="button" onclick="changeQty(${idx},1)" class="w-7 h-7 rounded-lg bg-orange-600 font-black">+</button></div></div>`).join('');
-  document.getElementById('sum-sub').textContent = 'Rs. ' + sub;
-  document.getElementById('sum-fee').textContent = fee === 0 ? 'FREE' : 'Rs. ' + fee;
-  document.getElementById('sum-total').textContent = 'Rs. ' + (sub + fee);
+  updateBadge(); const w = document.getElementById('cart-items-wrap');
+  if (!state.cart.length) { w.innerHTML='<div class="text-xs text-slate-400">Cart khali hai.</div>'; document.getElementById('sum-sub').textContent='Rs. 0'; document.getElementById('sum-fee').textContent='Rs. 0'; document.getElementById('sum-total').textContent='Rs. 0'; return; }
+  const sub = state.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const fee = sub >= state.settings.freeAbove ? 0 : (state.areas[document.getElementById('chk-area').value] || 80);
+  w.innerHTML = state.cart.map((it,i)=>`<div class="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs"><div><b>${it.name}</b> <span class="text-amber-300">(${it.variant_label})</span><div class="text-emerald-300 font-bold">Rs. ${it.price*it.qty}</div></div><div class="flex gap-2 items-center"><button type="button" onclick="changeQty(${i},-1)" class="w-7 h-7 bg-slate-800 rounded-lg font-black">-</button><b>${it.qty}</b><button type="button" onclick="changeQty(${i},1)" class="w-7 h-7 bg-orange-600 rounded-lg font-black">+</button></div></div>`).join('');
+  document.getElementById('sum-sub').textContent='Rs. '+sub;
+  document.getElementById('sum-fee').textContent=fee===0?'FREE':'Rs. '+fee;
+  document.getElementById('sum-total').textContent='Rs. '+(sub+fee);
 }
-function getOrderFormData() {
-  const name = document.getElementById('chk-name').value.trim(), phone = document.getElementById('chk-phone').value.trim(), area = document.getElementById('chk-area').value, address = document.getElementById('chk-address').value.trim();
+function getOrderData() {
+  const name=document.getElementById('chk-name').value.trim(), phone=document.getElementById('chk-phone').value.trim(), area=document.getElementById('chk-area').value, address=document.getElementById('chk-address').value.trim();
   if (!state.cart.length) { alert('Pehle cart mein item add karein.'); return null; }
-  if (!name || !phone || !address) { alert('Naam, mobile number aur address lazmi likhein.'); return null; }
-  const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0), fee = sub >= 1500 ? 0 : (DELIVERY_FEES[area] || 80);
-  return { name, phone, area, address, sub, fee, total: sub + fee, items: state.cart.slice() };
+  if (!name||!phone||!address) { alert('Naam, phone aur address likhein.'); return null; }
+  const sub=state.cart.reduce((s,i)=>s+i.price*i.qty,0), fee=sub>=state.settings.freeAbove?0:(state.areas[area]||80);
+  return { name, phone, area, address, sub, fee, total:sub+fee, items:state.cart.slice() };
 }
 function placeAppOrder() {
-  const d = getOrderFormData(); if (!d) return;
-  const order = { id: 'AFF-' + Math.floor(1000 + Math.random() * 9000), date: new Date().toLocaleString(), status: 'Preparing', ...d };
-  state.orders.unshift(order); state.cart = []; saveState(); updateCartBadge();
-  alert('Order #' + order.id + ' confirm ho gaya! Total: Rs. ' + order.total); switchView('orders');
+  const d = getOrderData(); if (!d) return;
+  const o = { id:'AFF-'+Math.floor(1000+Math.random()*9000), date:new Date().toLocaleString(), status:'Preparing', ...d };
+  state.orders.unshift(o); state.cart=[]; saveState(); updateBadge(); alert('Order #'+o.id+' confirm ho gaya!'); switchView('orders');
 }
 function placeOrderOnWhatsApp() {
-  const d = getOrderFormData(); if (!d) return;
-  const lines = d.items.map((it, i) => `${i + 1}. ${it.name} (${it.variant_label}) x${it.qty} = Rs. ${it.price * it.qty}`);
-  const msg = `*AL FAHAD FOOD — New Order*\nCustomer: ${d.name}\nPhone: ${d.phone}\nArea: ${d.area}\nAddress: ${d.address}\n\n*Items:*\n${lines.join('\n')}\n\nSubtotal: Rs. ${d.sub}\nDelivery: ${d.fee === 0 ? 'FREE' : 'Rs. ' + d.fee}\n*Total: Rs. ${d.total}*`;
-  window.open('https://wa.me/923117562049?text=' + encodeURIComponent(msg), '_blank');
+  const d = getOrderData(); if (!d) return;
+  const lines = d.items.map((it,i)=>`${i+1}. ${it.name} (${it.variant_label}) x${it.qty} = Rs. ${it.price*it.qty}`);
+  const msg = `*${state.settings.brand} — Order*\nName: ${d.name}\nPhone: ${d.phone}\nArea: ${d.area}\nAddress: ${d.address}\n\n${lines.join('\n')}\n\nSubtotal: Rs. ${d.sub}\nDelivery: ${d.fee===0?'FREE':'Rs. '+d.fee}\n*Total: Rs. ${d.total}*`;
+  window.open('https://wa.me/'+state.settings.wa+'?text='+encodeURIComponent(msg),'_blank');
 }
 function renderMyOrders() {
-  const wrap = document.getElementById('my-orders-wrap');
-  wrap.innerHTML = state.orders.length ? state.orders.map(o => `<div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs space-y-1"><div class="flex justify-between"><b class="text-orange-400">Order #${o.id}</b><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${o.status}</span></div><div class="text-slate-300">${o.name} • ${o.phone} • ${o.area}</div><div class="text-emerald-300 font-bold">Total: Rs. ${o.total}</div><div class="text-[11px] text-slate-500">${o.date}</div></div>`).join('') : '<div class="text-xs text-slate-400">Abhi koi order nahi hua.</div>';
+  const w = document.getElementById('my-orders-wrap');
+  w.innerHTML = state.orders.length ? state.orders.map(o=>`<div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs"><div class="flex justify-between"><b class="text-orange-400">#${o.id}</b><span class="text-emerald-300 font-bold">${o.status}</span></div><div>${o.name} • ${o.phone} • ${o.area}</div><div class="text-emerald-300 font-bold">Total: Rs. ${o.total}</div></div>`).join('') : '<div class="text-xs text-slate-400">Abhi koi order nahi hai.</div>';
 }
-function demoTopupWallet() { state.wallet += 500; saveState(); document.getElementById('wallet-balance-lbl').textContent = 'Rs. ' + state.wallet; alert('Rs. 500 top-up request Demo Wallet mein add ho gayi.'); }
-function copyRefCode() { const inp = document.getElementById('my-ref-code'); inp.select(); navigator.clipboard?.writeText(inp.value); alert('Referral code copy ho gaya: ' + inp.value); }
+function requestWalletTopup() {
+  const amt = Number(document.getElementById('topup-amt').value || 0);
+  if (amt <= 0) { alert('Amount likhein.'); return; }
+  state.topups.unshift({ id:'TP-'+Date.now(), amt, status:'Pending', date:new Date().toLocaleString() });
+  saveState(); document.getElementById('topup-amt').value=''; alert('Top-up request admin ko bhej di gayi.');
+}
+function copyRefCode() { navigator.clipboard?.writeText(document.getElementById('my-ref-code').value); alert('Code copy ho gaya!'); }
 function submitPartnerApplication() {
-  const role = document.getElementById('apply-role').value, name = document.getElementById('apply-name').value.trim(), phone = document.getElementById('apply-phone').value.trim(), info = document.getElementById('apply-info').value.trim();
-  if (!name || !phone) { alert('Naam aur phone lazmi likhein.'); return; }
-  state.applications.unshift({ role, name, phone, info, status: 'Pending' }); saveState();
-  ['apply-name', 'apply-phone', 'apply-info'].forEach(id => document.getElementById(id).value = '');
-  alert('Aapki application admin approval ke liye jama ho gayi hai.');
+  const role=document.getElementById('apply-role').value, name=document.getElementById('apply-name').value.trim(), phone=document.getElementById('apply-phone').value.trim(), info=document.getElementById('apply-info').value.trim();
+  if (!name||!phone) { alert('Naam aur phone lazmi likhein.'); return; }
+  state.applications.unshift({ role, name, phone, info, status:'Pending' }); saveState();
+  ['apply-name','apply-phone','apply-info'].forEach(id=>document.getElementById(id).value=''); alert('Application submit ho gayi!');
 }
-function openPortalModal() { switchView('portal'); }
 function portalLogin() {
-  if (document.getElementById('portal-user').value.trim() === 'Malik1211' && document.getElementById('portal-pass').value.trim() === 'Malik@1211') {
-    document.getElementById('portal-login-card').classList.add('hidden'); document.getElementById('portal-dash').classList.remove('hidden'); renderAdminDash();
-  } else { alert('Galat credentials. Admin: Malik1211 / Malik@1211'); }
+  const u = document.getElementById('portal-user').value.trim();
+  const p = document.getElementById('portal-pass').value.trim();
+  if (u === 'Malik1211' && p === 'Malik@1211') {
+    document.getElementById('portal-login-card').classList.add('hidden');
+    document.getElementById('portal-dash').classList.remove('hidden');
+    renderAdminAll();
+  } else {
+    alert('Invalid username or password.');
+  }
 }
-function portalLogout() { document.getElementById('portal-dash').classList.add('hidden'); document.getElementById('portal-login-card').classList.remove('hidden'); }
-function renderAdminDash() {
-  const rev = state.orders.reduce((s, o) => s + o.total, 0);
-  document.getElementById('admin-stats-grid').innerHTML = [['Orders', state.orders.length, 'text-orange-400'], ['Revenue', 'Rs. ' + rev, 'text-emerald-300'], ['Shops', state.shops.length, 'text-cyan-300'], ['Applications', state.applications.length, 'text-amber-300']].map(x => `<div class="neon-card p-3"><div class="text-[10px] text-slate-400">${x[0]}</div><div class="text-base font-black ${x[2]}">${x[1]}</div></div>`).join('');
-  document.getElementById('adm-excel-shop').innerHTML = state.shops.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-  document.getElementById('adm-orders-wrap').innerHTML = state.orders.length ? state.orders.map((o, idx) => `<div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"><div><b class="text-orange-400">#${o.id}</b> • ${o.name} (${o.phone})<div class="text-emerald-300 font-bold">Total: Rs. ${o.total}</div></div><select onchange="state.orders[${idx}].status=this.value;saveState();renderAdminDash();" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">${['Preparing', 'On the Way', 'Delivered', 'Cancelled'].map(st => `<option ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>`).join('') : '<div class="text-slate-400">Koi order nahi hai.</div>';
+function portalLogout() {
+  document.getElementById('portal-dash').classList.add('hidden');
+  document.getElementById('portal-login-card').classList.remove('hidden');
+  document.getElementById('portal-user').value = '';
+  document.getElementById('portal-pass').value = '';
+}
+function switchAdminTab(tab) {
+  document.querySelectorAll('.asec').forEach(el => el.classList.toggle('hidden', el.id !== 'asec-'+tab));
+  document.querySelectorAll('.adm-tab').forEach(b => b.classList.toggle('adm-tab-active', b.dataset.atab === tab));
+  renderAdminAll();
+}
+function renderAdminAll() {
+  const rev = state.orders.reduce((s,o)=>s+o.total,0);
+  document.getElementById('admin-stats-grid').innerHTML = [['Orders',state.orders.length,'text-orange-400'],['Revenue','Rs. '+rev,'text-emerald-300'],['Shops',state.shops.length,'text-cyan-300'],['Pending Apps',state.applications.filter(a=>a.status==='Pending').length,'text-amber-300']].map(x=>`<div class="neon-card p-3"><div class="text-[10px] text-slate-400">${x[0]}</div><div class="text-base font-black ${x[2]}">${x[1]}</div></div>`).join('');
+  const sOpts = state.shops.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('nm-shop').innerHTML = sOpts;
+  document.getElementById('adm-excel-shop').innerHTML = sOpts;
+  document.getElementById('ns-cat').innerHTML = CATEGORIES.filter(c=>c.id!=='ALL').map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
+  document.getElementById('set-notice').value = state.settings.notice;
+  document.getElementById('cfg-brand').value = state.settings.brand;
+  document.getElementById('cfg-wa').value = state.settings.wa;
+  document.getElementById('cfg-free').value = state.settings.freeAbove;
+
+  document.getElementById('adm-orders-wrap').innerHTML = state.orders.length ? state.orders.map((o,i)=>`<div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap justify-between gap-2"><div><b class="text-orange-400">#${o.id}</b> ${o.name} (${o.phone})<div class="text-emerald-300 font-bold">Rs. ${o.total}</div></div><select onchange="state.orders[${i}].status=this.value;saveState();" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">${['Preparing','On the Way','Delivered','Cancelled'].map(st=>`<option ${o.status===st?'selected':''}>${st}</option>`).join('')}</select></div>`).join('') : '<div class="text-slate-400">Koi order nahi hai.</div>';
+  document.getElementById('adm-shops-list').innerHTML = state.shops.map((s,i)=>`<div class="bg-slate-900 rounded-xl p-2.5 flex justify-between items-center"><div><b>${s.name}</b> <span class="text-slate-400">(${s.category} • ${s.comm||10}%)</span></div><button type="button" onclick="state.shops.splice(${i},1);saveState();renderAdminAll();renderShops();" class="text-rose-400 font-bold">Delete</button></div>`).join('');
+  document.getElementById('adm-riders-list').innerHTML = state.riders.map((r,i)=>`<div class="bg-slate-900 rounded-xl p-2.5 flex justify-between items-center"><div><b>${r.name}</b> • ${r.phone} • ${r.bike}</div><button type="button" onclick="state.riders.splice(${i},1);saveState();renderAdminAll();" class="text-rose-400 font-bold">Delete</button></div>`).join('');
+  document.getElementById('adm-deals-list').innerHTML = state.deals.map((d,i)=>`<div class="bg-slate-900 rounded-xl p-2.5 flex justify-between items-center"><div><b>${d.title}</b> — Rs. ${d.price}</div><button type="button" onclick="state.deals.splice(${i},1);saveState();renderAdminAll();renderDeals();" class="text-rose-400 font-bold">Delete</button></div>`).join('');
+  document.getElementById('adm-approvals-list').innerHTML = state.applications.length ? state.applications.map((a,i)=>`<div class="bg-slate-900 rounded-xl p-2.5 flex justify-between items-center"><div><b>${a.name}</b> (${a.role}) • ${a.phone} <span class="text-amber-300">[${a.status}]</span></div><div class="flex gap-2"><button type="button" onclick="state.applications[${i}].status='Approved';saveState();renderAdminAll();" class="text-emerald-400 font-bold">Approve</button><button type="button" onclick="state.applications.splice(${i},1);saveState();renderAdminAll();" class="text-rose-400 font-bold">Delete</button></div></div>`).join('') : '<div class="text-slate-400">Koi application nahi.</div>';
+  document.getElementById('adm-areas-list').innerHTML = Object.entries(state.areas).map(([k,v])=>`<div class="bg-slate-900 rounded-xl p-2.5 flex justify-between"><span>${k} — <b class="text-emerald-300">Rs. ${v}</b></span><button type="button" onclick="delete state.areas['${k}'];saveState();syncAreaDropdowns();renderAdminAll();" class="text-rose-400 font-bold">Remove</button></div>`).join('');
+  document.getElementById('adm-wallets-list').innerHTML = state.topups.length ? state.topups.map((t,i)=>`<div class="bg-slate-900 rounded-xl p-2.5 flex justify-between items-center"><span>Rs. ${t.amt} [${t.status}]</span><button type="button" onclick="if(state.topups[${i}].status==='Pending'){state.topups[${i}].status='Approved';state.wallet+=state.topups[${i}].amt;saveState();renderAdminAll();}" class="text-emerald-400 font-bold">Approve</button></div>`).join('') : '<div class="text-slate-400">Koi top-up request nahi.</div>';
+  document.getElementById('adm-hisab-wrap').innerHTML = state.orders.map(o=>`<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">#${o.id} • ${o.name} • Sub: Rs. ${o.sub} • Fee: Rs. ${o.fee} • <b>Total: Rs. ${o.total}</b> (${o.status})</div>`).join('') || '<div class="text-slate-400">Koi hisab record nahi.</div>';
+  document.getElementById('adm-menu-list').innerHTML = state.shops.flatMap(s=>s.menu.map(m=>`<div class="bg-slate-900 rounded-xl p-2 flex justify-between text-[11px]"><span><b>${m.name}</b> — ${s.name}</span><span class="text-emerald-300">${m.variants.map(v=>v.label+':'+v.price).join(', ')}</span></div>`)).join('');
+}
+function adminAddShop() {
+  const name=document.getElementById('ns-name').value.trim(), category=document.getElementById('ns-cat').value, comm=Number(document.getElementById('ns-comm').value||10);
+  if (!name) return; state.shops.push({ id:'s-'+Date.now(), name, category, rating:4.8, time:'30 min', comm, menu:[] });
+  saveState(); document.getElementById('ns-name').value=''; renderAdminAll(); renderShops();
+}
+function adminAddRider() {
+  const name=document.getElementById('nr-name').value.trim(), phone=document.getElementById('nr-phone').value.trim(), bike=document.getElementById('nr-bike').value.trim();
+  if (!name||!phone) return; state.riders.push({ id:'r-'+Date.now(), name, phone, bike });
+  saveState(); ['nr-name','nr-phone','nr-bike'].forEach(i=>document.getElementById(i).value=''); renderAdminAll();
+}
+function adminAddDeal() {
+  const title=document.getElementById('nd-title').value.trim(), desc=document.getElementById('nd-desc').value.trim(), price=Number(document.getElementById('nd-price').value||0);
+  if (!title||price<=0) return; state.deals.push({ id:'d-'+Date.now(), title, desc, price });
+  saveState(); ['nd-title','nd-desc','nd-price'].forEach(i=>document.getElementById(i).value=''); renderAdminAll(); renderDeals();
+}
+function saveNotice() { state.settings.notice = document.getElementById('set-notice').value.trim(); saveState(); applyBranding(); alert('Notice update ho gaya!'); }
+function adminAddArea() {
+  const k=document.getElementById('na-name').value.trim(), v=Number(document.getElementById('na-fee').value||0);
+  if (!k) return; state.areas[k]=v; saveState(); syncAreaDropdowns(); renderAdminAll();
+  document.getElementById('na-name').value=''; document.getElementById('na-fee').value='';
+}
+function saveSettings() {
+  state.settings.brand = document.getElementById('cfg-brand').value.trim() || state.settings.brand;
+  state.settings.wa = document.getElementById('cfg-wa').value.trim() || state.settings.wa;
+  state.settings.freeAbove = Number(document.getElementById('cfg-free').value || 1500);
+  saveState(); applyBranding(); alert('Settings save ho gayin!');
+}
+function parseVariants(rawVar, rawAmt) {
+  let variants = [];
+  if (rawVar && /:/.test(rawVar)) {
+    rawVar.split(/[,|;]+/).forEach(p => {
+      const [lbl, pr] = p.split(':');
+      const num = Number(String(pr || '').replace(/[^\d.]/g, ''));
+      if (lbl && num > 0) variants.push({ label:lbl.trim(), price:num });
+    });
+  } else if (rawAmt > 0) {
+    variants.push({ label:rawVar || 'Standard', price:rawAmt });
+  }
+  return variants;
+}
+function adminAddMenuItem() {
+  const s = state.shops.find(x => x.id === document.getElementById('nm-shop').value);
+  const name = document.getElementById('nm-name').value.trim();
+  const desc = document.getElementById('nm-desc').value.trim();
+  const rawVar = document.getElementById('nm-var').value.trim();
+  const price = Number(document.getElementById('nm-price').value || 0);
+  const variants = parseVariants(rawVar, price);
+  if (!s || !name || !variants.length) { alert('Shop, Name aur Price/Variant likhein.'); return; }
+  s.menu.push({ id:'m-'+Date.now(), name, category:s.category, desc, variants, image:makeFoodSvg(name, s.category) });
+  saveState(); ['nm-name','nm-var','nm-price','nm-desc'].forEach(i=>document.getElementById(i).value='');
+  renderAdminAll(); renderShops(); alert('Menu item add ho gaya!');
 }
 async function importMenuExcel() {
   if (typeof XLSX === 'undefined') { alert('Excel library load nahi hui.'); return; }
-  const shop = state.shops.find(s => s.id === document.getElementById('adm-excel-shop').value), f = document.getElementById('adm-excel-file').files[0];
+  const shop = state.shops.find(x => x.id === document.getElementById('adm-excel-shop').value);
+  const f = document.getElementById('adm-excel-file').files[0];
   if (!shop || !f) { alert('Shop aur Excel file select karein.'); return; }
-  const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+  const wb = XLSX.read(await f.arrayBuffer(), { type:'array' });
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval:'' });
   let added = 0;
   rows.forEach(r => {
     const n = {}; Object.keys(r).forEach(k => n[k.trim().toLowerCase()] = r[k]);
-    const name = String(n['product name'] || n['name'] || '').trim(), category = String(n['category'] || n['catogery'] || shop.category).trim(), desc = String(n['description'] || '').trim(), rawVar = String(n['variant'] || n['variant wise amount'] || '').trim(), rawAmt = Number(String(n['amount'] || n['price'] || 0).replace(/[^\d.]/g, '')) || 0;
-    if (!name) return;
-    let variants = [];
-    if (rawVar && /:/.test(rawVar)) { rawVar.split(/[,|;]+/).forEach(p => { const [lbl, pr] = p.split(':'); const num = Number(String(pr || '').replace(/[^\d.]/g, '')); if (lbl && num > 0) variants.push({ label: lbl.trim(), price: num }); }); }
-    else if (rawAmt > 0) variants.push({ label: rawVar || 'Standard', price: rawAmt });
-    if (!variants.length) return;
-    shop.menu.push({ id: 'ex-' + Date.now() + '-' + added, name, category, desc, variants, image: makeFoodSvg(name, category) }); added++;
+    const name = String(n['product name'] || n['name'] || '').trim();
+    const cat = String(n['category'] || n['catogery'] || shop.category).trim();
+    const desc = String(n['description'] || '').trim();
+    const variants = parseVariants(String(n['variant'] || n['variant wise amount'] || '').trim(), Number(String(n['amount'] || n['price'] || 0).replace(/[^\d.]/g, '')) || 0);
+    if (!name || !variants.length) return;
+    shop.menu.push({ id:'ex-'+Date.now()+'-'+added, name, category:cat, desc, variants, image:makeFoodSvg(name, cat) });
+    added++;
   });
-  saveState(); renderShopsAndProducts(); alert(added + ' products auto images ke saath add ho gaye!');
+  saveState(); document.getElementById('adm-excel-file').value = '';
+  renderAdminAll(); renderShops(); alert(added + ' products auto images ke saath add ho gaye!');
 }
 function printHisabPdf() {
-  const html = document.getElementById('adm-orders-wrap').innerHTML, win = window.open('', '_blank', 'width=800,height=600');
+  const html = document.getElementById('adm-hisab-wrap').innerHTML;
+  const win = window.open('', '_blank', 'width=850,height=650');
   if (!win) return;
-  win.document.write(`<html><head><title>Hisab Statement</title><style>body{font-family:Arial;padding:20px}div{margin-bottom:8px;padding:8px;border:1px solid #ddd}</style></head><body><h2>AL FAHAD FOOD — Hisab Statement</h2>${html}<script>window.onload=()=>window.print();<\/script></body></html>`);
+  win.document.write(`<html><head><title>Hisab Statement</title><style>body{font-family:Arial;padding:20px}div{margin-bottom:8px;padding:8px;border:1px solid #ddd;border-radius:6px}</style></head><body><h2>${state.settings.brand} — Hisab Statement</h2>${html}<script>window.onload=()=>window.print();<\/script></body></html>`);
   win.document.close();
 }
-renderCategories(); renderDeals(); renderShopsAndProducts(); updateCartBadge();
+
+applyBranding();
+syncAreaDropdowns();
+renderCategories();
+renderDeals();
+renderShops();
+updateBadge();
 </script>
 </body>
 </html>
