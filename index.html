@@ -6,58 +6,110 @@
   <title>AL FAHAD FOOD — Khangarh</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="shared.css" />
+  <style>
+    .panda-bg {
+      background: radial-gradient(circle at 50% 0%, #1c2436 0%, #080d16 55%);
+    }
+    .deal-banner {
+      background: linear-gradient(90deg, #1b120d 0%, #2b180d 52%, #181310 100%);
+      border: 1px solid rgba(249, 91, 0, 0.45);
+      box-shadow: 0 0 24px rgba(249, 91, 0, 0.16);
+    }
+    .cat-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      padding: 2px;
+      background: linear-gradient(135deg, #f95b00, #ffb703);
+      box-shadow: 0 6px 16px rgba(249, 91, 0, 0.22);
+    }
+    .cat-ring-inactive {
+      background: #28354d;
+      box-shadow: none;
+    }
+  </style>
 </head>
-<body>
-  <div class="max-w-md mx-auto min-h-screen px-3 pt-3 space-y-3 text-xs">
-    <!-- Top Location & Auth Bar -->
-    <div class="flex items-center justify-between gap-2">
+<body class="panda-bg">
+  <div class="max-w-md mx-auto min-h-screen px-3.5 pt-3.5 pb-28 space-y-3.5 text-xs">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-2">
       <div>
-        <div class="text-[10px] text-slate-400">Deliver to</div>
-        <button type="button" onclick="switchTab('profile')" class="font-bold text-sm text-white flex items-center gap-1">
-          <span class="text-[#f95b00]">●</span>
+        <div class="text-[11px] text-slate-400">Deliver to</div>
+        <button type="button" onclick="switchTab('profile')" class="font-bold text-[15px] text-white flex items-center gap-1.5">
+          <span class="text-[#f95b00] text-sm">📍</span>
           <span id="top-area-label">Khangarh City (Home)</span>
           <span class="text-slate-400 text-xs">⌄</span>
         </button>
       </div>
-      <button id="auth-header-btn" type="button" onclick="openAuthCard('login')" class="px-3 py-1.5 rounded-xl bg-[#121b2b] border border-[#28354d] font-bold text-[#ff7a29]">
-        Login / Sign Up
-      </button>
-    </div>
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="switchTab('orders')" aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-[#121b2b] border border-[#28354d] flex items-center justify-center text-slate-200">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </button>
+        <button type="button" onclick="openAuthCard('login')" aria-label="Account" class="w-9 h-9 rounded-full overflow-hidden border-2 border-[#f95b00] bg-[#192438] flex items-center justify-center font-black text-[11px] text-white">
+          <span id="avatar-initials">MF</span>
+        </button>
+      </div>
+    </header>
 
     <!-- HOME TAB -->
-    <section id="tab-home" class="space-y-3">
+    <section id="tab-home" class="space-y-3.5">
       <div>
-        <h1 id="greeting-title" class="text-lg font-black leading-snug">Salam Malik Sahib, what would you like to eat today?</h1>
-        <p class="text-[11px] text-[#ff7a29]">Craving something delicious?</p>
+        <h1 id="greeting-title" class="text-[22px] font-black leading-[1.2] tracking-tight text-white">
+          Salam Malik Sahib, what would you like to eat today?
+        </h1>
+        <p class="text-[12px] text-[#ff7a29] mt-1 font-medium">Craving something delicious?</p>
       </div>
 
-      <input id="search-inp" oninput="renderHome()" placeholder="Search dishes, hotels, groceries..." class="inp" />
+      <!-- Search + Filter -->
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          <input id="search-inp" oninput="renderHome()" placeholder="Search dishes, hotels, groceries..." class="inp pl-9 py-2.5 text-[12px]" />
+        </div>
+        <button type="button" onclick="switchTab('shops')" aria-label="Filter" class="w-10 h-10 rounded-xl bg-[#f95b00] text-white flex items-center justify-center shrink-0 shadow-lg">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="#f95b00"/>
+            <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#f95b00"/>
+            <line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="#f95b00"/>
+          </svg>
+        </button>
+      </div>
 
       <!-- Hot Deals Banner -->
-      <div class="neon-card neon-glow overflow-hidden bg-gradient-to-r from-[#1f130c] via-[#151d2d] to-[#121b2b]">
-        <div class="p-4 flex items-center justify-between gap-3">
-          <div class="space-y-1.5">
+      <div class="deal-banner rounded-2xl p-3.5 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="space-y-1 min-w-0 flex-1">
             <span class="inline-block bg-[#f95b00] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">Hot Deals</span>
-            <div class="text-base font-black leading-tight">UP TO 50% OFF — Khangarh's Hot Deals!</div>
-            <div id="notice-text" class="text-[11px] text-slate-300">Free Delivery on Orders above Rs. 1500</div>
+            <div class="text-[17px] font-black leading-tight text-white">UP TO 50% OFF -</div>
+            <div class="text-[15px] font-extrabold leading-tight text-white">Khangarh's Hot Deals!</div>
+            <div id="notice-text" class="text-[11px] text-slate-300 pt-0.5">• Free Delivery on Orders above Rs. 1500</div>
           </div>
-          <img id="banner-img" alt="Hot Deals" class="w-24 h-20 rounded-xl object-cover border border-[#f95b00]/40 shrink-0" />
+          <img id="deal-hero-img" alt="Hot Deals Combo" class="w-28 h-24 rounded-xl object-cover shrink-0 border border-white/10" />
+        </div>
+        <div class="flex items-center justify-center gap-1.5 mt-2.5">
+          <span class="w-4 h-1.5 rounded-full bg-[#f95b00]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
         </div>
       </div>
 
       <!-- Categories -->
       <div class="space-y-2">
-        <div class="flex justify-between items-center">
-          <span class="font-bold text-sm">Categories</span>
+        <div class="flex items-center justify-between">
+          <h2 class="text-[15px] font-extrabold text-white">Categories</h2>
           <button type="button" onclick="switchTab('shops')" class="text-[11px] text-[#ff7a29] font-bold">See All</button>
         </div>
         <div id="cat-row" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
       <!-- Popular Near You -->
-      <div class="space-y-2">
-        <div class="flex justify-between items-center">
-          <span class="font-bold text-sm">Popular Near You</span>
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[15px] font-extrabold text-white">Popular Near You</h2>
           <button type="button" onclick="switchTab('shops')" class="text-[11px] text-[#ff7a29] font-bold">See All →</button>
         </div>
         <div id="home-shops" class="space-y-2.5"></div>
@@ -101,20 +153,18 @@
       </div>
     </section>
 
-    <!-- PROFILE TAB (Direct Login / Sign Up Card) -->
+    <!-- PROFILE & AUTH TAB -->
     <section id="tab-profile" class="hidden space-y-3">
       <div id="profile-logged-in" class="hidden neon-card p-4 space-y-2"></div>
 
       <div id="cust-auth-card" class="neon-card neon-glow p-4 space-y-3">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-[#f95b00] text-white font-black flex items-center justify-center text-base shrink-0">AF</div>
-          <div class="min-w-0">
+          <div>
             <div class="font-black text-sm text-[#ff7a29]">AL FAHAD FOOD</div>
-            <div class="text-[11px] text-slate-400 truncate">Khangarh's Favorite Food &amp; Mart Delivery</div>
+            <div class="text-[11px] text-slate-400">Khangarh's Favorite Food &amp; Mart Delivery</div>
           </div>
         </div>
-
-        <img id="auth-banner-img" alt="Al Fahad Food" class="w-full h-24 rounded-xl object-cover border border-[#28354d]" />
 
         <div class="grid grid-cols-2 gap-1.5 bg-[#0d1524] p-1 rounded-xl border border-[#28354d]">
           <button id="tab-btn-login" type="button" onclick="setCustAuthMode('login')" class="py-2 rounded-lg font-bold bg-[#f95b00] text-white">Login</button>
@@ -139,30 +189,71 @@
     </section>
   </div>
 
-  <!-- Floating Cart Bar -->
-  <div id="cart-bar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md z-30">
-    <div class="neon-card p-2.5 flex items-center justify-between gap-2 shadow-xl border-[#f95b00]/60">
-      <div id="cart-summary" class="font-black text-xs pl-1">0 Items • Rs. 0</div>
+  <!-- Floating Cart Pill (Screenshot Style) -->
+  <div id="cart-bar" class="hidden fixed bottom-[74px] left-1/2 -translate-x-1/2 w-[calc(100%-36px)] max-w-[390px] z-30">
+    <div class="rounded-full bg-[#241b17]/95 border border-[#f95b00]/70 px-4 py-2.5 flex items-center justify-between gap-2 shadow-2xl">
+      <button type="button" onclick="switchTab('shops')" class="flex items-center gap-2 text-left">
+        <span>🛒</span>
+        <span id="cart-summary" class="font-extrabold text-xs text-white">3 Items • Rs. 1,240 (View Cart)</span>
+      </button>
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="placeOrder('APP')" class="btn-neon px-3 py-2 text-[11px]">App Order</button>
-        <button type="button" onclick="placeOrder('WA')" class="btn-em px-3 py-2 text-[11px]">WhatsApp</button>
+        <button type="button" onclick="placeOrder('APP')" class="bg-[#f95b00] text-white font-black text-[10px] px-2.5 py-1 rounded-full">Order</button>
+        <button type="button" onclick="placeOrder('WA')" class="bg-[#16a34a] text-white font-black text-[10px] px-2.5 py-1 rounded-full">WA</button>
       </div>
     </div>
   </div>
 
-  <!-- 5-Tab Bottom Navigation -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-[#0d1524]/95 border-t border-[#28354d] z-40">
-    <div class="max-w-md mx-auto grid grid-cols-5 text-[10px] font-bold">
-      <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-btn nav-active py-2.5 flex flex-col items-center gap-0.5"><span>⌂</span><span>Home</span></button>
-      <button type="button" data-nav="shops" onclick="switchTab('shops')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>⛟</span><span>Shops</span></button>
-      <button type="button" data-nav="orders" onclick="switchTab('orders')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>📦</span><span>Orders</span></button>
-      <button type="button" data-nav="partner" onclick="switchTab('partner')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>🤝</span><span>Partner</span></button>
-      <button type="button" data-nav="profile" onclick="switchTab('profile')" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>👤</span><span>Profile</span></button>
+  <!-- 5-Tab Bottom Navigation (Same Icons & Style as Screenshot) -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-[#121926]/95 backdrop-blur border-t border-[#243046] z-40">
+    <div class="max-w-md mx-auto grid grid-cols-5 text-[11px] font-semibold">
+      <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-[#f95b00]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2v9h-5v-6h-4v6H5v-9H3l9-8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" data-nav="shops" onclick="switchTab('shops')" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 8V6"/><path d="M10 6h4"/></svg>
+        <span>Shops</span>
+      </button>
+      <button type="button" data-nav="orders" onclick="switchTab('orders')" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+        <span>Orders</span>
+      </button>
+      <button type="button" data-nav="partner" onclick="switchTab('partner')" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 11l3-3 4 4-3 3-4-4z"/><path d="M9 11l-3-3-4 4 3 3 4-4z"/><path d="M8 14l4 4 4-4"/><path d="M12 6l4 4"/><path d="M12 6L8 10"/></svg>
+        <span>Partner</span>
+      </button>
+      <button type="button" data-nav="profile" onclick="switchTab('profile')" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+        <span>Profile</span>
+      </button>
     </div>
   </nav>
 
   <script src="shared-data.js"></script>
   <script>
+    const CAT_MEDIA = [
+      { id: 'FAST_FOOD', label: 'Fast Food', tags: 'Fast Food • Burgers • Fried Chicken', svg: foodArt('burger') },
+      { id: 'BIRYANI', label: 'Biryani & Desi', tags: 'Desi • Chicken Karahi • Biryani • BBQ', svg: foodArt('biryani') },
+      { id: 'BBQ', label: 'BBQ & Karahi', tags: 'Karahi • Tikka • Seekh Kabab', svg: foodArt('bbq') },
+      { id: 'PIZZA', label: 'Pizza', tags: 'Crown Crust • Cheese Lovers', svg: foodArt('pizza') },
+      { id: 'BAKERY', label: 'Bakery & Sweets', tags: 'Bakery • Sweets • Samosa', svg: foodArt('bakery') },
+      { id: 'MART', label: 'Grocery Mart', tags: 'Sweets & Groceries • Daily Needs', svg: foodArt('mart') }
+    ];
+
+    function foodArt(kind) {
+      const scenes = {
+        burger: `<circle cx="90" cy="60" r="42" fill="#f95b00" opacity="0.22"/><rect x="44" y="64" width="92" height="18" rx="9" fill="#d97706"/><rect x="48" y="56" width="84" height="12" rx="6" fill="#22c55e"/><rect x="46" y="40" width="88" height="20" rx="10" fill="#f59e0b"/><circle cx="72" cy="48" r="2.5" fill="#fff7ed"/><circle cx="95" cy="46" r="2.5" fill="#fff7ed"/><circle cx="114" cy="49" r="2.5" fill="#fff7ed"/>`,
+        biryani: `<ellipse cx="90" cy="68" rx="50" ry="20" fill="#d97706"/><ellipse cx="90" cy="62" rx="44" ry="15" fill="#fef3c7"/><circle cx="72" cy="60" r="6" fill="#f95b00"/><circle cx="104" cy="63" r="7" fill="#b45309"/><circle cx="88" cy="56" r="4" fill="#16a34a"/>`,
+        bbq: `<rect x="34" y="58" width="112" height="6" rx="3" fill="#cbd5e1"/><circle cx="62" cy="61" r="11" fill="#9a3412"/><circle cx="90" cy="61" r="12" fill="#c2410c"/><circle cx="118" cy="61" r="11" fill="#9a3412"/>`,
+        pizza: `<circle cx="90" cy="60" r="38" fill="#f59e0b"/><circle cx="90" cy="60" r="30" fill="#fde68a"/><circle cx="78" cy="50" r="6" fill="#dc2626"/><circle cx="104" cy="54" r="6" fill="#dc2626"/><circle cx="90" cy="72" r="6" fill="#dc2626"/>`,
+        bakery: `<path d="M52 78L88 30l42 48z" fill="#eab308"/><circle cx="88" cy="58" r="7" fill="#92400e"/><rect x="44" y="76" width="92" height="12" rx="6" fill="#f95b00"/>`,
+        mart: `<rect x="46" y="42" width="88" height="44" rx="8" fill="#16a34a"/><rect x="56" y="32" width="22" height="16" rx="4" fill="#f95b00"/><rect x="86" y="30" width="26" height="18" rx="4" fill="#fbbf24"/>`,
+        combo: `<rect x="26" y="48" width="34" height="42" rx="6" fill="#dc2626"/><rect x="122" y="48" width="34" height="42" rx="6" fill="#dc2626"/><circle cx="91" cy="64" r="32" fill="#f59e0b"/><rect x="62" y="62" width="58" height="14" rx="7" fill="#16a34a"/>`
+      };
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="110" viewBox="0 0 180 110"><rect width="180" height="110" rx="14" fill="#121b2b"/>${scenes[kind] || scenes.burger}</svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
     let activeCategory = 'ALL';
     let custAuthMode = 'login';
     let cart = [];
@@ -173,7 +264,7 @@
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === tab;
-        btn.classList.toggle('nav-active', active);
+        btn.classList.toggle('text-[#f95b00]', active);
         btn.classList.toggle('text-slate-400', !active);
       });
       if (tab === 'shops') renderShopsTab();
@@ -184,7 +275,6 @@
     function openAuthCard(mode = 'login') {
       setCustAuthMode(mode);
       switchTab('profile');
-      document.getElementById('cust-auth-card')?.scrollIntoView({ behavior: 'smooth' });
     }
 
     function setCustAuthMode(mode) {
@@ -226,7 +316,6 @@
         setCustomerSession({ id: found.id, name: found.name, phone: found.phone, area: found.area });
       }
       renderHome();
-      renderProfileTab();
       switchTab('home');
     }
 
@@ -245,7 +334,7 @@
       const bar = document.getElementById('cart-bar');
       if (!cart.length) { bar.classList.add('hidden'); return; }
       const sum = cart.reduce((a, b) => a + b.price, 0);
-      document.getElementById('cart-summary').textContent = `${cart.length} Items • Rs. ${sum}`;
+      document.getElementById('cart-summary').textContent = `${cart.length} Items • Rs. ${sum} (View Cart)`;
       bar.classList.remove('hidden');
     }
 
@@ -279,7 +368,6 @@
         const msg = `Order *${order.id}*%0AName: ${encodeURIComponent(cust.name)}%0APhone: ${encodeURIComponent(cust.phone)}%0AArea: ${encodeURIComponent(order.area)}%0A${lines}%0ATotal: Rs. ${order.total}`;
         window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
       }
-
       cart = [];
       updateCartBar();
       switchTab('orders');
@@ -307,16 +395,16 @@
         ? `Salam ${cust.name}, what would you like to eat today?`
         : 'Salam Malik Sahib, what would you like to eat today?';
       document.getElementById('top-area-label').textContent = cust?.area || 'Khangarh City (Home)';
-      document.getElementById('auth-header-btn').textContent = cust ? cust.name.split(' ')[0] : 'Login / Sign Up';
-      document.getElementById('notice-text').textContent = state.settings?.notice || 'Free Delivery on Orders above Rs. 1500';
-      document.getElementById('banner-img').src = makeFoodSvg('Hot Deals', 'FAST_FOOD');
-      document.getElementById('auth-banner-img').src = makeFoodSvg('Al Fahad Feast', 'BIRYANI');
+      document.getElementById('avatar-initials').textContent = (cust?.name || 'MF').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('notice-text').textContent = '• ' + (state.settings?.notice || 'Free Delivery on Orders above Rs. 1500');
+      document.getElementById('deal-hero-img').src = foodArt('combo');
 
-      const cats = (typeof HOME_CATEGORIES !== 'undefined' ? HOME_CATEGORIES : CATEGORIES);
-      document.getElementById('cat-row').innerHTML = cats.map(c => `
-        <button type="button" onclick="activeCategory='${c.id}';renderHome();" class="shrink-0 w-16 text-center space-y-1">
-          <img src="${makeFoodSvg(c.label, c.id)}" alt="${c.label}" class="w-12 h-12 mx-auto rounded-full object-cover border ${activeCategory === c.id ? 'border-[#f95b00]' : 'border-[#28354d]'}" />
-          <div class="text-[10px] font-bold truncate">${c.label}</div>
+      document.getElementById('cat-row').innerHTML = CAT_MEDIA.map(c => `
+        <button type="button" onclick="activeCategory = activeCategory === '${c.id}' ? 'ALL' : '${c.id}'; renderHome();" class="shrink-0 w-[64px] text-center space-y-1">
+          <div class="cat-ring mx-auto ${activeCategory === c.id ? '' : 'cat-ring-inactive'}">
+            <img src="${c.svg}" alt="${c.label}" class="w-full h-full rounded-full object-cover bg-[#121b2b]" />
+          </div>
+          <div class="text-[10px] font-semibold leading-tight ${activeCategory === c.id ? 'text-[#ff7a29]' : 'text-slate-200'}">${c.label}</div>
         </button>`).join('');
 
       const q = (document.getElementById('search-inp').value || '').trim().toLowerCase();
@@ -326,37 +414,46 @@
         return catOk && qOk;
       });
 
+      const freeAbove = Number(state.settings?.freeAbove || 1500);
       document.getElementById('home-shops').innerHTML = shops.length
-        ? shops.map(s => `
-          <div class="neon-card p-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <img src="${s.menu?.[0]?.image || makeFoodSvg(s.name, s.category)}" alt="${s.name}" class="w-14 h-14 rounded-xl object-cover border border-[#28354d] shrink-0" />
-              <div class="min-w-0">
-                <div class="font-black text-sm truncate">${s.name}</div>
-                <div class="text-[11px] text-slate-400">★ ${s.rating || 4.8} • ${s.time || '25-35 min'}</div>
-              </div>
-            </div>
-            <button type="button" onclick="switchTab('shops')" class="btn-neon px-3 py-1.5 text-[11px] shrink-0">Menu</button>
-          </div>`).join('')
+        ? shops.map((s, idx) => {
+            const media = CAT_MEDIA.find(c => c.id === s.category) || CAT_MEDIA[idx % CAT_MEDIA.length];
+            const imgSrc = s.menu?.[0]?.image || media.svg;
+            return `
+              <div onclick="switchTab('shops')" class="neon-card p-2.5 flex items-center gap-3 cursor-pointer hover:border-[#f95b00]/60 transition">
+                <img src="${imgSrc}" alt="${s.name}" class="w-24 h-20 rounded-xl object-cover border border-[#28354d] shrink-0" />
+                <div class="min-w-0 flex-1 space-y-0.5">
+                  <div class="font-extrabold text-[14px] text-white truncate">${s.name}</div>
+                  <div class="text-[11px] text-slate-300"><span class="text-amber-400">★</span> ${s.rating || 4.8} • ${s.time || '20-30 min'}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${media.tags}</div>
+                  <div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-[#2a1d15] text-[#ff9d66] text-[10px] font-semibold">
+                    <span>🛵</span><span>Free Delivery over Rs. ${freeAbove}</span>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')
         : '<div class="neon-card p-4 text-slate-400">Koi shop match nahi hui.</div>';
     }
 
     function renderShopsTab() {
       state = loadState();
-      document.getElementById('shops-menu-list').innerHTML = (state.shops || []).map(s => `
-        <div class="neon-card p-3.5 space-y-2">
-          <div class="font-black text-sm text-[#ff7a29]">${s.name}</div>
-          ${(s.menu || []).map(m => {
-            const price = m.variants?.[0]?.price || 250;
-            return `<div class="flex justify-between items-center gap-2 bg-[#0d1524] p-2.5 rounded-xl">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${m.image || makeFoodSvg(m.name, s.category)}" alt="${m.name}" class="w-11 h-11 rounded-lg object-cover shrink-0" />
-                <div class="min-w-0"><div class="font-bold truncate">${m.name}</div><div class="text-[11px] text-emerald-400">Rs. ${price}</div></div>
-              </div>
-              <button type="button" onclick="addToCart('${s.id}','${m.name.replace(/'/g, '')}',${price})" class="btn-neon px-3 py-1 shrink-0">Add</button>
-            </div>`;
-          }).join('') || '<div class="text-slate-400">Menu jald aayega.</div>'}
-        </div>`).join('');
+      document.getElementById('shops-menu-list').innerHTML = (state.shops || []).map((s, idx) => {
+        const media = CAT_MEDIA.find(c => c.id === s.category) || CAT_MEDIA[idx % CAT_MEDIA.length];
+        return `
+          <div class="neon-card p-3.5 space-y-2">
+            <div class="font-black text-sm text-[#ff7a29]">${s.name}</div>
+            ${(s.menu || []).map(m => {
+              const price = m.variants?.[0]?.price || 250;
+              return `<div class="flex justify-between items-center gap-2 bg-[#0d1524] p-2.5 rounded-xl">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img src="${m.image || media.svg}" alt="${m.name}" class="w-12 h-11 rounded-lg object-cover shrink-0" />
+                  <div class="min-w-0"><div class="font-bold truncate">${m.name}</div><div class="text-[11px] text-emerald-400">Rs. ${price}</div></div>
+                </div>
+                <button type="button" onclick="addToCart('${s.id}','${m.name.replace(/'/g, '')}',${price})" class="btn-neon px-3 py-1.5 shrink-0">Add</button>
+              </div>`;
+            }).join('') || '<div class="text-slate-400">Menu jald aayega.</div>'}
+          </div>`;
+      }).join('');
     }
 
     function renderOrdersTab() {
