@@ -6,6 +6,8 @@
   <title>AL FAHAD FOOD — Khangarh</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="shared.css" />
+  <script type="module" src="https://unpkg.com/ionicons@5.4.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.4.0/dist/ionicons/ionicons.js"></script>
   <style>
     .panda-bg {
       background: radial-gradient(circle at 50% 0%, #1c2436 0%, #080d16 55%);
@@ -159,38 +161,41 @@
       </div>
     </section>
 
-    <!-- PROFILE & AUTH TAB -->
+    <!-- PROFILE & AUTH TAB (Styled Login / Sign Up Card) -->
     <section id="tab-profile" class="hidden space-y-3">
       <div id="profile-logged-in" class="hidden neon-card p-4 space-y-2"></div>
 
-      <div id="cust-auth-card" class="neon-card neon-glow p-4 space-y-3">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-[#f95b00] text-white font-black flex items-center justify-center text-base shrink-0">AF</div>
-          <div>
-            <div class="font-black text-sm text-[#ff7a29]">AL FAHAD FOOD</div>
-            <div class="text-[11px] text-slate-400">Khangarh's Favorite Food &amp; Mart Delivery</div>
-          </div>
+      <div id="cust-auth-card" class="rounded-2xl p-5 space-y-4 border border-[#ff7200]/50 shadow-2xl" style="background: linear-gradient(180deg, rgba(18,27,43,0.96) 0%, rgba(8,13,22,0.98) 100%);">
+        <h2 id="auth-pill-title" class="w-full text-center font-black text-base py-2.5 rounded-xl bg-white text-[#ff7200]">
+          Login Here
+        </h2>
+
+        <div id="auth-signup-extra" class="hidden space-y-3">
+          <input id="cust-name" type="text" placeholder="Enter Full Name Here" class="w-full bg-transparent border-0 border-b border-[#ff7200] text-white placeholder-slate-300 py-2.5 text-sm outline-none" />
+          <select id="cust-area" class="w-full bg-[#0d1524] border-0 border-b border-[#ff7200] text-white py-2.5 text-sm outline-none"></select>
+          <input id="cust-ref" type="text" placeholder="Referral Code (Optional)" class="w-full bg-transparent border-0 border-b border-[#ff7200] text-white placeholder-slate-300 py-2.5 text-sm outline-none" />
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 bg-[#0d1524] p-1 rounded-xl border border-[#28354d]">
-          <button id="tab-btn-login" type="button" onclick="setCustAuthMode('login')" class="py-2 rounded-lg font-bold bg-[#f95b00] text-white">Login</button>
-          <button id="tab-btn-signup" type="button" onclick="setCustAuthMode('signup')" class="py-2 rounded-lg font-bold text-slate-300">Sign Up</button>
-        </div>
+        <input id="cust-phone" type="text" placeholder="Enter Mobile Number (03xx...)" class="w-full bg-transparent border-0 border-b border-[#ff7200] text-white placeholder-slate-300 py-2.5 text-sm outline-none" />
+        <input id="cust-pass" type="password" placeholder="Enter Password Here" class="w-full bg-transparent border-0 border-b border-[#ff7200] text-white placeholder-slate-300 py-2.5 text-sm outline-none" />
 
-        <div>
-          <div id="cust-auth-heading" class="text-base font-black">Welcome Back</div>
-          <div id="cust-auth-sub" class="text-[11px] text-slate-400">Login to track orders &amp; fast checkout</div>
-        </div>
+        <button id="cust-auth-submit" type="button" onclick="submitCustAuth()" class="w-full h-11 rounded-md bg-[#ff7200] hover:bg-white text-white hover:text-black font-black text-base transition">
+          Login
+        </button>
 
-        <div id="cust-signup-box" class="hidden space-y-2">
-          <input id="cust-name" placeholder="Full Name (e.g. Malik Faisal Mustafa)" class="inp" />
-          <select id="cust-area" class="inp"></select>
-          <input id="cust-ref" placeholder="Referral Code (Optional)" class="inp" />
-        </div>
+        <p id="auth-switch-text" class="text-center text-sm text-white pt-1">
+          Don't have an account<br />
+          <button type="button" onclick="setCustAuthMode('signup')" class="text-[#ff7200] font-bold underline">Sign up</button> here
+        </p>
 
-        <input id="cust-phone" placeholder="Mobile Number (03xx...)" class="inp" />
-        <input id="cust-pass" type="password" placeholder="Password" class="inp" />
-        <button id="cust-auth-submit" type="button" onclick="submitCustAuth()" class="w-full btn-neon py-3">Login Now →</button>
+        <p class="text-center text-xs text-slate-300 pt-1">Log in with</p>
+        <div class="flex items-center justify-center gap-4 text-2xl text-white">
+          <a href="#" onclick="event.preventDefault();openAuthCard('login')" class="hover:text-[#ff7200]"><ion-icon name="logo-facebook"></ion-icon></a>
+          <a href="#" onclick="event.preventDefault();openAuthCard('login')" class="hover:text-[#ff7200]"><ion-icon name="logo-instagram"></ion-icon></a>
+          <a href="#" onclick="event.preventDefault();openAuthCard('login')" class="hover:text-[#ff7200]"><ion-icon name="logo-twitter"></ion-icon></a>
+          <a href="#" onclick="event.preventDefault();openAuthCard('login')" class="hover:text-[#ff7200]"><ion-icon name="logo-google"></ion-icon></a>
+          <a href="#" onclick="event.preventDefault();openAuthCard('login')" class="hover:text-[#ff7200]"><ion-icon name="logo-skype"></ion-icon></a>
+        </div>
       </div>
     </section>
   </div>
@@ -279,12 +284,12 @@
     function setCustAuthMode(mode) {
       custAuthMode = mode;
       const isSignup = mode === 'signup';
-      document.getElementById('cust-signup-box')?.classList.toggle('hidden', !isSignup);
-      document.getElementById('cust-auth-heading').textContent = isSignup ? 'Create Account' : 'Welcome Back';
-      document.getElementById('cust-auth-sub').textContent = isSignup ? 'Join Al Fahad Food to start ordering' : 'Login to track orders & fast checkout';
-      document.getElementById('cust-auth-submit').textContent = isSignup ? 'Create Account →' : 'Login Now →';
-      document.getElementById('tab-btn-login').className = 'py-2 rounded-lg font-bold ' + (!isSignup ? 'bg-[#f95b00] text-white' : 'text-slate-300');
-      document.getElementById('tab-btn-signup').className = 'py-2 rounded-lg font-bold ' + (isSignup ? 'bg-[#f95b00] text-white' : 'text-slate-300');
+      document.getElementById('auth-signup-extra')?.classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-pill-title').textContent = isSignup ? 'Sign Up Here' : 'Login Here';
+      document.getElementById('cust-auth-submit').textContent = isSignup ? 'Sign Up' : 'Login';
+      document.getElementById('auth-switch-text').innerHTML = isSignup
+        ? `Already have an account<br /><button type="button" onclick="setCustAuthMode('login')" class="text-[#ff7200] font-bold underline">Login</button> here`
+        : `Don't have an account<br /><button type="button" onclick="setCustAuthMode('signup')" class="text-[#ff7200] font-bold underline">Sign up</button> here`;
     }
 
     function populateAreas() {
@@ -485,6 +490,7 @@
       } else {
         loggedBox.classList.add('hidden');
         authCard.classList.remove('hidden');
+        populateAreas();
         setCustAuthMode(custAuthMode);
       }
     }
