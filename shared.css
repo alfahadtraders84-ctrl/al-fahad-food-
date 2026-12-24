@@ -71,3 +71,18 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+.adm-tab {
+  white-space: nowrap;
+  background: #121b2b;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 700;
+}
+
+.adm-tab-active {
+  background: rgba(249, 91, 0, 0.2) !important;
+  border-color: var(--accent) !important;
+  color: #ff9d66 !important;
+}
