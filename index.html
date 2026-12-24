@@ -19,7 +19,7 @@
           <span class="text-slate-400 text-xs">⌄</span>
         </button>
       </div>
-      <button id="auth-header-btn" type="button" onclick="openAuthScreen('login')" class="px-3 py-1.5 rounded-xl bg-[#121b2b] border border-[#28354d] font-bold text-[#ff7a29]">
+      <button id="auth-header-btn" type="button" onclick="openAuthCard('login')" class="px-3 py-1.5 rounded-xl bg-[#121b2b] border border-[#28354d] font-bold text-[#ff7a29]">
         Login / Sign Up
       </button>
     </div>
@@ -33,7 +33,7 @@
 
       <input id="search-inp" oninput="renderHome()" placeholder="Search dishes, hotels, groceries..." class="inp" />
 
-      <!-- Hot Deals Banner with Visual -->
+      <!-- Hot Deals Banner -->
       <div class="neon-card neon-glow overflow-hidden bg-gradient-to-r from-[#1f130c] via-[#151d2d] to-[#121b2b]">
         <div class="p-4 flex items-center justify-between gap-3">
           <div class="space-y-1.5">
@@ -45,7 +45,7 @@
         </div>
       </div>
 
-      <!-- Categories with Thumbnails -->
+      <!-- Categories -->
       <div class="space-y-2">
         <div class="flex justify-between items-center">
           <span class="font-bold text-sm">Categories</span>
@@ -101,49 +101,53 @@
       </div>
     </section>
 
-    <!-- PROFILE & FULL AUTH TAB -->
+    <!-- PROFILE TAB (Direct Login / Sign Up Card) -->
     <section id="tab-profile" class="hidden space-y-3">
-      <div id="profile-card" class="neon-card p-4 space-y-2"></div>
+      <div id="profile-logged-in" class="hidden neon-card p-4 space-y-2"></div>
 
-      <div id="auth-screen" class="neon-card neon-glow p-4 space-y-3">
+      <div id="cust-auth-card" class="neon-card neon-glow p-4 space-y-3">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-[#f95b00] text-white font-black flex items-center justify-center text-base">AF</div>
-          <div>
+          <div class="w-11 h-11 rounded-xl bg-[#f95b00] text-white font-black flex items-center justify-center text-base shrink-0">AF</div>
+          <div class="min-w-0">
             <div class="font-black text-sm text-[#ff7a29]">AL FAHAD FOOD</div>
-            <div class="text-[11px] text-slate-400">Khangarh's Favorite Food &amp; Mart Delivery</div>
+            <div class="text-[11px] text-slate-400 truncate">Khangarh's Favorite Food &amp; Mart Delivery</div>
           </div>
         </div>
 
-        <img id="auth-banner-img" alt="Al Fahad Food" class="w-full h-28 rounded-xl object-cover border border-[#28354d]" />
+        <img id="auth-banner-img" alt="Al Fahad Food" class="w-full h-24 rounded-xl object-cover border border-[#28354d]" />
 
-        <div class="grid grid-cols-2 gap-1.5 bg-[#0d1524] p-1 rounded-xl">
-          <button id="mode-login" type="button" onclick="setAuthMode('login')" class="py-2 rounded-lg font-bold bg-[#f95b00] text-white">Login</button>
-          <button id="mode-signup" type="button" onclick="setAuthMode('signup')" class="py-2 rounded-lg font-bold text-slate-300">Sign Up</button>
+        <div class="grid grid-cols-2 gap-1.5 bg-[#0d1524] p-1 rounded-xl border border-[#28354d]">
+          <button id="tab-btn-login" type="button" onclick="setCustAuthMode('login')" class="py-2 rounded-lg font-bold bg-[#f95b00] text-white">Login</button>
+          <button id="tab-btn-signup" type="button" onclick="setCustAuthMode('signup')" class="py-2 rounded-lg font-bold text-slate-300">Sign Up</button>
         </div>
 
-        <div id="auth-title-block">
-          <div id="auth-heading" class="text-base font-black">Welcome Back</div>
-          <div id="auth-sub" class="text-[11px] text-slate-400">Login to order delicious food &amp; essentials</div>
+        <div>
+          <div id="cust-auth-heading" class="text-base font-black">Welcome Back</div>
+          <div id="cust-auth-sub" class="text-[11px] text-slate-400">Login to track orders &amp; fast checkout</div>
         </div>
 
-        <div id="signup-fields" class="hidden space-y-2">
-          <input id="auth-name" placeholder="Full Name (e.g. Malik Faisal Mustafa)" class="inp" />
-          <input id="auth-area" placeholder="Area (e.g. Khangarh City)" class="inp" />
-          <input id="auth-ref" placeholder="Referral Code (Optional)" class="inp" />
+        <div id="cust-signup-box" class="hidden space-y-2">
+          <input id="cust-name" placeholder="Full Name (e.g. Malik Faisal Mustafa)" class="inp" />
+          <select id="cust-area" class="inp"></select>
+          <input id="cust-ref" placeholder="Referral Code (Optional)" class="inp" />
         </div>
-        <input id="auth-phone" placeholder="Mobile Number (03xx...)" class="inp" />
-        <input id="auth-pass" type="password" placeholder="Password" class="inp" />
-        <button id="auth-submit-btn" type="button" onclick="submitAuth()" class="w-full btn-neon py-3">Login Now →</button>
+
+        <input id="cust-phone" placeholder="Mobile Number (03xx...)" class="inp" />
+        <input id="cust-pass" type="password" placeholder="Password" class="inp" />
+        <button id="cust-auth-submit" type="button" onclick="submitCustAuth()" class="w-full btn-neon py-3">Login Now →</button>
       </div>
     </section>
   </div>
 
   <!-- Floating Cart Bar -->
   <div id="cart-bar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md z-30">
-    <button type="button" onclick="placeDemoOrder()" class="w-full btn-neon py-3 px-4 flex justify-between items-center shadow-xl">
-      <span id="cart-summary">0 Items • Rs. 0</span>
-      <span>Order Now →</span>
-    </button>
+    <div class="neon-card p-2.5 flex items-center justify-between gap-2 shadow-xl border-[#f95b00]/60">
+      <div id="cart-summary" class="font-black text-xs pl-1">0 Items • Rs. 0</div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="placeOrder('APP')" class="btn-neon px-3 py-2 text-[11px]">App Order</button>
+        <button type="button" onclick="placeOrder('WA')" class="btn-em px-3 py-2 text-[11px]">WhatsApp</button>
+      </div>
+    </div>
   </div>
 
   <!-- 5-Tab Bottom Navigation -->
@@ -160,7 +164,7 @@
   <script src="shared-data.js"></script>
   <script>
     let activeCategory = 'ALL';
-    let authMode = 'login';
+    let custAuthMode = 'login';
     let cart = [];
 
     function switchTab(tab) {
@@ -177,33 +181,40 @@
       if (tab === 'profile') renderProfileTab();
     }
 
-    function openAuthScreen(mode = 'login') {
-      setAuthMode(mode);
+    function openAuthCard(mode = 'login') {
+      setCustAuthMode(mode);
       switchTab('profile');
-      document.getElementById('auth-screen')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('cust-auth-card')?.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function setAuthMode(mode) {
-      authMode = mode;
+    function setCustAuthMode(mode) {
+      custAuthMode = mode;
       const isSignup = mode === 'signup';
-      document.getElementById('signup-fields').classList.toggle('hidden', !isSignup);
-      document.getElementById('auth-heading').textContent = isSignup ? 'Create Account' : 'Welcome Back';
-      document.getElementById('auth-sub').textContent = isSignup ? 'Join Al Fahad Food to start ordering' : 'Login to order delicious food & essentials';
-      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account →' : 'Login Now →';
-      document.getElementById('mode-login').className = 'py-2 rounded-lg font-bold ' + (!isSignup ? 'bg-[#f95b00] text-white' : 'text-slate-300');
-      document.getElementById('mode-signup').className = 'py-2 rounded-lg font-bold ' + (isSignup ? 'bg-[#f95b00] text-white' : 'text-slate-300');
+      document.getElementById('cust-signup-box')?.classList.toggle('hidden', !isSignup);
+      document.getElementById('cust-auth-heading').textContent = isSignup ? 'Create Account' : 'Welcome Back';
+      document.getElementById('cust-auth-sub').textContent = isSignup ? 'Join Al Fahad Food to start ordering' : 'Login to track orders & fast checkout';
+      document.getElementById('cust-auth-submit').textContent = isSignup ? 'Create Account →' : 'Login Now →';
+      document.getElementById('tab-btn-login').className = 'py-2 rounded-lg font-bold ' + (!isSignup ? 'bg-[#f95b00] text-white' : 'text-slate-300');
+      document.getElementById('tab-btn-signup').className = 'py-2 rounded-lg font-bold ' + (isSignup ? 'bg-[#f95b00] text-white' : 'text-slate-300');
     }
 
-    function submitAuth() {
+    function populateAreas() {
+      state = loadState();
+      const sel = document.getElementById('cust-area');
+      const areas = Object.keys(state.areas || { 'Khangarh City (Home)': 100 });
+      sel.innerHTML = areas.map(a => `<option value="${a}">${a} (Rs. ${state.areas[a] ?? 100})</option>`).join('');
+    }
+
+    function submitCustAuth() {
       ensureRoleAuth();
-      const phone = document.getElementById('auth-phone').value.trim();
-      const pass = document.getElementById('auth-pass').value.trim();
+      state = loadState();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const pass = document.getElementById('cust-pass').value.trim();
       if (!phone || !pass) { alert('Mobile number aur password likhein.'); return; }
 
-      state = loadState();
-      if (authMode === 'signup') {
-        const name = document.getElementById('auth-name').value.trim() || 'Customer';
-        const area = document.getElementById('auth-area').value.trim() || 'Khangarh City (Home)';
+      if (custAuthMode === 'signup') {
+        const name = document.getElementById('cust-name').value.trim() || 'Customer';
+        const area = document.getElementById('cust-area').value || 'Khangarh City (Home)';
         if (state.customers.some(c => c.phone === phone)) { alert('Yeh number pehle se registered hai.'); return; }
         const user = { id: 'c-' + Date.now(), name, phone, pass, area };
         state.customers.push(user);
@@ -238,26 +249,37 @@
       bar.classList.remove('hidden');
     }
 
-    function placeDemoOrder() {
+    function placeOrder(channel) {
       const cust = getCustomerSession();
-      if (!cust) { openAuthScreen('login'); return; }
+      if (!cust) { openAuthCard('login'); return; }
       state = loadState();
       const sub = cart.reduce((a, b) => a + b.price, 0);
-      const fee = sub >= Number(state.settings?.freeAbove || 1500) ? 0 : 120;
-      state.orders.unshift({
+      const areaFee = Number(state.areas?.[cust.area] ?? 100);
+      const fee = sub >= Number(state.settings?.freeAbove || 1500) ? 0 : areaFee;
+      const order = {
         id: 'AFF-' + Math.floor(1000 + Math.random() * 9000),
         name: cust.name,
         phone: cust.phone,
-        area: cust.area || 'Khangarh City',
-        address: cust.area || 'Khangarh City',
+        area: cust.area || 'Khangarh City (Home)',
+        address: cust.area || 'Khangarh City (Home)',
         items: cart,
         sub,
         fee,
         total: sub + fee,
+        channel,
         status: 'Preparing',
         assignedRiderId: ''
-      });
+      };
+      state.orders.unshift(order);
       saveState();
+
+      if (channel === 'WA') {
+        const wa = String(state.settings?.wa || '923000000000').replace(/\D/g, '');
+        const lines = cart.map(i => `- ${i.name} (Rs. ${i.price})`).join('%0A');
+        const msg = `Order *${order.id}*%0AName: ${encodeURIComponent(cust.name)}%0APhone: ${encodeURIComponent(cust.phone)}%0AArea: ${encodeURIComponent(order.area)}%0A${lines}%0ATotal: Rs. ${order.total}`;
+        window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
+      }
+
       cart = [];
       updateCartBar();
       switchTab('orders');
@@ -279,6 +301,7 @@
     function renderHome() {
       ensureRoleAuth();
       state = loadState();
+      populateAreas();
       const cust = getCustomerSession();
       document.getElementById('greeting-title').textContent = cust
         ? `Salam ${cust.name}, what would you like to eat today?`
@@ -348,17 +371,18 @@
 
     function renderProfileTab() {
       const cust = getCustomerSession();
-      const card = document.getElementById('profile-card');
-      const authScreen = document.getElementById('auth-screen');
+      const loggedBox = document.getElementById('profile-logged-in');
+      const authCard = document.getElementById('cust-auth-card');
       if (cust) {
-        card.innerHTML = `<div class="font-black text-sm">${cust.name}</div>
+        authCard.classList.add('hidden');
+        loggedBox.classList.remove('hidden');
+        loggedBox.innerHTML = `<div class="font-black text-sm">${cust.name}</div>
           <div class="text-slate-400">${cust.phone} • ${cust.area}</div>
           <button type="button" onclick="logoutCustomer()" class="mt-2 bg-rose-600/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">Logout</button>`;
-        authScreen.classList.add('hidden');
       } else {
-        card.innerHTML = `<div class="font-bold">Customer Account</div>
-          <div class="text-slate-400">Orders track aur fast checkout ke liye neeche Login ya Sign Up karein.</div>`;
-        authScreen.classList.remove('hidden');
+        loggedBox.classList.add('hidden');
+        authCard.classList.remove('hidden');
+        setCustAuthMode(custAuthMode);
       }
     }
 
