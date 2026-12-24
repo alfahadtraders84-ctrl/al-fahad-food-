@@ -1,84 +1,201 @@
+const STORAGE_KEY = 'aff_full_v2';
+const CUST_SESSION_KEY = 'aff_customer_session_v1';
+
 const CATEGORIES = [
-  { id:'ALL', label:'All', icon:'✨' },
-  { id:'Fast Food', label:'Fast Food', icon:'🍔' },
-  { id:'Desi Food', label:'Desi Food', icon:'🍛' },
-  { id:'BBQ & Karahi', label:'BBQ & Karahi', icon:'🍗' },
-  { id:'Pizza', label:'Pizza', icon:'🍕' },
-  { id:'Bakery & Sweets', label:'Bakery & Sweets', icon:'🧁' },
-  { id:'Drinks & Chai', label:'Drinks & Chai', icon:'🥤' },
-  { id:'Grocery Mart', label:'Grocery Mart', icon:'🛒' },
-  { id:'Pharmacy', label:'Pharmacy', icon:'💊' }
+  { id: 'ALL', label: 'All', badge: 'Active' },
+  { id: 'FAST_FOOD', label: 'Fast Food', badge: 'Active' },
+  { id: 'BIRYANI', label: 'Biryani & Desi', badge: 'Active' },
+  { id: 'BBQ', label: 'BBQ & Karahi', badge: 'Active' },
+  { id: 'PIZZA', label: 'Pizza', badge: 'Active' },
+  { id: 'BAKERY', label: 'Bakery & Sweets', badge: 'Active' },
+  { id: 'MART', label: 'Grocery Mart', badge: 'Active' }
 ];
+
+const HOME_CATEGORIES = CATEGORIES;
+
+function makeFoodSvg(name, category = 'FAST_FOOD') {
+  const palette = {
+    FAST_FOOD: ['#f95b00', '#ffb703'],
+    BIRYANI: ['#d97706', '#f59e0b'],
+    BBQ: ['#991b1b', '#f97316'],
+    PIZZA: ['#c2410c', '#fbbf24'],
+    BAKERY: ['#be185d', '#fb7185'],
+    MART: ['#0f766e', '#2dd4bf']
+  };
+  const [c1, c2] = palette[category] || ['#f95b00', '#ff7a29'];
+  const label = String(name || 'Food').slice(0, 18).replace(/[<>&"]/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="320" height="180" rx="18" fill="#0d1524"/>
+    <rect x="10" y="10" width="300" height="160" rx="14" fill="url(#g)" opacity="0.22"/>
+    <text x="160" y="96" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-size="20" font-weight="bold">${label}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+}
 
 const DEFAULT_STATE = {
   settings: {
     brand: 'AL FAHAD FOOD',
-    wa: '923117562049',
+    wa: '923000000000',
     freeAbove: 1500,
-    notice: "🚀 Khangarh's Fast Delivery — Free Delivery above Rs. 1500 • WhatsApp: 0311-7562049"
+    notice: 'Free Delivery on Orders above Rs. 1500'
   },
-  areas: { 'Khangarh City':80, 'Shahjamal Road':120, 'Kot Addu Bypass':150 },
-  city: 'Khangarh City', category: 'ALL', wallet: 0,
-  cart: [], orders: [], applications: [], topups: [],
-  riders: [{ id:'r1', name:'Ali Raza', phone:'0300-1234567', bike:'CD-70' }],
-  deals: [
-    { id:'d1', title:'Family Zinger Combo', desc:'4 Zinger + 1.5L Drink + Fries', price:1499, shopId:'s1' },
-    { id:'d2', title:'Special Chicken Karahi', desc:'Full Karahi + 4 Naan + Raita', price:1650, shopId:'s2' }
-  ],
+  areas: {
+    'Khangarh City (Home)': 100,
+    'Shahjamal Road': 140,
+    'Multan Road': 160
+  },
   shops: [
-    { id:'s1', name:'Khangarh Food Hub', category:'Fast Food', rating:4.8, time:'25-35 min', comm:10, menu:[
-      { id:'m1', name:'Crispy Zinger Burger', category:'Fast Food', desc:'Double cheese & mayo', variants:[{label:'Single',price:380},{label:'Deal',price:580}] },
-      { id:'m2', name:'Crown Crust Pizza', category:'Pizza', desc:'Loaded chicken & olives', variants:[{label:'Small',price:650},{label:'Medium',price:1050},{label:'Large',price:1450}] }
-    ]},
-    { id:'s2', name:'Khawaja Cuisine & BBQ', category:'BBQ & Karahi', rating:4.9, time:'30-45 min', comm:10, menu:[
-      { id:'m3', name:'Chicken White Karahi', category:'BBQ & Karahi', desc:'Creamy butter style', variants:[{label:'Half',price:900},{label:'Full',price:1600}] },
-      { id:'m4', name:'Special Biryani', category:'Desi Food', desc:'Fresh raita & salad', variants:[{label:'Single',price:280},{label:'Double',price:520}] }
-    ]}
-  ]
+    {
+      id: 's1',
+      name: 'Khangarh Food Hub',
+      category: 'FAST_FOOD',
+      rating: 4.8,
+      time: '20-30 min',
+      comm: 10,
+      menu: [
+        {
+          id: 'm1',
+          name: 'Crispy Zinger Burger',
+          category: 'FAST_FOOD',
+          desc: 'Crunchy chicken fillet with special sauce',
+          variants: [
+            { label: 'Regular', price: 380 },
+            { label: 'Combo', price: 590 }
+          ],
+          image: makeFoodSvg('Zinger Burger', 'FAST_FOOD')
+        }
+      ]
+    },
+    {
+      id: 's2',
+      name: 'Khawaja Cuisine & BBQ',
+      category: 'BIRYANI',
+      rating: 4.9,
+      time: '25-35 min',
+      comm: 12,
+      menu: [
+        {
+          id: 'm2',
+          name: 'Chicken Biryani',
+          category: 'BIRYANI',
+          desc: 'Aromatic basmati rice with spicy chicken',
+          variants: [
+            { label: 'Half', price: 320 },
+            { label: 'Full', price: 620 }
+          ],
+          image: makeFoodSvg('Chicken Biryani', 'BIRYANI')
+        }
+      ]
+    }
+  ],
+  riders: [
+    { id: 'r1', name: 'Ali Raza', phone: '03000000000', bike: 'CD-70' }
+  ],
+  shopAccounts: [
+    { shopId: 's1', user: 'shop1', pass: 'Shop@123' },
+    { shopId: 's2', user: 'shop2', pass: 'Shop@123' }
+  ],
+  riderAccounts: [
+    { riderId: 'r1', user: 'rider1', pass: 'Rider@123' }
+  ],
+  customers: [],
+  deals: [
+    { id: 'd1', title: 'Zinger + Drink Deal', desc: 'Crispy burger with chilled drink', price: 550 }
+  ],
+  applications: [],
+  orders: []
 };
 
+function cloneDefaultState() {
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
 function loadState() {
-  return JSON.parse(localStorage.getItem('aff_full_v2') || 'null') || JSON.parse(JSON.stringify(DEFAULT_STATE));
-}
-let state = loadState();
-function saveState() { localStorage.setItem('aff_full_v2', JSON.stringify(state)); }
-
-function makeFoodSvg(title, badge) {
-  const t = String(title || 'Item').replace(/[<>&'"]/g, '').slice(0, 18);
-  const b = String(badge || 'FRESH').replace(/[<>&'"]/g, '').slice(0, 14);
-  const l = (t + ' ' + b).toLowerCase();
-  const ic = /pizza/.test(l)?'🍕':/burger|zinger/.test(l)?'🍔':/biryani|rice/.test(l)?'🍛':/karahi|bbq/.test(l)?'🍗':/cake|sweet/.test(l)?'🧁':/drink|chai/.test(l)?'🥤':/mart|grocery/.test(l)?'🛒':'🍽️';
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><rect width="240" height="160" rx="18" fill="#1e293b"/><text x="120" y="72" text-anchor="middle" font-size="44">${ic}</text><text x="120" y="114" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold" font-family="Arial">${t}</text><text x="120" y="136" text-anchor="middle" fill="#fb923c" font-size="10" font-weight="bold" font-family="Arial">${b}</text></svg>`);
-}
-
-function parseVariants(rawVar, rawAmt) {
-  let variants = [];
-  if (rawVar && /:/.test(rawVar)) {
-    rawVar.split(/[,|;]+/).forEach(p => {
-      const [lbl, pr] = p.split(':');
-      const num = Number(String(pr || '').replace(/[^\d.]/g, ''));
-      if (lbl && num > 0) variants.push({ label:lbl.trim(), price:num });
-    });
-  } else if (rawAmt > 0) {
-    variants.push({ label:rawVar || 'Standard', price:rawAmt });
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return cloneDefaultState();
+    const parsed = JSON.parse(raw);
+    const base = cloneDefaultState();
+    return {
+      ...base,
+      ...parsed,
+      settings: { ...base.settings, ...(parsed.settings || {}) },
+      areas: { ...base.areas, ...(parsed.areas || {}) },
+      shops: Array.isArray(parsed.shops) ? parsed.shops : base.shops,
+      riders: Array.isArray(parsed.riders) ? parsed.riders : base.riders,
+      shopAccounts: Array.isArray(parsed.shopAccounts) ? parsed.shopAccounts : base.shopAccounts,
+      riderAccounts: Array.isArray(parsed.riderAccounts) ? parsed.riderAccounts : base.riderAccounts,
+      customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+      deals: Array.isArray(parsed.deals) ? parsed.deals : base.deals,
+      applications: Array.isArray(parsed.applications) ? parsed.applications : [],
+      orders: Array.isArray(parsed.orders) ? parsed.orders : []
+    };
+  } catch (_) {
+    return cloneDefaultState();
   }
-  return variants;
 }
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+function parseVariants(rawText, fallbackPrice = 0) {
+  const text = String(rawText || '').trim();
+  const out = [];
+  if (text) {
+    text.split(',').forEach(part => {
+      const idx = part.search(/[:\-]/);
+      if (idx > -1) {
+        const label = part.slice(0, idx).trim() || 'Standard';
+        const price = Number(part.slice(idx + 1).replace(/[^\d.]/g, '')) || 0;
+        if (price > 0) out.push({ label, price });
+      } else {
+        const price = Number(part.replace(/[^\d.]/g, '')) || 0;
+        if (price > 0) out.push({ label: 'Standard', price });
+      }
+    });
+  }
+  if (!out.length && Number(fallbackPrice) > 0) {
+    out.push({ label: 'Standard', price: Number(fallbackPrice) });
+  }
+  return out;
+}
+
 function ensureRoleAuth() {
   state = loadState();
   let changed = false;
+  if (!Array.isArray(state.customers)) {
+    state.customers = [];
+    changed = true;
+  }
   if (!Array.isArray(state.shopAccounts) || !state.shopAccounts.length) {
-    state.shopAccounts = [
-      { shopId: 's1', user: 'shop1', pass: 'Shop@123' },
-      { shopId: 's2', user: 'shop2', pass: 'Shop@123' }
-    ];
+    state.shopAccounts = cloneDefaultState().shopAccounts;
     changed = true;
   }
   if (!Array.isArray(state.riderAccounts) || !state.riderAccounts.length) {
-    state.riderAccounts = [
-      { riderId: 'r1', user: 'rider1', pass: 'Rider@123' }
-    ];
+    state.riderAccounts = cloneDefaultState().riderAccounts;
     changed = true;
   }
   if (changed) saveState();
 }
+
+function getCustomerSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem(CUST_SESSION_KEY) || 'null');
+  } catch (_) {
+    return null;
+  }
+}
+
+function setCustomerSession(customer) {
+  try {
+    if (!customer) sessionStorage.removeItem(CUST_SESSION_KEY);
+    else sessionStorage.setItem(CUST_SESSION_KEY, JSON.stringify(customer));
+  } catch (_) {}
+}
+
+let state = loadState();
+ensureRoleAuth();
